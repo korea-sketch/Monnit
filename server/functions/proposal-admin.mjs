@@ -117,6 +117,12 @@ export default async (req) => {
     if (p === '/ops/proposals/data') return j(await data(url));
     if (p === '/ops/proposals/pdf') return await pdf(url);
     if (p === '/ops/proposals/export.csv') return await csv();
+    /* 통합 관제(/ops) 접수 목록에서 회사명을 누르면 그 자리에 상세를 편다 — 이메일(없으면 전화)로 가장 최근 접수를 찾는다 (2026-11-23).
+       개인정보가 주소·접속 기록에 남지 않도록 POST 본문으로 받는다. 읽기 전용. */
+    if (p === '/ops/proposals/job' && req.method === 'POST') {
+      if ((req.headers.get('x-requested-with') || '') !== 'mk') return j({ ok: false, error: 'csrf' }, 403);
+      return j(await oneByContact(await req.json().catch(() => ({}))));
+    }
     if (p === '/ops/proposals/job') return j(await one(url.searchParams.get('id')));
     if (p === '/ops/proposals/archive/data') return j(await archiveData(url));
     if (p === '/ops/proposals/archive.csv') return await archiveCsv();
@@ -179,6 +185,18 @@ async function one(id) {
   const recs = (await Promise.all((x.archive || []).map(k => S.getJSON(k).catch(() => null)))).filter(Boolean)
     .map(r => ({ key: r.key, at: fmtKST(Date.parse(r.at)), kind: r.kind, doc: r.doc, to: r.to, by: r.by, ai: r.ai, version: r.version, pdf: !!r.pdf, via: r.via, attached: r.attached, mail: r.mail || '' }));
   return { ok: true, row: row(x), sends: recs.reverse(), mails: await mailList(id) };
+}
+
+async function oneByContact(b = {}) {
+  const em = String(b.email || '').trim().toLowerCase().slice(0, 120);
+  const ph = String(b.phone || '').replace(/[^0-9]/g, '').slice(0, 15);
+  if (!em && ph.length < 9) return { ok: false, error: 'none' };
+  const jobs = await allJobs(600, true);          /* 최신순 — 처음 걸리는 것이 가장 최근 접수 */
+  const digits = v => String(v || '').replace(/[^0-9]/g, '');
+  const hit = (em && jobs.find(x => String((x.lead || {}).email || '').toLowerCase() === em))
+    || (ph.length >= 9 && jobs.find(x => digits((x.lead || {}).phone) === ph));
+  if (!hit) return { ok: false, error: 'none' };
+  return one(hit.id);
 }
 
 async function data(url) {
@@ -274,7 +292,7 @@ async function action(b, url) {
     case 'rebuild': {   /* 템플릿으로 바로 다시 만들기 (AI 는 아래 ai_regen 흐름) */
       const r = await buildJob(id, { ai: false }); return { ok: r.ok, error: r.error || '' };
     }
-    case 'ai_regen':      /* ① Claude 재생성 → ② 점검·검토 → ③ 담당자 결정 */
+    case 'ai_regen':      /* ① AI 재생성 → ② 점검·검토 → ③ 담당자 결정 */
       return await requestCandidate(url.origin, id, { instruction: String(b.instruction || ''), by: who });
     case 'candidate':
       return await decideCandidate(id, String(b.decision || ''), { by: who });
@@ -561,7 +579,7 @@ function haltWhy(r){return {'payment-required':'결제 요구(402)','quota-excee
 function haltPopup(h){
   const pop=$('#haltPop');if(!h){pop.hidden=true;return;}
   const seen=sessionStorage.getItem('mk_halt_seen');
-  const prov=h.provider==='gemini'?'Gemini(Google AI Studio)':'Claude(Anthropic)';
+  const prov='Gemini(Google AI Studio)';
   $('#haltBody').innerHTML='<dl><dt>언제</dt><dd>'+esc(new Date(h.at).toLocaleString('ko-KR'))+'</dd><dt>왜</dt><dd>'+esc(haltWhy(h.reason))+'</dd><dt>공급자·모델</dt><dd>'+esc(prov+' · '+(h.model||''))+'</dd>'+(h.status?'<dt>응답</dt><dd>HTTP '+esc(h.status)+' '+esc(h.message||'')+'</dd>':'')+'</dl>'
     +'<b class="small">무료로 계속 쓰는 방법</b><ol>'
     +'<li>Gemini 무료 키를 <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio</a>에서 새 프로젝트로 다시 발급 → Cloudflare <code>GEMINI_API_KEY</code> 교체(무료 등급은 결제수단 없이 유지) → 「AI 다시 시도」</li>'
@@ -586,10 +604,10 @@ function render(){
   const c=D.config,s=D.stats,w=[];
   if(!c.mail)w.push('BREVO_API_KEY 가 없어 고객 메일이 나가지 않습니다.');
   if(c.secretDefault)w.push('PROPOSAL_SECRET(또는 DL_SECRET) 이 기본값입니다. 운영 전에 설정하세요.');
-  if(!c.ai)w.push('ANTHROPIC_API_KEY 가 없어 제안서 문안은 템플릿으로 만들고, 재생성 검토는 규칙 점검만 합니다(대화 AI 와는 별개 — 대화는 GEMINI_API_KEY 무료).');
+  if(!c.ai)w.push('GEMINI_API_KEY 가 없어 제안서 문안은 템플릿으로 만들고, 재생성 검토는 규칙 점검만 합니다(대화 AI 와는 별개 — 대화는 GEMINI_API_KEY 무료).');
   const lt=D.lastTick;if(!lt||D.now-Date.parse(lt.at)>40*60000)w.push('정기 점검 기록이 40분 넘게 없습니다 — 게시된 배포인지, 스케줄 함수가 켜져 있는지 확인하세요. 급하면 「점검 실행」.');
   if(D.halt)w.push('대화 AI 정지 중('+haltWhy(D.halt.reason)+', '+new Date(D.halt.at).toLocaleString('ko-KR')+') — 고객 화면은 「점검 중」. 원인을 풀고 「AI 다시 시도」를 누르세요.');
-  else if(D.chat&&!D.chat.key)w.push('대화 AI 키가 없습니다('+(D.chat.provider==='gemini'?'GEMINI_API_KEY':'ANTHROPIC_API_KEY')+') — 규칙 대화만 동작합니다. 무료: https://aistudio.google.com/apikey');
+  else if(D.chat&&!D.chat.key)w.push('대화 AI 키가 없습니다('+'GEMINI_API_KEY'+') — 규칙 대화만 동작합니다. 무료: https://aistudio.google.com/apikey');
   $('#warns').innerHTML=w.map(x=>'<div class="warnbar">'+esc(x)+'</div>').join('');
   if(D.halt)$('#warns').insertAdjacentHTML('beforeend','<div class="infobar"><button id="haltShow">정지 안내 다시 보기</button> <button id="haltResume2">AI 다시 시도</button></div>');
   haltPopup(D.halt);
@@ -635,19 +653,19 @@ const QUICK=['문장을 더 짧고 담백하게','선택 과제와 닮은 사례
 function aiPanel(r){
   const c=r.candidate, st=c?c.state:'';
   const step=st==='ready'?2:st==='reviewing'?1:0;
-  const flow='<div class="flow">'+['① Claude 재생성','② 확인 (점검·검토)','③ 발송 여부 결정'].map((t,i)=>'<span class="'+(i<step?'done':i===step?'on':'')+'">'+(i<step?'✓ ':'')+t+'</span>').join('')+'</div>';
-  let h='<div class="ai" id="aiBox"><h3>Claude 재생성 · 검토 <small>현재 발송본은 채택 전까지 그대로</small></h3>'+flow;
+  const flow='<div class="flow">'+['① AI 재생성','② 확인 (점검·검토)','③ 발송 여부 결정'].map((t,i)=>'<span class="'+(i<step?'done':i===step?'on':'')+'">'+(i<step?'✓ ':'')+t+'</span>').join('')+'</div>';
+  let h='<div class="ai" id="aiBox"><h3>AI 재생성 · 검토 <small>현재 발송본은 채택 전까지 그대로</small></h3>'+flow;
   if(!c||st==='error'){
     h+=(st==='error'?'<div class="warnbar">재생성 실패: '+esc(c.error||'')+'</div>':'')
      +'<div class="small mut">이번 재작성에 바라는 점(선택) — 비워 두면 같은 자료로 다시 씁니다</div>'
      +'<textarea id="instr" maxlength="500" placeholder="예) 누수 사례를 앞으로, 문장은 짧게, 야간 무인 운영을 강조">'+esc((c&&c.instruction)||'')+'</textarea>'
      +'<div class="chips">'+QUICK.map(q=>'<button data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>'
-     +'<div class="acts"><button class="pri" data-act="ai_regen">Claude로 재생성 →</button><span class="small mut">'+(D&&D.config.ai?'생성 30~60초 · 검토 10~20초':'API 키가 없어 템플릿으로 만들고 규칙 점검만 합니다')+'</span></div>';
+     +'<div class="acts"><button class="pri" data-act="ai_regen">AI로 재생성 →</button><span class="small mut">'+(D&&D.config.ai?'생성 30~60초 · 검토 10~20초':'API 키가 없어 템플릿으로 만들고 규칙 점검만 합니다')+'</span></div>';
   } else if(st!=='ready'){
-    h+='<p><span class="spin"></span> '+({queued:'재생성을 준비하고 있습니다',building:'Claude가 v'+c.n+' 문안을 쓰고 PDF를 만드는 중입니다',reviewing:'규칙 점검과 Claude 검토 중입니다'})[st]+' <span class="mut small">'+new Date(c.at).toLocaleTimeString('ko-KR')+' 요청'+(c.instruction?' · 「'+esc(c.instruction)+'」':'')+'</span></p>';
+    h+='<p><span class="spin"></span> '+({queued:'재생성을 준비하고 있습니다',building:'AI가 v'+c.n+' 문안을 쓰고 PDF를 만드는 중입니다',reviewing:'규칙 점검과 AI 검토 중입니다'})[st]+' <span class="mut small">'+new Date(c.at).toLocaleTimeString('ko-KR')+' 요청'+(c.instruction?' · 「'+esc(c.instruction)+'」':'')+'</span></p>';
   } else {
     const v=c.review||{},vn={send:'발송 추천',revise:'수정 추천',hold:'보류 추천'}[v.verdict]||'-';
-    h+='<div class="verdict v-'+esc(v.verdict)+'"><div class="score">'+esc(v.score)+'</div><div><b>'+vn+'</b> <span class="small mut">v'+c.n+' · '+(v.by==='claude'?'Claude 검토 ('+esc(v.model||'')+')':'규칙 점검')+'</span><div class="small">'+esc(v.summary)+'</div>'+(v.error?'<div class="small" style="color:#ffd9a0">'+esc(v.error)+'</div>':'')+'</div></div>'
+    h+='<div class="verdict v-'+esc(v.verdict)+'"><div class="score">'+esc(v.score)+'</div><div><b>'+vn+'</b> <span class="small mut">v'+c.n+' · '+(v.by&&v.by!=='rules'?'AI 검토 ('+esc(v.model||'')+')':'규칙 점검')+'</span><div class="small">'+esc(v.summary)+'</div>'+(v.error?'<div class="small" style="color:#ffd9a0">'+esc(v.error)+'</div>':'')+'</div></div>'
      +(v.issues&&v.issues.length?'<div>'+v.issues.map(i=>'<div class="issue"><em class="l-'+esc(i.level)+'">'+esc(i.where||i.level)+'</em>'+esc(i.text)+'</div>').join('')+'</div>':'')
      +'<div class="sec"><b class="small">규칙 점검</b><div class="chk">'+(c.checks||[]).map(k=>'<i>'+(k.ok?'✅':k.warn?'⚠️':'❌')+'</i><span>'+esc(k.label)+'</span><span class="mut">'+esc(k.note)+'</span>').join('')+'</div></div>'
      +'<div class="diff"><div><b>지금 발송본 요약</b>'+esc(c.prevSummary||'-')+'</div><div><b>새 v'+c.n+' 요약 '+(c.draft&&c.draft.ai?'(AI)':'(템플릿)')+'</b>'+esc(c.draft?c.draft.summary:'')+'</div></div>'
@@ -837,9 +855,9 @@ function drawInsights(){
   const maxH=Math.max(1,...I.byHour);
   const heatC=h=>h>=70?'background:#0f3d3a;color:#8ff0df':h>=45?'background:#1d2b4a;color:#c4d4ff':'background:#1B2A42;color:#8FA2BD';
   $('#ins').innerHTML=
-  '<div class="card aicard" style="margin-bottom:12px"><h3>Claude 영업 인사이트 <span class="small mut">'+(ai&&ai.ok?new Date(ai.at).toLocaleString('ko-KR')+' 기준 · 접수 '+ai.basis.applied+'건':'아직 없음')+'</span></h3>'
+  '<div class="card aicard" style="margin-bottom:12px"><h3>AI 영업 인사이트 <span class="small mut">'+(ai&&ai.ok?new Date(ai.at).toLocaleString('ko-KR')+' 기준 · 접수 '+ai.basis.applied+'건':'아직 없음')+'</span></h3>'
    +(ai&&ai.ok?'<p style="font-size:15px;font-weight:700;margin:4px 0 8px">'+esc(ai.headline)+'</p><div class="grid2"><div><b class="small">관찰</b><ul>'+ai.findings.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div><b class="small">이번 주 할 일</b><ul>'+ai.actions.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div><b class="small">광고·콘텐츠</b><ul>'+ai.content.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div><b class="small">주의</b><ul>'+ai.watch.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div></div>':'<p class="small mut">아래 집계(이름·연락처 제외)를 Claude에게 넘겨 영업팀이 바로 쓸 관찰·할 일을 정리합니다.</p>')
-   +'<div class="acts"><button class="pri" id="aiIns"'+(I.aiReady?'':' disabled title="ANTHROPIC_API_KEY 필요"')+'>Claude로 인사이트 정리 ('+esc($('#days').selectedOptions[0].text)+')</button><span class="small mut" id="aiInsMsg"></span></div></div>'
+   +'<div class="acts"><button class="pri" id="aiIns"'+(I.aiReady?'':' disabled title="GEMINI_API_KEY 필요"')+'>AI로 인사이트 정리 ('+esc($('#days').selectedOptions[0].text)+')</button><span class="small mut" id="aiInsMsg"></span></div></div>'
   +'<div class="funnel" style="margin-bottom:12px">'+[['접수',f.applied,''],['발송',f.sent,''],['열람',f.opened,f.openRate+'%'],['확인 연락',f.contacted,f.contactRate+'%'],['추가 요청(견적 의향)',f.asked,f.askRate+'%'],['첫 열람까지',f.medianOpenHours==null?'-':f.medianOpenHours+'시간','중앙값'],['나간 자료',I.docs.total,'AI '+I.docs.ai+' · 후속 '+I.docs.followup]].map(x=>'<div><small>'+x[0]+'</small><b>'+esc(x[1])+'</b><small>'+esc(x[2])+'</small></div>').join('')+'</div>'
   +'<div class="card" style="margin-bottom:12px"><h3>먼저 연락할 회사 <span class="small mut">반응(열람·재방문·추가 요청)과 등급을 합친 점수 · 연락 완료는 낮춤</span></h3><div style="overflow-x:auto"><table><tr><th>점수</th><th>회사</th><th>업종 · 과제 (*는 추가 관심)</th><th>근거</th><th class="num">자료</th><th>최근</th><th></th></tr>'
    +(I.companies.slice(0,25).map(c=>'<tr><td><span class="heat" style="'+heatC(c.heat)+'">'+c.heat+'</span></td><td><b>'+esc(c.company)+'</b></td><td class="small">'+esc(c.industries.join(', '))+'<div class="mut">'+esc(c.problems.join(', '))+'</div></td><td class="small">'+esc(c.why.join(' · '))+'</td><td class="num">'+c.docs+'</td><td class="small">'+esc(c.lastAt)+'</td><td class="small"><a style="color:#9fc3ff" href="#" data-open="'+c.ids[0]+'">건 보기</a></td></tr>').join('')||'<tr><td colspan="7" class="mut">데이터 없음</td></tr>')+'</table></div></div>'
@@ -849,7 +867,7 @@ function drawInsights(){
    +'<div class="card"><h3>신청 시간대</h3><div class="hours">'+I.byHour.map((n,h)=>'<i title="'+h+'시 '+n+'건" style="height:'+Math.round(n/maxH*100)+'%"></i>').join('')+'</div><div class="small mut" style="display:flex;justify-content:space-between"><span>0시</span><span>12시</span><span>23시</span></div>'
      +'<div class="small" style="margin-top:8px">'+I.byDow.map(d=>esc(d.key)+' '+d.n).join(' · ')+'</div></div>'
   +'</div>';
-  const b=$('#aiIns');if(b)b.onclick=async()=>{b.disabled=true;$('#aiInsMsg').innerHTML='<span class="spin"></span> Claude가 정리하는 중 (20~40초)';const x=await post({op:'insight_ai',days:Number($('#days').value)});if(!x.ok){$('#aiInsMsg').textContent=x.error||'실패';b.disabled=false;return;}I.ai=x;drawInsights();};
+  const b=$('#aiIns');if(b)b.onclick=async()=>{b.disabled=true;$('#aiInsMsg').innerHTML='<span class="spin"></span> AI가 정리하는 중 (20~40초)';const x=await post({op:'insight_ai',days:Number($('#days').value)});if(!x.ok){$('#aiInsMsg').textContent=x.error||'실패';b.disabled=false;return;}I.ai=x;drawInsights();};
 }
 $('#days').onchange=loadInsights;
 ${keyLogin ? "$('#logout').onclick=async()=>{await fetch('/ops/proposals/logout',{method:'POST'});location.href='/ops';};" : ''}

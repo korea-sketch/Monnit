@@ -4,7 +4,7 @@
  *        → { ok, reply, fields, ready, ask, handoff, mode:'rule'|'ai', paused, notice }
  *
  *  · 기본 대화(회사명·성함·이메일·현장·고민 묻고 받기)는 코드로 처리한다 — AI 호출 없음(비용 0)
- *  · 코드가 못 알아들은 말·질문일 때만 Claude(가장 싼 모델)를 부른다
+ *  · 코드가 못 알아들은 말·질문일 때만 AI(Gemini, 가장 싼 모델)를 부른다
  *  · 월 한도의 95% 에 닿으면 AI 를 부르지 않고 「점검 중」으로 알린 뒤 단계별 신청 화면으로 돌린다
  *  · 접수 자체는 기존 /api/proposal (entry: chat) 이 한다
  */

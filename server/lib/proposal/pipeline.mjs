@@ -227,7 +227,7 @@ export async function buildCandidate(id) {
       j.candidate = { ...j.candidate, state: 'ready', readyAt: new Date().toISOString(), pages, checks, review,
         draft: draftOf(copy, key, bytes), prevSummary: j.draft ? j.draft.summary : '', understanding: copy.understanding || '', diagnosis: copy.diagnosis };
       logs.forEach(l => addLog(j, l));
-      addLog(j, `v${n} 생성 · 검토 ${review.by === 'claude' ? 'Claude' : '규칙'} → ${review.verdict} ${review.score}`);
+      addLog(j, `v${n} 생성 · 검토 ${review.by === 'rules' ? '규칙' : 'AI'} → ${review.verdict} ${review.score}`);
     });
     return { ok: true, n, verdict: review.verdict };
   } catch (e) {

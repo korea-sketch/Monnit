@@ -4,7 +4,7 @@
  *
  *  비용 원칙 — 기본 대화는 코드로 처리하고, 코드가 못 알아들을 때만 AI 를 부른다.
  *    · 회사명·성함·이메일·현장 종류·고민 주제를 묻고 받는 흐름은 전부 규칙(아래 KW 표)
- *    · 사람이 자유롭게 쓴 문장, 질문, 못 알아들은 답변만 Claude(Haiku)로 넘긴다
+ *    · 사람이 자유롭게 쓴 문장, 질문, 못 알아들은 답변만 AI(Gemini)로 넘긴다
  *    · 월 한도의 95% 에 닿으면 AI 를 아예 부르지 않고 규칙 대화만 한다
  *
  *  안전 원칙
@@ -14,7 +14,6 @@
  */
 import { CFG } from './config.mjs';
 import * as STORE from './store.mjs';
-import { withClaudeFirst } from './claudeguard.mjs';
 import { FINDER_FAC, FINDER_CON } from './kb.mjs';
 import KO from './ko.mjs';
 import _valid from '../../../valid.js';
@@ -498,7 +497,7 @@ con 는 다음 중 하나: ${CON_KEYS.join(', ')}
 {"reply":"고객에게 보낼 말","fields":{"company":"","name":"","title":"","email":"","phone":"","fac":"","con":"","facility":"","memo":""},"handoff":false}
 - fields 에는 이번 대화에서 새로 알게 된 값만 넣습니다. 모르면 빈 문자열.`;
 
-/** Claude 호출 — 실패하면 null (호출한 쪽에서 규칙 대화로 이어간다) */
+/** AI 호출 — 실패하면 null (호출한 쪽에서 규칙 대화로 이어간다) */
 /* 답변에서 JSON 한 덩어리만 꺼낸다 — 모델이 앞뒤에 말을 붙여도 견딘다 */
 function pickJson(raw) {
   const s = raw.indexOf('{'), e = raw.lastIndexOf('}');
@@ -520,26 +519,9 @@ const turns = (messages, known, lang) => [
   ...messages.slice(-8).map(m => ({ role: m.role === 'assistant' ? 'assistant' : 'user', text: scrubPII(m.text) }))
 ];
 
-/* ── 공급자별 호출 (2026-09-19) ──────────────────────────────────────────
-   둘 다 같은 SYSTEM 지시와 같은 대화를 주고, 같은 모양 { out, usage, model } 을 돌려준다.
-   실패는 { error: { status, message } } 로 돌려준다 — 「이제 돈 내라」는 신호를
-   위에서 구분해 멈춰야 하기 때문에 조용히 null 로 삼키지 않는다. */
-async function callAnthropic(messages, known, lang, signal) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', signal,
-    headers: { 'x-api-key': CFG.aiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({
-      model: CFG.chatModel, max_tokens: 350, temperature: 0.4,
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-      messages: turns(messages, known, lang).map(m => ({ role: m.role, content: m.text }))
-    })
-  });
-  if (!r.ok) return { error: { status: r.status, message: (await r.text().catch(() => '')).slice(0, 300) } };
-  const j = await r.json();
-  const raw = (j.content || []).map(c => c.text || '').join('');
-  const out = pickJson(raw);
-  return out ? { out, usage: j.usage || null, model: j.model || CFG.chatModel } : null;
-}
+/* ── Gemini 호출 ─────────────────────────────────────────────────────────
+   { out, usage, model } 을 돌려준다. 실패는 { error: { status, message } } 로 돌려준다 —
+   「이제 돈 내라」는 신호를 위에서 구분해 멈춰야 하기 때문에 조용히 null 로 삼키지 않는다. */
 
 /* 모델 자동 승계 (2026-09-19) — Google 이 모델을 접으면 404 「no longer available / not found」가 온다.
    그때마다 사람이 환경변수를 고치게 두지 않고, 후보 목록에서 다음 모델을 찾아 쓴다.
@@ -610,13 +592,7 @@ export async function askAI(messages, fields, lang) {
     .map(([k, v]) => `${k}=${['name', 'email', 'phone'].includes(k) ? '(확인됨)' : scrubPII(v)}`).join(' · ') || '(없음)';
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), CFG.chatTimeoutMs);
   try {
-    if (CFG.aiProvider === 'gemini') return await callGeminiAuto(messages, known, lang, ac.signal);
-    /* Claude 우선 — 실패·소진이면 같은 대화를 Gemini 로 (2026-11-10 · claudeguard.mjs) */
-    return await withClaudeFirst({
-      claude: () => CFG.aiKey ? callAnthropic(messages, known, lang, ac.signal) : null,
-      gemini: () => callGeminiAuto(messages, known, lang, ac.signal),
-      ok: r => !!(r && r.out)
-    });
+    return await callGeminiAuto(messages, known, lang, ac.signal);
   } catch (e) { return { error: { status: 0, message: (e && e.name === 'AbortError' ? 'timeout ' + CFG.chatTimeoutMs + 'ms' : String(e && e.message || e)).slice(0, 300) } }; }
   finally { clearTimeout(t); }
 }

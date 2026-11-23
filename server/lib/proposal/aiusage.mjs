@@ -1,6 +1,6 @@
 /** AI 사용량·한도 (2026-09-18)
  *  Console API 키로 나가는 비용을 달 단위로 세어 두고, 한도의 95% 에 닿으면 대화를 멈춘다.
- *  (claude.ai 구독과는 별개로 과금되므로 홈페이지가 스스로 한도를 지켜야 한다.)
+ *  (무료 등급을 넘으면 과금될 수 있으므로 홈페이지가 스스로 한도를 지켜야 한다.)
  *  키: ai/usage-YYYY-MM.json  { calls, in, out, usd, byModel:{ model: {calls,in,out,usd} } }
  */
 import * as S from './store.mjs';
@@ -16,14 +16,7 @@ const PRICE = {
   'gemini-2.5-flash-lite': [0, 0],
   'gemini-2.5-flash': [0, 0],
   'gemini-2.0-flash': [0, 0],
-  'gemini': [0, 0],
-  'claude-haiku-4-5': [1, 5],
-  'claude-haiku-3-5': [0.8, 4],
-  'claude-sonnet-4-5': [3, 15],
-  'claude-sonnet-4-6': [3, 15],
-  'claude-sonnet-5': [2, 10],
-  'claude-opus-4-5': [5, 25],
-  'claude-opus-5': [5, 25]
+  'gemini': [0, 0]
 };
 const priceOf = model => {
   const k = Object.keys(PRICE).find(x => String(model || '').startsWith(x));
@@ -111,7 +104,6 @@ export function isBillingSignal(status, bodyText = '') {
     return '';
   }
   if (status === 403 && /billing|payment|enable billing|not enabled|suspended|free tier/.test(t)) return 'billing-required';
-  if (status === 400 && /credit balance|billing/.test(t)) return 'payment-required';   /* Anthropic: 잔액 부족은 400 */
   if (status === 400 && /api key expired|api_key_invalid|api key not valid/.test(t)) return 'key-problem';
   if (status === 401) return 'key-problem';
   return '';
@@ -120,23 +112,22 @@ export function isBillingSignal(status, bodyText = '') {
 export async function readUsage(now = Date.now(), { halt: pre } = {}) {
   const m = monthKey(now);
   const o = (await S.getJSON(key(m))) || {};
-  const usd = Number(o.usd || 0);
   const budget = CFG.chatBudgetUsd;
   const calls = Number(o.calls || 0);
   const halt = pre !== undefined ? pre : await readHalt(now);
   const freeCap = CFG.aiFreeOnly ? CFG.aiFreeCallsMonth : 0;
-  /* Claude 우선 운영(2026-11-10): 예산에 닿으면 Claude 만 쉬고 Gemini 로 이어 간다(claudeguard.mjs).
-     무료 상한은 Gemini 호출 수로만 센다 — Claude 호출은 예산(달러)으로 관리된다. */
-  const fallbackOn = CFG.aiProvider === 'anthropic' && !!CFG.geminiKey;
-  const freeCalls = CFG.aiProvider === 'anthropic'
-    ? Object.entries(o.byModel || {}).filter(([k]) => k.startsWith('gemini')).reduce((n, [, b]) => n + Number(b.calls || 0), 0)
-    : calls;
+  /* Gemini 전용(2026-11-23): 한도·상한은 Gemini 호출만으로 따진다.
+     같은 달에 남아 있는 예전 Claude 사용 기록(byModel 의 claude-…)이 대화 AI 를 멈추게 하지 않도록 한다. */
+  const gem = Object.entries(o.byModel || {}).filter(([k]) => k.startsWith('gemini'));
+  const hasModels = Object.keys(o.byModel || {}).length > 0;
+  const usd = hasModels ? gem.reduce((n, [, b]) => n + Number(b.usd || 0), 0) : Number(o.usd || 0);
+  const freeCalls = hasModels ? gem.reduce((n, [, b]) => n + Number(b.calls || 0), 0) : calls;
   const overBudget = !!budget && usd >= budget * CFG.chatPauseAt;
   return {
     month: m, calls, in: Number(o.in || 0), out: Number(o.out || 0), usd,
     budget, pct: budget ? usd / budget : 0, overBudget, freeCalls,
-    /* 멈추는 조건 셋 — 정지 파일 · 달러 한도 95%(Gemini 대체가 없을 때만) · 무료 모드 월 호출 상한 */
-    paused: !!halt || (overBudget && !fallbackOn) || (!!freeCap && freeCalls >= freeCap),
+    /* 멈추는 조건 셋 — 정지 파일 · 달러 한도 95% · 무료 모드 월 호출 상한 */
+    paused: !!halt || overBudget || (!!freeCap && freeCalls >= freeCap),
     halt, freeCap,
     byModel: o.byModel || {}
   };

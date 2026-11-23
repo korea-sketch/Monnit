@@ -8,7 +8,6 @@
  */
 import { CFG } from '../proposal/config.mjs';
 import { readGeminiModel } from '../proposal/chat.mjs';
-import { withClaudeFirst } from '../proposal/claudeguard.mjs';
 import { ARTICLES, SYN, CATS } from './kb.data.mjs';
 import { buildIndex, search, confidence, mood } from './engine.mjs';
 
@@ -93,19 +92,6 @@ function convo(q, history, docs) {
   return `[문서]\n${docText(docs)}\n\n[지금까지 대화]\n${h || '(없음)'}\n\n[고객의 이번 말]\n${scrub(q).slice(0, 600)}`;
 }
 
-async function callAnthropic(text, signal) {
-  const r = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST', signal,
-    headers: { 'x-api-key': CFG.aiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-    body: JSON.stringify({ model: CFG.chatModel, max_tokens: 600, temperature: 0.2,
-      system: [{ type: 'text', text: SYSTEM, cache_control: { type: 'ephemeral' } }],
-      messages: [{ role: 'user', content: text }] })
-  });
-  if (!r.ok) return { error: { status: r.status, message: (await r.text().catch(() => '')).slice(0, 300) } };
-  const j = await r.json();
-  const out = pickJson((j.content || []).map(c => c.text || '').join(''));
-  return out ? { out, usage: j.usage || null, model: j.model || CFG.chatModel } : { error: { status: 200, message: 'no-json' } };
-}
 async function callGemini(text, signal) {
   const remembered = await readGeminiModel().catch(() => null);
   const order = [(remembered && remembered.model) || CFG.geminiModel, CFG.geminiModel, ...CFG.geminiFallbacks].filter((m, i, a) => m && a.indexOf(m) === i);
@@ -139,11 +125,7 @@ export async function askSupportAI(q, history, docs, lang) {
   const ac = new AbortController(); const t = setTimeout(() => ac.abort(), CFG.chatTimeoutMs);
   try {
     const text = convo(q, history, docs) + (lang === 'en' ? '\n\n[답변 언어]\n고객이 영문 페이지를 보고 있습니다. reply 는 반드시 자연스러운 영어(English)로 작성합니다.' : '');
-    const r = CFG.aiProvider === 'gemini' ? await callGemini(text, ac.signal) : await withClaudeFirst({   /* Claude 우선 · 실패·소진이면 Gemini (2026-11-10) */
-      claude: () => CFG.aiKey ? callAnthropic(text, ac.signal) : null,
-      gemini: () => callGemini(text, ac.signal),
-      ok: x => !!(x && x.out)
-    });
+    const r = await callGemini(text, ac.signal);
     if (r && r.out) {
       const allowed = new Set(docs.map(d => d.id));
       r.out.ids = (Array.isArray(r.out.ids) ? r.out.ids : []).filter(id => allowed.has(id)).slice(0, 3);

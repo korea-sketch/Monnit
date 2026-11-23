@@ -3,7 +3,7 @@
  *  기본 점검은 외부 서비스에 아무것도 보내지 않는다(설정·저장소·PDF 조판·스케줄 기록).
  *  deep=true 이면 각 서비스에 「읽기 전용」 호출을 한 번씩 한다 — 메일을 보내거나 항목을 만들지 않는다.
  *    Brevo    GET /v3/account
- *    Claude   GET /v1/models
+ *    Gemini   GET /v1beta/models
  *    먼데이    query { me { id } }
  *    사이트    HEAD /assets/brand/…  (메일 로고) · 백그라운드 함수 호출(빈 작업) */
 import { CFG } from './config.mjs';
@@ -24,27 +24,20 @@ export async function runHealth({ deep = false, origin = CFG.site } = {}) {
   add('admin', '관리 키(PROPOSAL_ADMIN_KEY)', CFG.adminKey.length >= 16, CFG.adminKey ? (CFG.adminKey.length >= 16 ? '설정됨' : '16자 이상 권장') : '없음 — 관제 로그인으로만 접속', true);
   add('site', '사이트 주소', /^https:\/\//.test(CFG.site) || /localhost/.test(CFG.site), CFG.site);
   add('mailkey', '메일(BREVO_API_KEY)', !!CFG.brevoKey, CFG.brevoKey ? '설정됨' : '없음 — 고객 메일이 나가지 않습니다');
-  add('aikey', 'Claude(ANTHROPIC_API_KEY)', !!CFG.aiKey, CFG.aiKey ? CFG.aiModel : '없음 — 템플릿 문안 + 규칙 점검으로 동작', true);
+  add('aikey', '제안서 문안 AI — Gemini(GEMINI_API_KEY)', !!CFG.aiKey, CFG.aiKey ? CFG.aiModel : '없음 — 템플릿 문안 + 규칙 점검으로 동작', true);
   /* 대화로 신청 — 사용 모델·이번 달 비용·한도 */
   try {
     const U = await import('./aiusage.mjs');
     const u = await U.readUsage();
     const on = CFG.chatOn && !!CFG.chatAiKey;
-    const prov = CFG.aiProvider === 'gemini' ? 'Gemini 무료 등급(GEMINI_API_KEY)' : 'Claude(ANTHROPIC_API_KEY)';
-    const picked = CFG.aiProvider === 'gemini' ? await (await import('./chat.mjs')).readGeminiModel() : null;
+    const prov = 'Gemini(GEMINI_API_KEY)';
+    const picked = await (await import('./chat.mjs')).readGeminiModel();
     const modelTxt = picked && picked.model && picked.model !== CFG.chatModel ? `${picked.model}(자동 승계 — ${CFG.chatModel} 은 없음)` : CFG.chatModel;
     add('chat', '대화로 신청(제안서 챗봇)', on, on ? `켜짐 · ${prov} · ${modelTxt} · 규칙으로 못 알아들을 때만 호출` : (CFG.chatOn ? `${prov} 없음 — 규칙 대화만 동작` : 'PROPOSAL_CHAT=off — 단계별 신청만 노출'), true);
     /* 정지 파일 — 과금 신호로 멈춘 상태. 관제 첫 화면 팝업과 같은 정보 */
     const le = await U.readAiError();
     if (le && Date.now() - Date.parse(le.at) < 7 * 86400000)
       add('chaterror', '대화 AI 마지막 실패', false, `${le.at} · ${le.n}회 연속 · HTTP ${le.status} ${le.message} — 성공하면 저절로 지워짐`, true);
-    /* Claude 우선 운영 — Gemini 대체 준비 상태와 Claude 쉬는 중 여부 (2026-11-10) */
-    if (CFG.aiProvider === 'anthropic') {
-      add('fallback', 'Claude 소진 시 Gemini 대체', !!CFG.geminiKey, CFG.geminiKey ? `준비됨 · ${CFG.geminiModel}` : 'GEMINI_API_KEY 없음 — Claude 가 막히면 AI 없이 동작', true);
-      const G = await import('./claudeguard.mjs');
-      const cp = await G.readClaudePause().catch(() => null);
-      if (cp && !cp.expired) add('claudepause', 'Claude 쉬는 중 → Gemini 로 응답', false, `${cp.reason} · ${cp.until} 까지 · ${cp.message || ''}`, true);
-    }
     if (u.halt) add('chathalt', '대화 AI 정지(과금 신호)', false, `${u.halt.reason} · ${u.halt.at} · HTTP ${u.halt.status || '-'} — 관제 「AI 다시 시도」로 해제`);
     const pct = Math.round((u.pct || 0) * 100);
     const capTxt = u.freeCap ? ` · 무료 상한 ${u.freeCalls != null ? u.freeCalls : u.calls}/${u.freeCap}회` : '';
@@ -105,11 +98,11 @@ export async function runHealth({ deep = false, origin = CFG.site } = {}) {
   }
   if (CFG.aiKey) {
     try {
-      const r = await timed(sg => fetch('https://api.anthropic.com/v1/models', { headers: { 'x-api-key': CFG.aiKey, 'anthropic-version': '2023-06-01' }, signal: sg }));
+      const r = await timed(sg => fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': CFG.geminiKey }, signal: sg }));
       const j = await r.json().catch(() => ({}));
-      const has = Array.isArray(j.data) && j.data.some(m => m.id === CFG.aiModel || String(CFG.aiModel).startsWith(m.id));
-      add('claude', 'Claude API 연결', r.ok, r.ok ? (has ? `모델 ${CFG.aiModel} 사용 가능` : `연결됨 · 모델 목록에 ${CFG.aiModel} 확인 필요`) : 'HTTP ' + r.status + ' — 키 확인');
-    } catch (e) { add('claude', 'Claude API 연결', false, e.name === 'AbortError' ? '시간 초과' : e.message); }
+      const has = Array.isArray(j.models) && j.models.some(m => String(m.name || '').replace(/^models\//, '') === CFG.aiModel);
+      add('gemini', 'Gemini API 연결', r.ok, r.ok ? (has ? `모델 ${CFG.aiModel} 사용 가능` : `연결됨 · 모델 목록에 ${CFG.aiModel} 없음 — 예비 모델로 자동 승계`) : 'HTTP ' + r.status + ' — 키 확인');
+    } catch (e) { add('gemini', 'Gemini API 연결', false, e.name === 'AbortError' ? '시간 초과' : e.message); }
   }
   try {
     const C = await import('./crm.mjs');

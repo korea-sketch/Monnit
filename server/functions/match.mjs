@@ -118,7 +118,7 @@ async function opsFile(url) {
    POST /api/match/read   본문 = base64 글자(JPEG 또는 PDF) · x-cid · x-type(jpg|pdf)
    · 읽은 품목은 match/a-YYYY-MM 에 src:'ai' 로 남는다 → 관제 「올린 견적서」·「시장 데이터」에 바로 보인다
    · 한 화면 3번 · 한 주소 10분 30번 · 하루 MATCH_AI_DAILY(기본 300)번까지. 넘으면 읽지 않고 「담당자 확인」으로 안내
-   · 키: ANTHROPIC_API_KEY(없으면 GEMINI_API_KEY) · 모델: MATCH_AI_MODEL(없으면 대화 모델) */
+   · 키: GEMINI_API_KEY · 모델: MATCH_AI_MODEL(gemini-… 일 때만, 없으면 대화 모델) — Claude 호출 없음(2026-11-23) */
 const READ_PROMPT = '이 문서는 고객이 다른 업체에서 받은 센서·모니터링·설비 견적서다. 품목 줄을 그대로 옮겨 JSON 만 출력하라. 설명·코드블록 금지.\n'
   + '{"is_quote":true|false,"vendor":"견적을 낸 업체명 또는 빈 문자열","currency":"KRW"|"USD"|"EUR"|"JPY"|"CNY"(금액의 통화),"rate":견적서에 적힌 환율(1 외화 = 몇 원, 숫자. 적혀 있지 않으면 0),"sites":견적서에 적힌 설치 현장(사이트·지점) 수(숫자, 적혀 있지 않으면 0),"total":견적서에 적힌 합계(숫자, 없으면 0),"vat_included":true|false,"lines":[{"name":"품명(규격 포함, 60자 이내)","qty":수량,"amount":그 줄의 금액(견적서에 적힌 통화 그대로, 숫자),"period":""|"month"|"year"}]}\n'
   + '규칙: 금액은 단가가 아니라 줄 합계이고, 환율을 곱하지 말고 견적서에 적힌 숫자 그대로 적는다. 품명은 견적서에 적힌 언어 그대로. 합계·소계·부가세 줄은 lines 에 넣지 않는다. 매월 내는 비용은 period "month", 매년은 "year", 한 번 내면 "". '
@@ -130,21 +130,9 @@ async function aiRead(b64, kind) {
   /* 본문은 글자 이어 붙이기로 만든다 — 큰 base64 를 JSON 으로 다시 풀고 싸는 CPU 를 쓰지 않으려고.
      9차(2026-11-17): 일시 오류(429·5xx)는 한 번 더 시도하고, Gemini 는 예비 모델까지 차례로 써 본다. 실패 사유는 err 에 남긴다 */
   const errs = [], t0 = Date.now(), left = () => Math.max(4000, 40000 - (Date.now() - t0));
-  if (CFG.aiKey) {
-    const want = envStr('MATCH_AI_MODEL') || CFG.chatModel, model = /^claude/i.test(want) ? want : 'claude-haiku-4-5';
-    const src = kind === 'pdf' ? '{"type":"document","source":{"type":"base64","media_type":"application/pdf","data":"' : '{"type":"image","source":{"type":"base64","media_type":"image/jpeg","data":"';
-    const body = '{"model":' + JSON.stringify(model) + ',"max_tokens":4000,"temperature":0,"messages":[{"role":"user","content":[' + src + b64 + '"}},{"type":"text","text":' + JSON.stringify(READ_PROMPT) + '}]}]}';
-    for (let i = 0; i < 2; i++) {
-      let r; try { r = await fetch('https://api.anthropic.com/v1/messages', { method: 'POST', signal: AbortSignal.timeout(Math.min(26000, left())), headers: { 'x-api-key': CFG.aiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' }, body }); }
-      catch (e) { errs.push('claude ' + String((e && e.name) || e).slice(0, 30)); break; }
-      if (r.ok) { const o = await r.json(); addUsage(o.model || model, o.usage || {}).catch(() => {}); const out = pickJson((o.content || []).map((c) => c.text || '').join('')); if (out) return { out, model: o.model || model }; errs.push('claude no-json'); break; }
-      errs.push('claude ' + r.status);
-      if (!(r.status === 429 || r.status >= 500) || i || left() < 12000) break;
-      await new Promise((ok) => setTimeout(ok, 900));
-    }
-  }
   if (CFG.geminiKey) {
-    const order = [CFG.geminiModel, ...(CFG.geminiFallbacks || [])].filter((m, i, a) => m && a.indexOf(m) === i).slice(0, 3);
+    const want = envStr('MATCH_AI_MODEL');
+    const order = [/^gemini/i.test(want) ? want : '', CFG.geminiModel, ...(CFG.geminiFallbacks || [])].filter((m, i, a) => m && a.indexOf(m) === i).slice(0, 3);
     const body = '{"contents":[{"role":"user","parts":[{"inline_data":{"mime_type":"' + (kind === 'pdf' ? 'application/pdf' : 'image/jpeg') + '","data":"' + b64 + '"}},{"text":' + JSON.stringify(READ_PROMPT) + '}]}],"generationConfig":{"temperature":0,"maxOutputTokens":6000,"responseMimeType":"application/json"}}';
     for (const model of order) {
       if (left() < 6000) break;

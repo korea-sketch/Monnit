@@ -6,7 +6,7 @@
  *  키
  *    archive/<발송ms13>-<id>-<n>.json   발송 기록 (고객 메일 1통 = 1줄 — 제안서·재발송·후속 안내)
  *    arch-pdf/<id>-<n>.pdf              그때 보낸 PDF 사본
- *    insights/latest.json               Claude 가 정리한 영업 인사이트(가장 최근)
+ *    insights/latest.json               AI(Gemini) 가 정리한 영업 인사이트(가장 최근)
  *
  *  개인정보: 보관 기간(CFG.retainDays)이 지나면 받는 사람 정보와 PDF 사본을 지우고,
  *  회사·업종·과제·반응 같은 분석용 항목만 남긴다(anonymize).
@@ -199,7 +199,7 @@ export function insights(jobs, archive, { from = 0, to = Infinity } = {}) {
   };
 }
 
-/** Claude 에게 넘길 요약 — 사람 이름·연락처는 빼고, 회사명·업종·과제·반응만 */
+/** AI 에게 넘길 요약 — 사람 이름·연락처는 빼고, 회사명·업종·과제·반응만 */
 export function insightBrief(ins) {
   const t = g => g.slice(0, 10).map(x => ({ 항목: x.key, 접수: x.n, 발송: x.sent, 열람률: x.openRate + '%', 추가요청: x.asked, 평균점수: x.avgScore }));
   return {
@@ -211,8 +211,7 @@ export function insightBrief(ins) {
 }
 
 export async function aiInsight(ins) {
-  const viaClaudeFirst = CFG.aiProvider === 'anthropic' && (CFG.aiKey || CFG.geminiKey);
-  if (!CFG.aiKey && !viaClaudeFirst) return { ok: false, error: 'ANTHROPIC_API_KEY 가 없습니다' };
+  if (!CFG.aiKey) return { ok: false, error: 'GEMINI_API_KEY 가 없습니다' };
   const brief = insightBrief(ins);
   if (!ins.funnel.applied) return { ok: false, error: '분석할 접수가 없습니다' };
   const system = '당신은 산업용 무선 IoT 센서(모넷코리아) B2B 영업 분석가입니다. 주어진 집계 밖의 사실을 만들지 않고, 표본이 작으면 작다고 말합니다.';
@@ -222,38 +221,15 @@ export async function aiInsight(ins) {
 <data>${JSON.stringify(brief)}</data>`;
   const parse = raw => JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
   const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), CFG.aiTimeoutMs);
-  const claude = async () => {
-    if (!CFG.aiKey) return null;
-    const r = await fetch('https://api.anthropic.com/v1/messages', {
-      method: 'POST', signal: ac.signal,
-      headers: { 'x-api-key': CFG.aiKey, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: CFG.aiModel, max_tokens: 1800, temperature: 0.2, system, messages: [{ role: 'user', content: user }] })
-    });
-    if (!r.ok) return { error: { status: r.status, message: (await r.text().catch(() => '')).slice(0, 300) } };
-    const j = await r.json();
-    try { return { out: parse((j.content || []).map(c => c.text || '').join('')), model: j.model || CFG.aiModel, usage: j.usage || null }; }
-    catch (e) { return { error: { status: 200, message: 'no-json' } }; }
-  };
   try {
-    let r;
-    if (viaClaudeFirst) {
-      /* Claude 우선 · 실패·소진이면 Gemini (2026-11-10 · claudeguard.mjs) */
-      const G = await import('./claudeguard.mjs');
-      r = await G.withClaudeFirst({
-        claude,
-        gemini: async () => {
-          const g = await G.geminiJSON({ system, user, maxTokens: 1800, temperature: 0.2, signal: ac.signal });
-          if (g.error) return g;
-          try { return { out: parse(g.raw), model: g.model, usage: g.usage }; } catch (e) { return { error: { status: 200, message: 'no-json' } }; }
-        },
-        ok: x => !!(x && x.out),
-        meter: true
-      });
-    } else r = await claude();
+    const { geminiJSON } = await import('./gemini.mjs');
+    const g = await geminiJSON({ system, user, maxTokens: 1800, temperature: 0.2, signal: ac.signal, meter: true });
+    let r = g;
+    if (g && !g.error) { try { r = { out: parse(g.raw), model: g.model, usage: g.usage }; } catch (e) { r = { error: { status: 200, message: 'no-json' } }; } }
     if (!r || r.error || !r.out) return { ok: false, error: r && r.error ? `AI ${r.error.status}` : 'AI 응답 없음' };
     const out = r.out;
     const clean = a => (Array.isArray(a) ? a : []).map(x => String(x).slice(0, 160)).slice(0, 6);
-    const res = { ok: true, at: new Date().toISOString(), model: r.model || CFG.aiModel, by: r.provider || 'anthropic', basis: ins.funnel,
+    const res = { ok: true, at: new Date().toISOString(), model: r.model || CFG.aiModel, by: 'gemini', basis: ins.funnel,
       headline: String(out.headline || '').slice(0, 160), findings: clean(out.findings), actions: clean(out.actions), content: clean(out.content), watch: clean(out.watch) };
     await S.setJSON('insights/latest.json', res);
     return res;

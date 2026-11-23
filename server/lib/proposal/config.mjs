@@ -74,37 +74,27 @@ export const CFG = {
   get bcc() { return env('PROPOSAL_BCC', '').split(/[,\s]+/).filter(Boolean); },
   get webhook() { return env('PROPOSAL_WEBHOOK_URL', ''); },      /* 슬랙·팀즈·자체 알림톡 서버 등 */
 
-  /* AI 문안 — 키가 없으면 템플릿 문안만 쓴다 */
-  get aiKey() { return env('ANTHROPIC_API_KEY', ''); },
-  get aiModel() { return env('PROPOSAL_AI_MODEL', 'claude-sonnet-4-5'); },
-  /* 대화로 신청 — 가장 싼 모델만 쓴다. 월 한도(달러)를 넘기 전(95%)에 대화를 멈추고 단계별 신청 화면으로 돌린다.
-     ※ claude.ai 구독(Pro·Max)과는 별개로 Console API 키에 과금된다. */
+  /* AI 문안 — 키가 없으면 템플릿 문안만 쓴다.
+     2026-11-23: 사이트의 AI 는 모두 Google Gemini 로만 동작한다(Claude 호출 제거). aiKey 는 GEMINI_API_KEY 다.
+     제안서 문안·재생성 검토·영업 인사이트 모델은 PROPOSAL_AI_MODEL(gemini-… 일 때만 적용) → 없으면 GEMINI_MODEL. */
+  get aiKey() { return env('GEMINI_API_KEY', ''); },
+  get aiModel() { const m = env('PROPOSAL_AI_MODEL', ''); return /^gemini/i.test(m) ? m : this.geminiModel; },
+  /* 대화로 신청 — 가장 싼 모델만 쓴다. */
   get chatOn() { return on('PROPOSAL_CHAT', true); },
-  /* ── AI 공급자 (2026-09-19) ─────────────────────────────────────────
-     대화에서 AI 가 하는 일은 「한 문장 알아듣고 항목 뽑기」뿐이라 최고 모델이 필요 없다.
-       AI_PROVIDER=gemini     Google Gemini 무료 등급 (GEMINI_API_KEY)   ← 기본
-       AI_PROVIDER=anthropic  Claude Haiku 종량 과금 (ANTHROPIC_API_KEY)
-     키가 하나도 없으면 AI 경로는 닫히고 규칙만 돈다.
+  /* ── AI 공급자 ─────────────────────────────────────────────────────
+     Google Gemini 한 가지다 (GEMINI_API_KEY). 키가 없으면 AI 경로는 닫히고 규칙·템플릿만 돈다.
      AI_FREE_ONLY=true(기본) 이면 과금 신호(한도 초과·결제 요구)가 오는 즉시 AI 를 멈추고
      관제에 알린다 — 「무료로 쓰다가 모르는 새 과금」을 막는 장치다. */
-  get aiProvider() {
-    const p = env('AI_PROVIDER', '').toLowerCase();
-    if (p === 'gemini' || p === 'anthropic') return p;
-    if (env('GEMINI_API_KEY', '')) return 'gemini';
-    if (env('ANTHROPIC_API_KEY', '')) return 'anthropic';
-    return 'gemini';
-  },
+  get aiProvider() { return 'gemini'; },
   get geminiKey() { return env('GEMINI_API_KEY', ''); },
-  /* Claude 우선 운영(AI_PROVIDER=anthropic)에서 크레딧·예산 소진 시 Gemini 로 넘기고 Claude 를 쉬게 하는 시간 (2026-11-10 · claudeguard.mjs) */
-  get claudePauseHours() { return Math.max(0.25, num('CLAUDE_PAUSE_HOURS', 6)); },
   /* 기본은 가장 싼 최신 Lite. 2.5-flash-lite 는 2026-09 부터 신규 사용자에게 404 — chat.mjs 가
      404 「모델 없음」을 받으면 아래 순서로 다음 모델을 자동으로 찾아 쓴다. */
   get geminiModel() { return env('GEMINI_MODEL', 'gemini-3.5-flash-lite'); },
   get geminiFallbacks() { return ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash']; },
-  get chatAiKey() { return this.aiProvider === 'gemini' ? this.geminiKey : (this.aiKey || this.geminiKey); },
+  get chatAiKey() { return this.geminiKey; },
   get aiFreeOnly() { return on('AI_FREE_ONLY', true); },
   get aiFreeCallsMonth() { return num('AI_FREE_CALLS_MONTH', 1500); },   /* 무료 모드 월 호출 상한 — 조용히 과금돼도 노출을 푼돈으로 묶는다 */
-  get chatModel() { return this.aiProvider === 'gemini' ? this.geminiModel : env('PROPOSAL_CHAT_MODEL', 'claude-haiku-4-5'); },
+  get chatModel() { return this.geminiModel; },
   /* 함수 응답 한도(10초) 안에서 규칙 답으로 돌아와야 한다 — 20초면 함수가 먼저 죽어 502 가 난다 */
   get chatTimeoutMs() { return num('PROPOSAL_CHAT_TIMEOUT_MS', 7000); },
   get chatBudgetUsd() { return Math.max(0, num('PROPOSAL_AI_BUDGET_USD', 20)); },   /* 월 한도(0 이면 무제한) */
@@ -130,5 +120,3 @@ export const CFG = {
   }
 };
 
-/* Claude Console new keys (sk-ant-usr) need anthropic-workspace-id on every request (2026-11-10) - set ANTHROPIC_WORKSPACE_ID */
-if (!globalThis.__MNK_ANT_WS && typeof globalThis.fetch === 'function') { globalThis.__MNK_ANT_WS = true; const _fetch = globalThis.fetch; globalThis.fetch = function (input, init) { try { const url = typeof input === 'string' ? input : (input && input.url) || String(input); const ws = env('ANTHROPIC_WORKSPACE_ID', ''); if (ws && url.startsWith('https://api.anthropic.com/')) { const h = new Headers((init && init.headers) || (typeof input !== 'string' && input && input.headers) || {}); if (!h.has('anthropic-workspace-id')) h.set('anthropic-workspace-id', ws); init = { ...(init || {}), headers: h }; } } catch (e) { } return _fetch.call(globalThis, input, init); }; }

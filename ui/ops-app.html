@@ -145,6 +145,10 @@ background:rgba(122,168,255,.1);border-left:2px solid var(--acc);line-height:1.5
 .s-수주{background:rgba(79,227,155,.18);color:var(--up)}
 .s-실패{background:rgba(255,122,122,.16);color:var(--dn)}
 .co{font-weight:650}.mini2{font-size:11px;color:var(--mut)}
+.colink{cursor:pointer;border-bottom:1px dashed rgba(255,255,255,.3)}.colink:hover{color:var(--acc);border-bottom-color:var(--acc)}
+.info{margin-top:9px;padding:13px 14px;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:11px;font-size:12.5px;line-height:1.65;font-weight:400}
+.info .kv{display:grid;grid-template-columns:78px minmax(0,1fr);gap:6px 14px}.info .kv>div:nth-child(odd){color:var(--mut)}.info .kv>div{overflow-wrap:anywhere}
+.info a{color:#9fc3ff}.info .ml{margin-bottom:5px}.info .ml .sj{margin-left:10px;color:var(--mut)}.info .hr{border-top:1px solid var(--bd);margin:11px 0}.info .st{font-size:11px;color:var(--mut);margin-top:9px}
 a.tel{color:var(--acc);text-decoration:none}
 .ed{margin-top:9px;padding:11px;background:rgba(255,255,255,.04);border:1px solid var(--bd);border-radius:11px}
 .ed .fr{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
@@ -678,6 +682,83 @@ function applyLeadOpts(L){
   return out;
 }
 
+/* ── 회사명 클릭 → 접수 내용 (2026-11-23) ─────────────────────────────
+   접수 원장에 있는 값은 바로 보여 주고, 맞춤 제안서 접수가 있으면(이메일·전화로 찾음)
+   제안서 관리 화면의 상세(보낸 메일 · 산업·시설 · 기준 과제 · 목표 · 메모 · 유입)를 이어서 채운다. */
+var OPEN={}, INFO={};
+function kvRows(a){
+  return '<div class="kv">'+a.filter(function(x){return x[1];}).map(function(x){
+    return '<div>'+x[0]+'</div><div'+(x[2]?' style="'+x[2]+'"':'')+'>'+x[1]+'</div>';}).join('')+'</div>';
+}
+function contactHtml(phone,email){
+  return [phone?'<a href="tel:'+esc(phone).replace(/[^0-9+]/g,'')+'">'+esc(phone)+'</a>':'',
+          email?'<a href="mailto:'+esc(email)+'">'+esc(email)+'</a>':''].filter(Boolean).join(' · ');
+}
+function infoHtml(r){
+  var x=INFO[r.id], h='';
+  if(x&&x.ok&&x.row){
+    var p=x.row, list=function(a){return (a||[]).map(esc).join(', ');};
+    var mails=(x.mails||[]).slice(0,8);
+    if(mails.length){
+      h+=mails.map(function(m){
+        return '<div class="ml"><a target="_blank" rel="noopener" href="/ops/proposals/mail?key='+encodeURIComponent(m.key)+'">'
+          +esc(m.at)+' · '+(m.audience==='staff'?'[담당자] ':'<b>[고객]</b> ')+esc(m.label)+'</a>'
+          +' <span style="color:var(--mut)">→ '+esc(m.to)+(m.attachment?' · 첨부':'')+'</span>'
+          +(m.ok?'':' <span style="color:var(--dn)">발송 안 됨</span>')
+          +'<div class="sj">'+esc(m.subject)+'</div></div>';}).join('')+'<div class="hr"></div>';
+    }
+    h+=kvRows([
+      ['담당',esc([p.name,p.title].filter(Boolean).join(' '))],
+      ['연락',contactHtml(p.phone||r.phone,p.email||r.email)],
+      ['산업·시설',[p.industry,p.segment,p.facility,p.region].filter(Boolean).map(esc).join(' · ')],
+      ['규모·시점',[p.scale,p.timeline].filter(Boolean).map(esc).join(' · ')||'-'],
+      ['기준 과제',list(p.problems)],
+      ['추가 관심',list(p.also),'color:#e9b3ff'],
+      ['목표',list(p.goals)],
+      ['메모',esc(p.memo||r.memo)||'-'],
+      ['유입',esc([p.source,p.device,p.ip].filter(Boolean).join(' · '))],
+      ['마케팅',p.consentMkt?'수신 동의':'미동의'],
+      ['등급',p.grade?esc(p.grade)+' '+esc(p.score)+'점':''],
+      ['접수',esc(p.created||'')]
+    ]);
+    h+='<div class="st"><a href="/ops/proposals#'+encodeURIComponent(p.id)+'">제안서 관리에서 열기 (발송·재생성·PDF) →</a></div>';
+    return h;
+  }
+  h+=kvRows([
+    ['담당',esc(r.name||'')],
+    ['연락',contactHtml(r.phone,r.email)],
+    ['관심',[r.interest,r.asset].filter(Boolean).map(esc).join(' · ')],
+    ['지역·현장',[r.region,r.line,r.spot].filter(Boolean).map(esc).join(' · ')],
+    ['경험',esc(r.exp||'')],
+    ['메모',esc(r.memo||'')||'-'],
+    ['유입',esc([r.channel,r.label,r.point].filter(Boolean).join(' · '))],
+    ['경로',esc(r.source||'')],
+    ['접수',esc(new Date(r.ts).toLocaleString('ko-KR',{timeZone:'Asia/Seoul'}))]
+  ]);
+  if(!x)h+='<div class="st">맞춤 제안서 접수 내역을 찾는 중…</div>';
+  else if(x.error&&x.error!=='none')h+='<div class="st">제안서 접수 내역을 불러오지 못했습니다 ('+esc(x.error)+')</div>';
+  return h;
+}
+function toggleInfo(id){
+  var r=null; for(var i=0;i<LEADS.length;i++)if(LEADS[i].id===id){r=LEADS[i];break;}
+  var box=document.getElementById('info-'+id);
+  if(!r||!box)return;
+  if(OPEN[id]){delete OPEN[id];box.style.display='none';return;}
+  OPEN[id]=1; box.innerHTML=infoHtml(r); box.style.display='block';
+  if(INFO[id])return;
+  if(!r.email&&String(r.phone||'').replace(/[^0-9]/g,'').length<9){INFO[id]={ok:false,error:'none'};box.innerHTML=infoHtml(r);return;}
+  fetch('/ops/proposals/job',{method:'POST',credentials:'same-origin',
+      headers:{'Content-Type':'application/json','x-requested-with':'mk'},
+      body:JSON.stringify({email:r.email||'',phone:r.phone||''})})
+    .then(function(q){return q.json();})
+    .catch(function(e){return {ok:false,error:'연결 실패'};})
+    .then(function(o){
+      INFO[id]=o||{ok:false,error:'none'};
+      var b=document.getElementById('info-'+id);
+      if(b&&OPEN[id])b.innerHTML=infoHtml(r);
+    });
+}
+
 function paintLeads(){
   var el=document.getElementById('leads');
   var L=applyLeadOpts(LEADS);
@@ -701,12 +782,14 @@ function paintLeads(){
       if(r.days_to_win!=null)el2.push('수주 '+r.days_to_win+'일');
       return '<tr><td style="vertical-align:top;padding-top:12px">'
         +'<input type="checkbox" class="ck" data-id="'+esc(r.id)+'"'+(SEL[r.id]?' checked':'')+'></td>'
-        +'<td><div class="co">'+who+badge(r)+'</div>'+(sub?'<div class="mini2">'+sub+'</div>':'')
+        +'<td><div class="co"><span class="colink" data-id="'+esc(r.id)+'" title="눌러서 접수 내용 보기">'+who+'</span>'+badge(r)+'</div>'+(sub?'<div class="mini2">'+sub+'</div>':'')
         +(ph?'<div class="mini2">'+ph+'</div>':'')
         +(site?'<div class="mini2">📍 '+site+'</div>':'')
         +(r.memo?'<div class="mini2">'+esc(String(r.memo).slice(0,110))+'</div>':'')
         /* 맞춤 제안서 접수 — 제안서 관리 화면에서 보낸 메일·PDF 를 바로 연다 (2026-09-29) */
         +(r.email&&/맞춤\s*제안|proposal/i.test([r.interest,r.label,r.memo,r.point].join(' '))?'<div class="mini2"><a style="color:#9fc3ff" href="/ops/proposals#find:'+encodeURIComponent(r.email)+'">📨 제안서·보낸 메일 보기</a></div>':'')
+        /* 회사명을 누르면 접수 내용(담당·연락·과제·메모·보낸 메일)을 그 자리에 편다 (2026-11-23) */
+        +'<div class="info" id="info-'+esc(r.id)+'"'+(OPEN[r.id]?'':' style="display:none"')+'>'+(OPEN[r.id]?infoHtml(r):'')+'</div>'
         +(r.type!=='subscribe'?editor(r):'')+'</td>'
         +'<td class="mono'+(utm?'':' none')+'">'+esc(utm||r.channel||'–')+'</td>'
         +'<td><span class="pill s-'+esc(d.stage)+'">'+esc(d.stage)+'</span>'
@@ -714,6 +797,9 @@ function paintLeads(){
         +'<td class="mini2">'+money+'</td><td class="mini2">'+(el2.join(' · ')||when(r.ts))+'</td></tr>';}).join('')
     +'</table>';
 
+  Array.prototype.forEach.call(el.querySelectorAll('.colink'),function(c){
+    c.onclick=function(){toggleInfo(this.getAttribute('data-id'));};
+  });
   /* 체크박스 연결 — innerHTML 로 표를 다시 그리므로 매번 새로 건다 */
   var all=document.getElementById('ckAll');
   if(all) all.onclick=function(){
