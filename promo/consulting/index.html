@@ -1539,6 +1539,182 @@ h2{margin-bottom:14px!important}
   <script src="/valid.js?v=2"></script>
 <style>/* 2026-10-28(2차) 언어 선택(KO|EN)이 들어간 모바일 머리말 정리 */@media(max-width:480px){nav .wrap:has(#langToggle) img{max-width:112px;height:auto}nav .wrap:has(#langToggle) .navbtn{font-size:12px;padding:8px 10px;white-space:nowrap}}</style>
 </head>
+<style id="proposal-skin">
+/* ============================================================
+   제안서 스킨 (2026-11-27) — 예지보전 제안 가이드와 같은 디자인 언어
+   네이비 배경 · 흰색 카드 · 블루 강조 카드 · 오렌지 라벨 · 번호 달린 섹션
+   기존 마크업과 스크립트는 건드리지 않고 색·배치만 덮어씁니다.
+   되돌리려면 이 <style id="proposal-skin"> 블록만 지우면 됩니다.
+   ============================================================ */
+:root{--navy:#0a1026;--navy2:#0f1a3a;--ink0:#0a1026;--green:#2f6bf0;--green-d:#1d4ed8;--mut:#b4c0da;--hair:rgba(140,165,220,.26);
+  --pp-ink:#0e1f47;--pp-tx:#33425c;--pp-mut:#6b7a90;--pp-line:#e3e8f0;--pp-soft:#f5f7fb;--pp-or:#f5a524;--pp-ord:#c2610c;--pp-shadow:0 12px 30px rgba(0,0,0,.30)}
+html{background:#0a1026}
+body{background:radial-gradient(1200px 720px at 88% -6%,rgba(37,99,235,.32),rgba(10,16,38,0) 70%),linear-gradient(180deg,#0a1026 0,#0f1a3a 42%,#0a1026 100%) #0a1026}
+body section,body .hero,body .apply{background:transparent}
+body .wrap{max-width:1160px}
+nav{background:rgba(10,16,38,.92)}
+
+/* 버튼: 블루 바탕 + 흰 글자 */
+.navbtn,.btnA,.h1b-call,.dashboard-primary,.sb-apply,.submit,.nx-go{color:#fff!important;background:linear-gradient(160deg,#2f6bf0,#1d4ed8)!important}
+.navbtn:hover,.btnA:hover,.h1b-call:hover,.dashboard-primary:hover,.submit:hover{background:#1741b8!important;color:#fff!important}
+.h1b-apply{color:#fff!important;border-color:rgba(255,255,255,.45)!important}
+.h1b-apply:hover{background:#fff!important;color:var(--pp-ink)!important;border-color:#fff!important}
+
+/* 섹션 머리말: 번호 + 오렌지 라벨 */
+body{counter-reset:pp}
+.prob .problem-eyebrow,.feats .dashboard-kicker,.feats>.wrap>.eyebrow,.support .eyebrow,.formcard .eyebrow,.how .eyebrow{
+  color:var(--pp-or)!important;font-family:inherit!important;font-size:13.5px!important;font-weight:800!important;letter-spacing:.6px!important}
+.prob .problem-eyebrow::before,.feats .dashboard-kicker::before,.feats>.wrap>.eyebrow::before,.support .eyebrow::before,.formcard .eyebrow::before{
+  counter-increment:pp;content:counter(pp,decimal-leading-zero) " · "}
+.formcard .eyebrow{color:var(--pp-ord)!important}
+.prob h2 .u{border-bottom-color:var(--pp-or)}
+
+/* 히어로: 표지처럼 좌측 문구 + 우측 화면 카드 */
+@media(min-width:1000px){
+  .hero{padding:64px 0 72px}
+  .h1b{max-width:none;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);column-gap:48px;align-items:center;
+    grid-template-areas:"chip card" "h1 card" "lead card" "cta card" "proof card"}
+  .h1b-chip{grid-area:chip;justify-self:start}
+  .h1b h1{grid-area:h1;font-size:clamp(30px,2.75vw,38px)!important;line-height:1.28!important;letter-spacing:-1.1px!important}
+  .h1b-lead{grid-area:lead}.h1b-cta{grid-area:cta}.hero-proof{grid-area:proof}
+  .h1b-card{grid-area:card;margin-top:0!important;max-width:none!important}
+}
+.h1b-chip{color:var(--pp-or)!important;border-color:rgba(245,165,36,.5)!important;background:rgba(245,165,36,.10)!important}
+.h1b-card{background:linear-gradient(160deg,rgba(47,107,240,.34),rgba(29,78,216,.20))!important;border:1px solid rgba(140,175,255,.55)!important;box-shadow:var(--pp-shadow)}
+.hero-proof{color:#dbe5fb}.hero-proof i{color:var(--pp-or)}
+
+/* 흰색 카드 */
+.pain-card,.jv-node,.fcard,.docbtn,.scard,.signal-card,.fstep,.metricbox,.specbox,.formcard{
+  background:#fff!important;border:1px solid #fff!important;box-shadow:var(--pp-shadow)!important;color:var(--pp-tx)}
+.jv-node:hover,.fcard:hover,.docbtn:hover{background:#fff!important;border-color:#9db7f5!important;transform:translateY(-3px)}
+.pain-card h3,.fcard .ft,.jv-copy b,.docbtn .dtx b,.scard h3,.signal-card h3,.fstep h3,.asset-id,.metric .mk,.specrow .sv,.signal-metric b,.formcard h2{color:var(--pp-ink)!important}
+.pain-card p,.fcard .fd,.scard p,.signal-card>p,.fstep p,.metric .mv{color:var(--pp-tx)!important}
+.jv-copy small,.docbtn .dtx small,.signal-time,.signal-metric span,.specrow .sk{color:var(--pp-mut)!important}
+.pain-card strong{color:var(--pp-ink)}
+.scard .num,.fstep .fn,.metricbox h4,.specbox h4{color:var(--pp-ord)!important;font-family:inherit!important}
+.scard::after{background:rgba(47,107,240,.08)}
+.step-icon,.jv-icon,.pain-no{background:#eef3ff!important;border:1px solid #c9d8ff!important}
+.pain-no small{color:#1d4ed8!important}
+.step-icon .line-icon,.jv-icon .line-icon,.pain-no .line-icon{color:#1d4ed8!important}
+.docbtn .dic{background:#eef3ff!important}.docbtn .dic svg{stroke:#1d4ed8!important}.docbtn .dar{color:#1d4ed8!important}
+.metric,.specrow{border-top-color:var(--pp-line)!important}
+.signal-metric{background:var(--pp-soft)!important;border-color:var(--pp-line)!important}
+.signal-metric b em{color:#d92d20!important}
+.signal-note{background:#eef3ff!important;color:var(--pp-tx)!important}
+.status-warn{color:#d92d20!important;background:#fdeceb!important;border-color:#f6b8b2!important}
+
+/* 판단 흐름 띠 */
+.judgment-visual{background:rgba(255,255,255,.06)!important;border-color:rgba(140,165,220,.3)!important;box-shadow:none!important}
+.jv-op{color:var(--pp-or)!important}
+
+/* 블루 강조 카드 */
+.action-card,.guar,.dashboard-conversion{background:linear-gradient(160deg,#2f6bf0,#1d4ed8)!important;border:1px solid #5b8cff!important;box-shadow:var(--pp-shadow)!important;color:#fff!important}
+.action-card .action-label{color:#ffd08a!important}
+.action-card h3,.action-item b{color:#fff!important}
+.action-item{border-bottom-color:rgba(255,255,255,.22)!important}.action-item p{color:#e3ebff!important}
+.action-num{background:var(--pp-or)!important;color:#1a1300!important}
+.guar .gt,.guar .gs{color:#fff!important}
+.dashboard-conversion p{color:#e3ebff!important}.dashboard-conversion p b{color:#fff!important}
+.dashboard-conversion .dashboard-primary{background:#fff!important;color:var(--pp-ink)!important}
+.dashboard-conversion .dashboard-primary:hover{background:var(--pp-or)!important;color:#1a1300!important}
+.dashboard-conversion .dashboard-secondary{color:#fff!important;border-bottom-color:rgba(255,255,255,.6)!important}
+
+/* 접힘 영역 */
+.howfold{background:rgba(255,255,255,.06)!important;border-color:rgba(140,165,220,.35)!important}
+.howfold>summary{color:#fff}.howfold>summary i{border-color:var(--pp-or)!important}
+
+/* 신청 폼: 흰 바탕에 짙은 글자 */
+.formcard{max-width:760px}
+.priority{background:#fff4de!important;border-color:#ffd995!important}.priority .dl{color:#7a4a00!important}
+.formcard .fsub{color:var(--pp-tx)!important}
+.formcard label,.formcard .field>label{color:var(--pp-ink)!important}
+.formcard input:not([type=checkbox]):not([type=radio]),.formcard select,.formcard textarea{background:var(--pp-soft)!important;border:1px solid #cfd7e4!important;color:var(--pp-ink)!important;color-scheme:light}
+.formcard input::placeholder{color:#9aa7ba!important}
+.formcard input:focus,.formcard select:focus{border-color:#1d4ed8!important;background:#fff!important;outline:none;box-shadow:0 0 0 3px rgba(47,107,240,.18)}
+.formcard select option{color:var(--pp-ink);background:#fff}
+.expopt span{background:var(--pp-soft)!important;border-color:#cfd7e4!important}
+.expopt b{color:var(--pp-ink)!important}.expopt i{color:var(--pp-mut)!important}
+.expopt input:checked+span{border-color:#1d4ed8!important;background:#e8efff!important;box-shadow:0 0 0 2px rgba(47,107,240,.18)}
+.fhint{color:var(--pp-mut)!important}.fhint b{color:var(--pp-ink)}.fhint.warn{color:#d92d20!important}
+.consent-lite{background:var(--pp-soft)!important;border-color:var(--pp-line)!important}
+.checkline{color:#26344d!important}.checkline.opt{color:var(--pp-mut)!important}
+.checkline .tag.req,.formcard .req{color:#d92d20!important}
+.consent-more summary{color:#1d4ed8!important}
+.cb-table th{color:#1d4ed8!important}.cb-table td{color:var(--pp-tx)!important}.cb-table th,.cb-table td{border-top-color:var(--pp-line)!important}
+.cb-note{color:var(--pp-tx)!important;background:#fff4de!important;border-left-color:var(--pp-or)!important}
+.cb-link a{color:#1d4ed8!important}
+.fnote{color:var(--pp-mut)!important}
+.form-ok{background:#eef3ff!important;border-color:#9db7f5!important}
+.form-ok h3{color:#1d4ed8!important}.form-ok p{color:var(--pp-ink)!important}
+.nx{background:#fff!important;border-color:var(--pp-line)!important}
+.nx-steps li{color:var(--pp-mut)!important;border-color:var(--pp-line)!important}
+.nx-steps li.done{color:var(--pp-ink)!important}
+.nx-steps li.now{color:var(--pp-ink)!important;background:#e8efff!important;border-color:#1d4ed8!important}
+.nx-steps li.now::before{color:#1d4ed8!important}
+.nx-steps li small{color:var(--pp-mut)!important}
+.nx h4,.nx p b{color:var(--pp-ink)!important}.nx p{color:var(--pp-tx)!important}
+.nx-row,.nx-later{color:var(--pp-mut)!important}.nx-later:hover{color:var(--pp-ink)!important}
+.formcard input[type=checkbox],.formcard input[type=radio]{color-scheme:light;accent-color:#1d4ed8}
+.sb-call{color:#fff!important;border-color:rgba(255,255,255,.45)!important}
+.feats-divider{margin:44px auto 40px!important}
+
+/* ===== 글래스모피즘 레이어 (2026-11-27) =====
+   1) 유리 뒤로 비칠 색 덩어리  2) 반투명 + 배경 블러  3) 밝은 테두리와 위쪽 하이라이트  4) 넓고 부드러운 그림자
+   신청 폼만 가독성을 위해 불투명 흰색으로 둡니다. */
+body{background:
+  radial-gradient(620px 460px at 86% 2%,rgba(56,120,255,.55),transparent 70%),
+  radial-gradient(520px 420px at 6% 9%,rgba(0,200,255,.22),transparent 70%),
+  radial-gradient(560px 460px at 12% 24%,rgba(64,110,255,.45),transparent 70%),
+  radial-gradient(460px 380px at 92% 30%,rgba(245,165,36,.20),transparent 70%),
+  radial-gradient(640px 520px at 82% 46%,rgba(47,107,240,.42),transparent 70%),
+  radial-gradient(520px 420px at 8% 55%,rgba(0,200,255,.20),transparent 70%),
+  radial-gradient(600px 480px at 18% 70%,rgba(72,96,255,.42),transparent 70%),
+  radial-gradient(480px 400px at 90% 76%,rgba(245,165,36,.18),transparent 70%),
+  radial-gradient(680px 520px at 50% 90%,rgba(47,107,240,.45),transparent 70%),
+  linear-gradient(180deg,#080d22 0,#0c1636 45%,#080d22 100%) #080d22}
+
+/* 밝은 유리: 본문 카드 */
+.pain-card,.jv-node,.fcard,.docbtn,.scard,.signal-card,.fstep,.metricbox,.specbox{
+  background:linear-gradient(160deg,rgba(255,255,255,.93),rgba(255,255,255,.80))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);
+  border:1px solid rgba(255,255,255,.75)!important;
+  box-shadow:0 18px 44px -14px rgba(3,8,30,.55),inset 0 1px 0 rgba(255,255,255,.95)!important}
+.jv-node:hover,.fcard:hover,.docbtn:hover{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(255,255,255,.84))!important}
+
+/* 투명 유리: 분위기를 만드는 영역 */
+nav,.h1b-card,.judgment-visual,.howfold,.stickybar,.h1b-apply,.h1b-chip{
+  -webkit-backdrop-filter:blur(20px) saturate(160%);backdrop-filter:blur(20px) saturate(160%)}
+nav{background:rgba(10,16,40,.55)!important;border-bottom:1px solid rgba(255,255,255,.14)!important}
+.h1b-card,.judgment-visual,.howfold{
+  background:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,.05))!important;
+  border:1px solid rgba(255,255,255,.30)!important;
+  box-shadow:0 22px 50px -16px rgba(3,8,30,.6),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.h1b-apply{background:rgba(255,255,255,.08)!important}
+.h1b-scope{background:rgba(6,10,28,.38)!important}
+
+/* 색 유리: 강조 카드 */
+.action-card,.guar,.dashboard-conversion{
+  background:linear-gradient(160deg,rgba(64,124,255,.72),rgba(29,78,216,.58))!important;
+  -webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+  border:1px solid rgba(190,212,255,.65)!important;
+  box-shadow:0 22px 50px -16px rgba(3,8,30,.6),inset 0 1px 0 rgba(255,255,255,.45)!important}
+
+/* 관제 화면 프레임에도 유리 테두리 */
+.nhlt{border:1px solid rgba(255,255,255,.26)!important;box-shadow:0 26px 60px -18px rgba(3,8,30,.7),inset 0 1px 0 rgba(255,255,255,.22)!important}
+
+/* 신청 폼: 불투명 흰색 유지, 유리 테두리만 */
+.formcard{background:#fff!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 30px 70px -20px rgba(3,8,30,.7),0 0 0 8px rgba(255,255,255,.10)!important}
+
+/* 모바일은 블러를 낮춰 스크롤 부담을 줄입니다 */
+@media(max-width:820px){
+  .pain-card,.jv-node,.fcard,.docbtn,.scard,.signal-card,.fstep,.metricbox,.specbox,.action-card,.guar,.dashboard-conversion,.h1b-card,.judgment-visual,.howfold{
+    -webkit-backdrop-filter:blur(12px) saturate(150%);backdrop-filter:blur(12px) saturate(150%)}
+}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .pain-card,.jv-node,.fcard,.docbtn,.scard,.signal-card,.fstep,.metricbox,.specbox{background:#fff!important}
+  .action-card,.guar,.dashboard-conversion{background:linear-gradient(160deg,#2f6bf0,#1d4ed8)!important}
+}
+</style>
 <body>
   
   <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T8H73VW" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
