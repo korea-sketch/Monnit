@@ -164,6 +164,12 @@ padding:8px 15px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:poi
 .lbar{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:2px 0 12px}
 .lbar select{background:rgba(0,0,0,.25);border:1px solid var(--bd);color:var(--ink);border-radius:9px;
 padding:6px 10px;font-size:12px;font-family:inherit;cursor:pointer}
+.lbar .q{position:relative;flex:1 1 220px;min-width:180px;max-width:340px}
+.lbar .q input{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--bd);color:var(--ink);border-radius:9px;
+padding:6px 28px 6px 10px;font-size:12px;font-family:inherit}
+.lbar .q input:focus{outline:none;border-color:var(--ink)}
+.lbar .q button{position:absolute;right:4px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--dim);
+font-size:15px;line-height:1;padding:3px 6px;cursor:pointer;display:none}
 .lbar .cnt{font-size:11.5px;color:var(--dim);margin-left:auto}
 .bdg{display:inline-block;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;
 border:1px solid rgba(255,176,208,.5);background:rgba(255,176,208,.16);color:#FFD3E6;margin-left:6px;vertical-align:middle}
@@ -187,9 +193,10 @@ footer{text-align:center;font-size:10.5px;color:var(--dim);padding-top:20px}
 /* 모바일에서 관제 화면을 열 때 — iOS 는 16px 미만 입력에 포커스하면 화면을 확대한다.
    확대되면 표가 화면 밖으로 밀려 나가므로 입력 글자만 키운다. */
 @media(max-width:640px){
-  .nw input,.nw select,.nw textarea,.ed input,.ed select,.lbar select{font-size:16px}
+  .nw input,.nw select,.nw textarea,.ed input,.ed select,.lbar select,.lbar .q input{font-size:16px}
   .lbar{gap:6px}
   .lbar .cnt{margin-left:0;width:100%}
+  .lbar .q{flex:1 1 100%;max-width:none}
   table.gr{min-width:560px}
 }
 .opsfix{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -308,6 +315,7 @@ footer{text-align:center;font-size:10.5px;color:var(--dim);padding-top:20px}
     <option value="noexp">진동센서 무경험만</option>
   </select>
   <select id="lchan"><option value="">채널 전체</option></select>
+  <span class="q"><input type="search" id="lq" placeholder="검색 — 회사 · 담당자 · 전화 · 내용" autocomplete="off" aria-label="접수 내역 검색"><button type="button" id="lqx" title="검색어 지우기" aria-label="검색어 지우기">×</button></span>
   <button class="btn" id="delBtn" style="display:none">선택 삭제</button>
   <button class="btn" id="undoBtn" style="display:none">방금 삭제 되돌리기</button>
   <span class="cnt" id="lcnt"></span>
@@ -649,7 +657,28 @@ function when(ts){var d=new Date(ts),m=Math.floor((new Date()-d)/60000);
   return new Intl.DateTimeFormat('ko-KR',{month:'numeric',day:'numeric',timeZone:'Asia/Seoul'}).format(d);}
 
 var LEADS=[];
-var LOPT={sort:'new',filt:'all',chan:''};
+var LOPT={sort:'new',filt:'all',chan:'',q:''};
+/* 접수 내역 검색 (2026-11-27) — 회사·담당자·전화·이메일·관심분야·메모·지역·유입 전체에서 찾는다.
+   띄어 쓴 단어는 모두 들어 있어야 하고(AND), 전화번호는 하이픈 없이 쳐도 걸린다. 받아 둔 전체 건에서 찾으므로 위 60건 밖도 나온다. */
+function leadHay(r){
+  if(r._hay)return r._hay;
+  var d=r.deal||{},a=[r.company,r.name,r.phone,r.email,r.interest,r.product,r.asset,r.region,r.line,r.spot,r.memo,r.exp,r.exp_group,
+    r.channel,r.label,r.point,r.source,r.landing,d.stage,d.note,d.memo,d.owner,d.quote_no];
+  var s=a.filter(function(v){return v!=null&&v!=='';}).join(' ').toLowerCase();
+  var digits=[r.phone,d.quote_no].join(' ').replace(/[^0-9]/g,'');
+  return (r._hay=s+' '+s.replace(/\s+/g,'')+' '+digits);
+}
+function leadMatch(r,q){
+  var hay=leadHay(r),w=q.toLowerCase().split(/\s+/);
+  for(var i=0;i<w.length;i++){
+    if(!w[i])continue;
+    if(hay.indexOf(w[i])>=0)continue;
+    var n=w[i].replace(/[^0-9]/g,'');
+    if(n.length>=3&&/^[0-9\-\s().+]+$/.test(w[i])&&hay.indexOf(n)>=0)continue;
+    return false;
+  }
+  return true;
+}
 
 function badge(r){
   var b=r.entry==='manual'
@@ -663,6 +692,7 @@ function badge(r){
 
 function applyLeadOpts(L){
   var out=L.slice();
+  if(LOPT.q)out=out.filter(function(r){return leadMatch(r,LOPT.q);});
   if(LOPT.chan)out=out.filter(function(r){return (r.channel||'')===LOPT.chan;});
   if(LOPT.filt==='open')out=out.filter(function(r){return !r.handled&&r.type!=='subscribe';});
   else if(LOPT.filt==='manual')out=out.filter(function(r){return r.entry==='manual';});
@@ -762,9 +792,9 @@ function toggleInfo(id){
 function paintLeads(){
   var el=document.getElementById('leads');
   var L=applyLeadOpts(LEADS);
-  document.getElementById('lcnt').textContent=L.length+' / '+LEADS.length+'건'
+  document.getElementById('lcnt').textContent=(LOPT.q?'검색 ':'')+L.length+' / '+LEADS.length+'건'
     +(L.length>60?' · 위 60건 표시':'');
-  if(!L.length){el.innerHTML='<div class="empty">조건에 맞는 접수가 없습니다</div>';return;}
+  if(!L.length){el.innerHTML='<div class="empty">'+(LOPT.q?'「'+esc(LOPT.q)+'」 검색 결과가 없습니다':'조건에 맞는 접수가 없습니다')+'</div>';return;}
   var shown=L.slice(0,60);
   el.innerHTML='<table class="gr"><tr>'
     +'<th style="width:30px"><input type="checkbox" id="ckAll" title="화면에 보이는 건 전체 선택"></th>'
@@ -969,6 +999,13 @@ document.getElementById('n_save').onclick=submitLead;
 document.getElementById('lsort').onchange=function(){LOPT.sort=this.value;paintLeads();};
 document.getElementById('lfilt').onchange=function(){LOPT.filt=this.value;paintLeads();};
 document.getElementById('lchan').onchange=function(){LOPT.chan=this.value;paintLeads();};
+(function(){
+  var q=document.getElementById('lq'),x=document.getElementById('lqx'),t=0;
+  function run(){LOPT.q=q.value.replace(/^\s+|\s+$/g,'');x.style.display=LOPT.q?'block':'none';paintLeads();}
+  q.oninput=function(){clearTimeout(t);t=setTimeout(run,150);};
+  q.onkeydown=function(e){if(e.key==='Escape'){q.value='';run();}};
+  x.onclick=function(){q.value='';run();q.focus();};
+})();
 
 /* 자동 갱신 — 30초마다. 마지막 갱신이 언제였는지 항상 보이게 한다. */
 var LAST=0;
