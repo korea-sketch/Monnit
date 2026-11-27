@@ -35,6 +35,18 @@ padding:7px 9px;font-size:12px;font-family:inherit;color-scheme:dark}
 .sec{padding:18px;margin-bottom:14px}
 .sec h2{font-size:14px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .sec .note{font-size:11.5px;color:var(--mut);margin-bottom:15px}
+/* 섹션 접고 펴기 (2026-11-27) — 핵심 지표 · 접수·견적 진행만 항상 펼쳐 둔다. 접어도 폭은 유지해서 차트가 깨지지 않는다 */
+.sec.fd>h2{cursor:pointer;user-select:none;-webkit-user-select:none}
+.sec.fd>h2:focus-visible{outline:2px solid var(--ink);outline-offset:4px;border-radius:6px}
+.sec.fd>h2 .fdc{margin-left:auto;font-size:11px;color:var(--dim);font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sec.fd>h2 .fdc:after{content:'';width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(-135deg);margin-top:3px;transition:transform .15s}
+.sec.fd.fold>h2{margin-bottom:0}
+.sec.fd.fold>h2 .fdc:after{transform:rotate(45deg);margin-top:-3px}
+.sec.fd.fold>:not(h2){height:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;overflow:hidden!important;visibility:hidden}
+.fdall{display:flex;justify-content:flex-end;gap:6px;margin:0 2px 8px}
+.fdall button{background:none;border:1px solid var(--bd);color:var(--dim);border-radius:8px;padding:4px 10px;font-size:11.5px;font-family:inherit;cursor:pointer}
+.fdall button:hover{color:var(--ink)}
+.lbar .q input::-webkit-search-cancel-button{-webkit-appearance:none;display:none}
 .tag{font-size:10px;font-weight:700;padding:3px 8px;border-radius:999px;border:1px solid transparent}
 .t-ok{background:rgba(79,227,155,.14);color:var(--up);border-color:rgba(79,227,155,.3)}
 .t-wait{background:rgba(255,198,92,.14);color:var(--warn);border-color:rgba(255,198,92,.3)}
@@ -1005,6 +1017,39 @@ document.getElementById('lchan').onchange=function(){LOPT.chan=this.value;paintL
   q.oninput=function(){clearTimeout(t);t=setTimeout(run,150);};
   q.onkeydown=function(e){if(e.key==='Escape'){q.value='';run();}};
   x.onclick=function(){q.value='';run();q.focus();};
+})();
+/* 섹션 접고 펴기 — 상태는 이 브라우저에 기억한다. 처음에는 접힌 상태 */
+(function(){
+  var KEEP=/^(핵심 지표|접수 · 견적 진행)/,K='mk_ops_fold_v1',st={};
+  try{st=JSON.parse(localStorage.getItem(K)||'{}')||{};}catch(e){st={};}
+  function save(){try{localStorage.setItem(K,JSON.stringify(st));}catch(e){}}
+  var secs=[],all=document.querySelectorAll('.sec');
+  function set(s,fold){
+    s.el.classList.toggle('fold',fold);s.h.setAttribute('aria-expanded',fold?'false':'true');
+    s.c.firstChild.nodeValue=fold?'펴기':'접기';st[s.k]=fold?1:0;
+    if(!fold){try{window.dispatchEvent(new Event('resize'));}catch(e){}}
+  }
+  for(var i=0;i<all.length;i++){(function(el){
+    var h=el.querySelector(':scope>h2');if(!h)return;
+    var k=(h.firstChild&&h.firstChild.nodeType===3?h.firstChild.nodeValue:h.textContent).replace(/\s+/g,' ').replace(/^ | $/g,'');
+    if(!k||KEEP.test(k))return;
+    var c=document.createElement('span');c.className='fdc';c.appendChild(document.createTextNode(''));h.appendChild(c);
+    el.classList.add('fd');h.setAttribute('role','button');h.setAttribute('tabindex','0');
+    var s={el:el,h:h,c:c,k:k};secs.push(s);
+    set(s,st[k]==null?true:!!st[k]);
+    function tog(e){
+      if(e&&e.target&&e.target.closest&&e.target.closest('a,button,input,select,textarea,label'))return;
+      set(s,!el.classList.contains('fold'));save();
+    }
+    h.addEventListener('click',tog);
+    h.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e);}});
+  })(all[i]);}
+  if(!secs.length)return;
+  var bar=document.createElement('div');bar.className='fdall';
+  function mk(t,fold){var b=document.createElement('button');b.type='button';b.textContent=t;
+    b.onclick=function(){for(var j=0;j<secs.length;j++)set(secs[j],fold);save();};bar.appendChild(b);}
+  mk('모두 펴기',false);mk('모두 접기',true);
+  secs[0].el.parentNode.insertBefore(bar,secs[0].el);
 })();
 
 /* 자동 갱신 — 30초마다. 마지막 갱신이 언제였는지 항상 보이게 한다. */
