@@ -18,7 +18,7 @@
  *    MONDAY_SYNC_MAX    한 번에 새로 만들 최대 건수. 기본 15
  *    MONDAY_SYNC_OFF=1  끈다
  */
-import { get, readLines } from './_store.mjs';
+import { get, readLines, recentMonths } from './_store.mjs';
 import { pushLead, readMap, writeMap, boardIndex, dupKey, isTestLead } from './_monday.mjs';
 
 const env = (k, d = '') => {
@@ -44,7 +44,7 @@ export async function syncOnce(opts = {}) {
 
     /* 이번 달 + 지난달 (KST) */
     const now = Date.now();
-    const keys = [...new Set([0, 1].map(i => kday(now - i * 30.5 * 864e5).slice(0, 7) + '.jsonl'))];
+    const keys = recentMonths(now, 1).map(m => m + '.jsonl');   /* 달력 기준 — 30.5일씩 빼면 매달 1일에 지난달을 건너뛴다 */
     let rows = [];
     for (const k of keys) rows = rows.concat(await readLines('leads', k));
     const deleted = await readDeleted();

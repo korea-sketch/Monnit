@@ -74,6 +74,18 @@ const SHARD = '~';
 export const shardKey = key => key + SHARD + String(Date.now()).padStart(13, '0') + '-' + Math.random().toString(36).slice(2, 8);
 export const SHARD_SEP = SHARD;
 
+/** 이번 달부터 거슬러 n+1 개의 달 'YYYY-MM' (한국 시각 · 새 달이 앞). (2026-12-01)
+ *  예전에는 곳곳에서 「지금 − i × 30.5일」로 달을 골랐다. 31일짜리 달이 끼면 한 달을 건너뛴다 —
+ *  12월 1일 오전에는 30.5일 전이 10월 31일이라 11월 원장을 통째로 안 읽었고,
+ *  관제에 11월 접수가 하나도 안 보였다(매달 1일·말일 무렵 반복, 2월·9월 등 지난 달도 수시로 빠짐).
+ *  달력으로 한 달씩 센다. */
+export function recentMonths(now, n) {
+  const t = new Date((now instanceof Date ? now.getTime() : Number(now) || Date.now()) + 324e5);
+  const y = t.getUTCFullYear(), m = t.getUTCMonth(), out = [];
+  for (let i = 0; i <= n; i++) out.push(new Date(Date.UTC(y, m - i, 1)).toISOString().slice(0, 7));
+  return out;
+}
+
 /** JSON Lines 한 건 — 조각 파일 하나로 남긴다(읽고-덮어쓰기 없음) */
 export async function append(store, key, obj) {
   return set(store, shardKey(key), JSON.stringify(obj));

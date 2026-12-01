@@ -2,7 +2,7 @@
  *  로그인 전에는 관제 화면 코드조차 내려가지 않는다. */
 import * as auth from './_ops_auth.mjs';
 import { LOGIN, APP } from './_ops_ui.mjs';
-import { get, set, append, readLines, available, diag } from './_store.mjs';
+import { get, set, append, readLines, available, diag, recentMonths } from './_store.mjs';
 import * as LOCK from './_loginlock.mjs';
 import { configured as adsConfigured, missingEnv as adsMissing, kday as adsKday } from './_ads.mjs';
 import * as deals from './_deals.mjs';
@@ -238,8 +238,7 @@ async function build(pkey, custom) {
 
   /* 리드 — 최근 13개월치 파일을 읽는다 (월별·분기별 비교용) */
   let rows = [];
-  const monthKeys = [];
-  for (let i = 0; i <= 12; i++) monthKeys.push(monthKey(new Date(now - i * 30.5 * 864e5)));
+  const monthKeys = recentMonths(now, 12).map(m => m + '.jsonl');   /* 달력 기준 13개월 — 30.5일씩 빼면 달을 건너뛴다 */
   const curKey = monthKey(now);
   for (const k of [...new Set(monthKeys)]) rows = rows.concat(await readMonthly('leads', k, curKey));
   rows = rows.filter(r => r?.ts && !/^__/.test(r.company || ''));   /* 점검용 더미 제외 */
@@ -541,7 +540,7 @@ export default async (req) => {
     const now = new Date();
     const keys = /^\d{4}-\d{2}$/.test(one)
       ? [one + '.jsonl']
-      : [...new Set([0, 1, 2].map(i => monthKey(new Date(now - i * 30.5 * 864e5))))];
+      : recentMonths(now, 2).map(m => m + '.jsonl');
 
     let rows = [];
     for (const k of keys) rows = rows.concat(await readLines('ops', 'automail-' + k).catch(() => []));
@@ -611,8 +610,7 @@ export default async (req) => {
       return j({ error: 'from · to 를 YYYY-MM-DD 로 주세요' }, 400);
 
     const now = new Date();
-    const keys = [];
-    for (let i = 0; i <= 12; i++) keys.push(monthKey(new Date(now - i * 30.5 * 864e5)));
+    const keys = recentMonths(now, 12).map(m => m + '.jsonl');
     let rows = [];
     for (const k of [...new Set(keys)]) rows = rows.concat(await readLines('leads', k));
     rows = rows.filter(r => r?.ts && !/^__/.test(r.company || ''));

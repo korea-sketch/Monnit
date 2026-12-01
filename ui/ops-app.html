@@ -88,6 +88,20 @@ table.gr{width:100%;border-collapse:collapse;font-size:12px}
 table.gr th{color:var(--mut);font-size:10.5px;font-weight:650;text-align:left;padding:7px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
 table.gr td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,.05);vertical-align:middle}
 table.gr tr:last-child td{border-bottom:0}
+/* 2026-12-01 — 좁은 칸이 한 글자 폭까지 눌려 「기/록」「10./30.」처럼 세로로 쪼개지던 것을 막는다.
+   접수 표는 칸 폭을 고정하고(회사·담당 칸만 남는 폭을 쓴다), 꼬리표·버튼은 어디서도 줄바꿈하지 않는다. */
+.tag,.btn,.bdg,.pill{white-space:nowrap}
+table.gr td.nb{white-space:nowrap}
+table.gr.lead{table-layout:fixed;min-width:600px}
+table.gr.lead td{vertical-align:top}
+table.gr.lead td.c-main{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+table.gr.lead td.c-utm{word-break:break-all;line-height:1.45}
+table.gr.lead td.c-st,table.gr.lead td.c-amt,table.gr.lead td.c-el{white-space:nowrap}
+table.gr.lead td.c-amt,table.gr.lead th.c-amt{text-align:right;font-variant-numeric:tabular-nums}
+table.gr.lead td.c-utm,table.gr.lead td.c-amt,table.gr.lead td.c-el{padding-top:11px}
+table.gr.lead .co{line-height:1.5}
+table.gr.lead .mini2{margin-top:2px}
+.more{display:block;width:100%;margin-top:12px;text-align:center}
 .mono{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--acc)}
 .mono.none{color:var(--dim)}
 .quad{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
@@ -210,6 +224,7 @@ footer{text-align:center;font-size:10.5px;color:var(--dim);padding-top:20px}
   .lbar .cnt{margin-left:0;width:100%}
   .lbar .q{flex:1 1 100%;max-width:none}
   table.gr{min-width:560px}
+  table.gr.lead{min-width:640px}
 }
 .opsfix{margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .opsfix .note{margin:0;flex:1;min-width:200px}
@@ -219,7 +234,7 @@ footer{text-align:center;font-size:10.5px;color:var(--dim);padding-top:20px}
 <style>.opsnav{display:flex;gap:4px;padding:10px 16px 0;border-bottom:1px solid rgba(255,255,255,.11);background:rgba(8,12,22,.85);backdrop-filter:blur(10px);overflow-x:auto;position:sticky;top:0;z-index:50;font-family:inherit}
 .opsnav a{color:#A6B3CC;text-decoration:none;padding:9px 14px;border-radius:10px 10px 0 0;font-size:13.5px;font-weight:600;white-space:nowrap;border:1px solid transparent;border-bottom:0}
 .opsnav a:hover{color:#F2F5FA}.opsnav a.on{color:#fff;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.14)}</style>
-<nav class="opsnav" aria-label="관제 메뉴"><a href="/ops" class="on">통합 관제</a><a href="/ops/proposals">맞춤 제안서</a><a href="/ops/proposals/archive">발송 대장</a><a href="/ops/proposals/insights">고객 인사이트</a><a href="/ops/notices">알림함</a><a href="/ops/flow">유입·경로</a><a href="/ops/block">차단 관리</a></nav>
+<nav class="opsnav" aria-label="관제 메뉴"><a href="/ops" class="on">통합 관제</a><a href="/ops/proposals">맞춤 제안서</a><a href="/ops/proposals/archive">발송 대장</a><a href="/ops/proposals/insights">고객 인사이트</a><a href="/ops/notices">알림함</a><a href="/ops/mall">리소스 센터 접수</a><a href="/ops/flow">유입·경로</a><a href="/ops/block">차단 관리</a></nav><script src="/js/ops-nav.js?v=2" defer></script>
 <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
 <div class="wrap" id="app">
 <div id="main" style="display:none">
@@ -240,7 +255,7 @@ footer{text-align:center;font-size:10.5px;color:var(--dim);padding-top:20px}
 </header>
 
 <div class="g sec"><h2>데이터 연동 <span class="tag t-off" id="connTag"></span></h2>
-<div class="note">키를 Cloudflare 환경변수(Variables and Secrets)에 넣으면 코드 수정 없이 자동으로 켜집니다</div>
+<div class="note">키를 Cloudflare 환경변수에 넣으면 코드 수정 없이 자동으로 켜집니다</div>
 <div class="conn" id="conn"></div>
 <div class="opsfix">
   <button class="btn" id="mailTest">알림 메일 발송 점검</button>
@@ -390,10 +405,11 @@ var ENVS={meta:'META_TOKEN, META_AD_ACCOUNT',google:'GOOGLE_ADS_SHEET',
  ga4:'GA4_SA_EMAIL, GA4_SA_KEY, GA4_PROPERTY_ID',clarity:'CLARITY_TOKEN'};
 var ENAME={meta:'메타',google:'구글',naver:'네이버',ga4:'GA4',clarity:'Clarity'};
 var EDESC={meta:'광고비·노출·클릭 · 소재별',google:'시트 경유 · 계정 합계만',
- naver:'캐페인별까지 수집',ga4:'채널별 세션·전환',clarity:'세션·헛클릭·스크롤'};
+ naver:'캠페인별까지 수집',ga4:'채널별 세션·전환',clarity:'세션·헛클릭·스크롤'};
 
 var PERIOD={p:'30d',from:null,to:null};
 var charts=[];
+var SIG='';
 function killCharts(){charts.forEach(function(c){try{c.destroy();}catch(e){}});charts=[];}
 
 function load(){
@@ -402,7 +418,19 @@ function load(){
   fetch(q,{cache:'no-store',credentials:'same-origin'})
     .then(function(r){if(r.status===401){location.href='/ops';throw new Error('auth');}
       if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(render)
+    .then(function(j){
+      /* 30초마다 차트 6~7개와 표 전체를 새로 만들던 것을, 받아 온 값이 그대로면 건너뛴다 (2026-12-01).
+         generated(생성 시각)는 매번 달라지므로 비교에서 뺀다. 「3분 전」 같은 경과 표시는 접수 표만 다시 그려 맞춘다. */
+      var g=j.generated,sig;
+      try{j.generated='';sig=JSON.stringify(j);}catch(e){sig='';}
+      j.generated=g;
+      if(sig&&sig===SIG){
+        LAST=new Date(g).getTime()||Date.now();
+        paintLeads(true);
+        return;
+      }
+      SIG=sig;render(j);
+    })
     .catch(function(e){if(e.message!=='auth')document.getElementById('stamp').textContent='불러오지 못했습니다 ('+e.message+')';});
 }
 
@@ -511,15 +539,15 @@ function render(j){
     ?('<tr><th>소재</th><th>채널</th><th>광고 utm</th><th>리드 utm</th><th>지출</th><th>상태</th><th>진단</th></tr>'
       +AU.map(function(x){
         var cls=x.status==='ok'?'t-ok':(x.status==='bad'?'t-bad':(x.status==='wait'?'t-wait':'t-off'));
-        var lab=x.status==='ok'?'정상':(x.status==='bad'?'끕김':(x.status==='wait'?'확인':'대기'));
-        return '<tr><td>'+esc(x.key)+'</td><td style="color:'+pcol(x.channel)+'">'+esc(x.channel||'–')+'</td>'
-          +'<td class="mono'+(x.ad_utm?'':' none')+'">'+esc(x.ad_utm||'없음')+'</td>'
-          +'<td class="mono'+(x.lead_utm?'':' none')+'">'+esc(x.lead_utm||'없음')+(x.lead_n?' ('+x.lead_n+')':'')+'</td>'
-          +'<td>'+W(x.spend)+'</td><td><span class="tag '+cls+'">'+lab+'</span></td>'
-          +'<td class="mini2">'+esc(x.msg)+'</td></tr>';}).join(''))
-    :'<tr><td class="empty">소재 데이터가 쌀이면 여기에 검증 결과가 나옵니다</td></tr>';
+        var lab=x.status==='ok'?'정상':(x.status==='bad'?'끊김':(x.status==='wait'?'확인':'대기'));
+        return '<tr><td class="nb">'+esc(x.key)+'</td><td class="nb" style="color:'+pcol(x.channel)+'">'+esc(x.channel||'–')+'</td>'
+          +'<td class="nb mono'+(x.ad_utm?'':' none')+'">'+esc(x.ad_utm||'없음')+'</td>'
+          +'<td class="nb mono'+(x.lead_utm?'':' none')+'">'+esc(x.lead_utm||'없음')+(x.lead_n?' ('+x.lead_n+')':'')+'</td>'
+          +'<td class="nb">'+W(x.spend)+'</td><td class="nb"><span class="tag '+cls+'">'+lab+'</span></td>'
+          +'<td class="mini2" style="min-width:180px">'+esc(x.msg)+'</td></tr>';}).join(''))
+    :'<tr><td class="empty">소재 데이터가 쌓이면 여기에 검증 결과가 나옵니다</td></tr>';
   document.getElementById('utmSum').innerHTML=AU.length
-    ?('<b style="color:var(--ink)">끕김 '+nB+'건</b> · 정상 '+nO+'건<br>'
+    ?('<b style="color:var(--ink)">끊김 '+nB+'건</b> · 정상 '+nO+'건<br>'
       +'utm_content 가 없으면 그 소재의 지출과 리드는 <b style="color:var(--ink)">영원히 이어지지 않습니다</b>.'):'';
 
   var ACT=j.actions||[];
@@ -577,7 +605,7 @@ function render(j){
           grid:{color:'rgba(255,255,255,.07)'},min:0}}}}));
   document.getElementById('qg').innerHTML=
     '<div style="margin-bottom:10px"><span class="qk qA">A</span><b>왼쪽 위 — 잘 됨</b><br><span style="margin-left:25px">예산을 여기로.</span></div>'
-    +'<div style="margin-bottom:10px"><span class="qk qB">B</span><b>오른쪽 위 — 소재는 좋은데 비쌀</b><br><span style="margin-left:25px">랜딩·폼 점검.</span></div>'
+    +'<div style="margin-bottom:10px"><span class="qk qB">B</span><b>오른쪽 위 — 소재는 좋은데 비쌈</b><br><span style="margin-left:25px">랜딩·폼 점검.</span></div>'
     +'<div style="margin-bottom:10px"><span class="qk qD">D</span><b>왼쪽 아래 — 싸지만 안 눌림</b><br><span style="margin-left:25px">제목·이미지 교체.</span></div>'
     +'<div><span class="qk qC">C</span><b>오른쪽 아래 — 둘 다 나쁨</b><br><span style="margin-left:25px">끄거나 재작업.</span></div>'
     +'<div style="margin-top:14px;font-size:11px;color:var(--dim)">기준선은 이 기간 평균 · 리드 0인 소재는 지출×1.6으로 임시 배치</div>';
@@ -635,11 +663,32 @@ function bars(id,arr){
 }
 
 var STAGES=['접수','통화','견적','수주','실패'];
-function toggleEd(id){var b=document.getElementById('ed-'+id);if(b)b.style.display=b.style.display==='none'?'block':'none';}
+/* 2026-12-01 — 「기록」을 열어 금액·메모를 적는 도중 30초 자동 갱신이 표를 새로 그리면서 칸이 닫히고 적던 값이 사라졌다.
+   열린 칸을 기억해 두고, 열려 있는 동안에는 자동 갱신이 표를 건드리지 않는다(닫거나 저장하면 그때 반영).
+   정렬·필터·검색으로 표를 다시 그릴 때는 열린 칸과 적던 값을 그대로 되살린다. */
+var EDOPEN={}, EDVAL={}, LEADS_DIRTY=false;
+function toggleEd(id){
+  var b=document.getElementById('ed-'+id);if(!b)return;
+  var open=b.style.display==='none';
+  b.style.display=open?'block':'none';
+  if(open)EDOPEN[id]=1;else{delete EDOPEN[id];delete EDVAL[id];flushLeads();}
+}
+function edBusy(){for(var k in EDOPEN)if(document.getElementById('ed-'+k))return true;return false;}
+function flushLeads(){if(LEADS_DIRTY&&!edBusy()){LEADS_DIRTY=false;paintLeads();}}
+function edSnap(){
+  /* 필터·정렬로 그 줄이 잠시 화면 밖으로 나가도 적던 값은 EDVAL 에 남는다 */
+  for(var id in EDOPEN){var b=document.getElementById('ed-'+id);if(!b)continue;
+    var v={};b.querySelectorAll('[data-k]').forEach(function(el){v[el.getAttribute('data-k')]=el.value;});EDVAL[id]=v;}
+  return EDVAL;
+}
+function edRestore(o){
+  for(var id in o){var b=document.getElementById('ed-'+id);if(!b)continue;
+    b.querySelectorAll('[data-k]').forEach(function(el){var k=el.getAttribute('data-k');if(o[id][k]!=null)el.value=o[id][k];});}
+}
 function editor(r){
   var d=r.deal||{},o=function(v){return v==null||v===0?'':v;};
   var f=function(l,n,v,ph){return '<div class="f"><label>'+l+'</label><input type="number" inputmode="numeric" data-k="'+n+'" value="'+o(v)+'" placeholder="'+(ph||'')+'"></div>';};
-  return '<div class="ed" id="ed-'+esc(r.id)+'" style="display:none"><div class="fr">'
+  return '<div class="ed" id="ed-'+esc(r.id)+'"'+(EDOPEN[r.id]?'':' style="display:none"')+'><div class="fr">'
     +'<div class="f"><label>단계</label><select data-k="stage">'
     +STAGES.map(function(x){return '<option'+(d.stage===x?' selected':'')+'>'+x+'</option>';}).join('')+'</select></div>'
     +f('견적 금액','quote_amount',d.quote_amount)+'</div><div class="fr">'
@@ -661,7 +710,7 @@ function saveDeal(btn,id){
   fetch('/ops/deal',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},
     body:JSON.stringify({id:id,patch:patch})})
     .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json();})
-    .then(function(){m.textContent='저장됨';setTimeout(load,400);})
+    .then(function(){m.textContent='저장됨';delete EDOPEN[id];delete EDVAL[id];LEADS_DIRTY=true;setTimeout(load,400);})
     .catch(function(e){m.style.color='#FF7A7A';m.textContent='실패';btn.disabled=false;});
 }
 function when(ts){var d=new Date(ts),m=Math.floor((new Date()-d)/60000);
@@ -670,6 +719,7 @@ function when(ts){var d=new Date(ts),m=Math.floor((new Date()-d)/60000);
 
 var LEADS=[];
 var LOPT={sort:'new',filt:'all',chan:'',q:''};
+var LPAGE=60, LSHOW=LPAGE;   /* 한 번에 그리는 건수 · 「더 보기」로 60건씩 늘린다 */
 /* 접수 내역 검색 (2026-11-27) — 회사·담당자·전화·이메일·관심분야·메모·지역·유입 전체에서 찾는다.
    띄어 쓴 단어는 모두 들어 있어야 하고(AND), 전화번호는 하이픈 없이 쳐도 걸린다. 받아 둔 전체 건에서 찾으므로 위 60건 밖도 나온다. */
 function leadHay(r){
@@ -801,16 +851,22 @@ function toggleInfo(id){
     });
 }
 
-function paintLeads(){
+function paintLeads(auto){
+  /* auto = 30초 자동 갱신에서 부른 경우. 「기록」 칸이 열려 있으면 적던 값을 지키려고 미뤄 둔다 */
+  if(auto&&edBusy()){LEADS_DIRTY=true;return;}
+  LEADS_DIRTY=false;
   var el=document.getElementById('leads');
+  var snap=edSnap();
   var L=applyLeadOpts(LEADS);
   document.getElementById('lcnt').textContent=(LOPT.q?'검색 ':'')+L.length+' / '+LEADS.length+'건'
-    +(L.length>60?' · 위 60건 표시':'');
+    +(L.length>LSHOW?' · 위 '+LSHOW+'건 표시':'');
   if(!L.length){el.innerHTML='<div class="empty">'+(LOPT.q?'「'+esc(LOPT.q)+'」 검색 결과가 없습니다':'조건에 맞는 접수가 없습니다')+'</div>';return;}
-  var shown=L.slice(0,60);
-  el.innerHTML='<table class="gr"><tr>'
-    +'<th style="width:30px"><input type="checkbox" id="ckAll" title="화면에 보이는 건 전체 선택"></th>'
-    +'<th>회사·담당</th><th>소재</th><th>단계</th><th>금액</th><th>경과</th></tr>'
+  var shown=L.slice(0,LSHOW);
+  var allOn=shown.every(function(r){return SEL[r.id];});
+  el.innerHTML='<table class="gr lead"><colgroup><col style="width:34px"><col><col style="width:128px">'
+    +'<col style="width:66px"><col style="width:104px"><col style="width:78px"></colgroup><tr>'
+    +'<th><input type="checkbox" id="ckAll" title="화면에 보이는 건 전체 선택"'+(allOn?' checked':'')+'></th>'
+    +'<th>회사·담당</th><th>소재</th><th>단계</th><th class="c-amt">금액</th><th>경과</th></tr>'
     +shown.map(function(r){
       var d=r.deal||{stage:'접수'};
       var utm=(String(r.source||'').match(/utm_content=([^·&\n]+)/)||[,''])[1].trim();
@@ -822,22 +878,27 @@ function paintLeads(){
       var el2=[];
       if(r.days_to_quote!=null)el2.push('견적 '+r.days_to_quote+'일');
       if(r.days_to_win!=null)el2.push('수주 '+r.days_to_win+'일');
-      return '<tr><td style="vertical-align:top;padding-top:12px">'
+      var memo=String(r.memo||''),src=utm||r.channel||'–';
+      return '<tr><td style="padding-top:12px">'
         +'<input type="checkbox" class="ck" data-id="'+esc(r.id)+'"'+(SEL[r.id]?' checked':'')+'></td>'
-        +'<td><div class="co"><span class="colink" data-id="'+esc(r.id)+'" title="눌러서 접수 내용 보기">'+who+'</span>'+badge(r)+'</div>'+(sub?'<div class="mini2">'+sub+'</div>':'')
+        +'<td class="c-main"><div class="co"><span class="colink" data-id="'+esc(r.id)+'" title="눌러서 접수 내용 보기">'+who+'</span>'+badge(r)+'</div>'+(sub?'<div class="mini2">'+sub+'</div>':'')
         +(ph?'<div class="mini2">'+ph+'</div>':'')
         +(site?'<div class="mini2">📍 '+site+'</div>':'')
-        +(r.memo?'<div class="mini2">'+esc(String(r.memo).slice(0,110))+'</div>':'')
+        +(memo?'<div class="mini2">'+esc(memo.length>110?memo.slice(0,110).replace(/\s+$/,'')+'…':memo)+'</div>':'')
         /* 맞춤 제안서 접수 — 제안서 관리 화면에서 보낸 메일·PDF 를 바로 연다 (2026-09-29) */
         +(r.email&&/맞춤\s*제안|proposal/i.test([r.interest,r.label,r.memo,r.point].join(' '))?'<div class="mini2"><a style="color:#9fc3ff" href="/ops/proposals#find:'+encodeURIComponent(r.email)+'">📨 제안서·보낸 메일 보기</a></div>':'')
         /* 회사명을 누르면 접수 내용(담당·연락·과제·메모·보낸 메일)을 그 자리에 편다 (2026-11-23) */
         +'<div class="info" id="info-'+esc(r.id)+'"'+(OPEN[r.id]?'':' style="display:none"')+'>'+(OPEN[r.id]?infoHtml(r):'')+'</div>'
         +(r.type!=='subscribe'?editor(r):'')+'</td>'
-        +'<td class="mono'+(utm?'':' none')+'">'+esc(utm||r.channel||'–')+'</td>'
-        +'<td><span class="pill s-'+esc(d.stage)+'">'+esc(d.stage)+'</span>'
+        +'<td class="c-utm mono'+(utm?'':' none')+'" title="'+esc(src)+'">'+esc(src)+'</td>'
+        +'<td class="c-st"><span class="pill s-'+esc(d.stage)+'">'+esc(d.stage)+'</span>'
         +(r.type!=='subscribe'?'<div style="margin-top:5px"><button class="btn" style="padding:4px 9px;font-size:11px" onclick="toggleEd(\''+esc(r.id)+'\')">기록</button></div>':'')+'</td>'
-        +'<td class="mini2">'+money+'</td><td class="mini2">'+(el2.join(' · ')||when(r.ts))+'</td></tr>';}).join('')
-    +'</table>';
+        +'<td class="c-amt mini2">'+money+'</td><td class="c-el mini2">'+(el2.join('<br>')||when(r.ts))+'</td></tr>';}).join('')
+    +'</table>'
+    +(L.length>LSHOW?'<button type="button" class="btn more" id="lmore">'+Math.min(LPAGE,L.length-LSHOW)+'건 더 보기 · 남은 '+(L.length-LSHOW)+'건</button>':'');
+  edRestore(snap);
+  var more=document.getElementById('lmore');
+  if(more)more.onclick=function(){LSHOW+=LPAGE;paintLeads();};
 
   Array.prototype.forEach.call(el.querySelectorAll('.colink'),function(c){
     c.onclick=function(){toggleInfo(this.getAttribute('data-id'));};
@@ -962,7 +1023,7 @@ function renderLeads(j){
     ns.innerHTML=(j.manualChannels||['메타','구글','네이버','카카오','직접','소개','기타'])
       .map(function(c){return '<option'+(c==='메타'?' selected':'')+'>'+esc(c)+'</option>';}).join('');
   }
-  paintLeads();
+  paintLeads(true);   /* 「기록」 칸에 적는 중이면 닫을 때까지 미룬다 */
 }
 
 /* 수기 접수 등록 */
@@ -1008,12 +1069,12 @@ document.getElementById('newBtn').onclick=function(){
     document.getElementById('n_company').focus();}
 };
 document.getElementById('n_save').onclick=submitLead;
-document.getElementById('lsort').onchange=function(){LOPT.sort=this.value;paintLeads();};
-document.getElementById('lfilt').onchange=function(){LOPT.filt=this.value;paintLeads();};
-document.getElementById('lchan').onchange=function(){LOPT.chan=this.value;paintLeads();};
+document.getElementById('lsort').onchange=function(){LOPT.sort=this.value;LSHOW=LPAGE;paintLeads();};
+document.getElementById('lfilt').onchange=function(){LOPT.filt=this.value;LSHOW=LPAGE;paintLeads();};
+document.getElementById('lchan').onchange=function(){LOPT.chan=this.value;LSHOW=LPAGE;paintLeads();};
 (function(){
   var q=document.getElementById('lq'),x=document.getElementById('lqx'),t=0;
-  function run(){LOPT.q=q.value.replace(/^\s+|\s+$/g,'');x.style.display=LOPT.q?'block':'none';paintLeads();}
+  function run(){LOPT.q=q.value.replace(/^\s+|\s+$/g,'');x.style.display=LOPT.q?'block':'none';LSHOW=LPAGE;paintLeads();}
   q.oninput=function(){clearTimeout(t);t=setTimeout(run,150);};
   q.onkeydown=function(e){if(e.key==='Escape'){q.value='';run();}};
   x.onclick=function(){q.value='';run();q.focus();};

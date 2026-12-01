@@ -14,7 +14,7 @@
  *    BACKFILL_MAX    한 주기에 보낼 최대 통수 (기본 20) — 발송처 속도 제한 대비
  *    BACKFILL_OFF    'true' 면 아예 돌지 않는다
  */
-import { get, set, readLines } from './_store.mjs';
+import { get, set, readLines, recentMonths } from './_store.mjs';
 import { notify } from './_notify.mjs';
 import { pushLead } from './_monday.mjs';
 
@@ -46,8 +46,7 @@ export async function runOnce() {
   if (state.complete) return { skipped: '완료됨', at: state.at, sent: (state.sent || []).length };
 
   const now = new Date();
-  const keys = [];
-  for (let i = 0; i <= 3; i++) keys.push(monthKey(new Date(now - i * 30.5 * 864e5)));
+  const keys = recentMonths(now, 3).map(m => m + '.jsonl');
 
   let rows = [];
   for (const k of [...new Set(keys)]) rows = rows.concat(await readLines('leads', k));

@@ -32,7 +32,7 @@
  *            doc_request  자료(백서·가이드) 신청 — 대표님 「그냥 자료 다운이라 중요한 메일 아님」
  *            subscribe    뉴스레터 구독
  *            dup          같은 접수가 다른 경로로 이미 알려짐(중복 방지로 보류) */
-import { append, readLines } from './_store.mjs';
+import { append, readLines, recentMonths } from './_store.mjs';
 
 const env = (k, d = '') => {
   try { const v = globalThis.__MNK_ENV_GET && globalThis.__MNK_ENV_GET(k); if (v != null && v !== '') return v; } catch (e) { /* 무시 */ }
@@ -91,7 +91,7 @@ export async function note(row = {}) {
 /** 최근 N개월 읽기 (새 것이 앞) */
 export async function read({ months = 2, month = '' } = {}) {
   const keys = /^\d{4}-\d{2}$/.test(month) ? [month]
-    : [...new Set(Array.from({ length: Math.max(1, Math.min(6, months)) }, (_, i) => monthKey(Date.now() - i * 30.5 * 864e5)))];
+    : recentMonths(Date.now(), Math.max(1, Math.min(6, months)) - 1);
   let rows = [];
   for (const k of keys) rows = rows.concat(await readLines('ops', 'staffnote-' + k + '.jsonl').catch(() => []));
   rows = rows.filter(r => r && r.ts);
