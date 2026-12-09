@@ -8,6 +8,7 @@
  *  ── 무엇을 올리나 ──────────────────────────────────────────────────
  *    올림: 일반 문의 · 알리미 문의 · 현장진단 예약 · 몰 견적 · 전화(수기)
  *    안 올림: 자료 신청(예지보전 가이드 등 다운로드) · 맞춤 제안서 · 구독 · 기술지원 · 「(전화 클릭)」 · 테스트 접수
+ *    체험·상담 신청만 있고 견적·구매·알리미 뜻이 없는 접수도 뺀다 (진짜 문의·돈 되는 것만).
  *    (2026-12-09 Jay: 예지보전 다운로드·제안서는 빼기 — 접점·관심·유입 페이지에 가이드 다운로드/제안서 흔적이 있으면 구분과 상관없이 뺀다)
  *  같은 사람(이메일·전화·회사)이 같은 날 또 접수하면 새 줄을 만들지 않고 기존 줄에 업데이트로 붙인다.
  *
@@ -39,6 +40,9 @@ export const CCOL = { company: 'text_mkswv6sb', phone: 'phone_mkswkkkk', email: 
 export const NEW_GROUP_TITLE = '신규 문의';
 const MAP_KEY = 'monday-project.json';
 const ALLOWED = ['일반 문의', '알리미 문의', '현장진단 예약', '몰 견적', '전화(수기)'];
+/* 체험·상담 신청만 있고 견적·구매 뜻이 없으면 돈이 되는 문의가 아니다 (Jay 2026-12-09) */
+const TRIAL_RE = /체험|무료\s*진단|세미나|웨비나/;
+const BUY_RE = /견적|구매|구입|가격|설치|도입|발주|알리미/;
 const SKIP_RE = /pdm-guide|예지\s*보전\s*가이드|가이드\s*(다운|신청|받기)|다운로드|whitepaper|제안서|proposal/i;
 
 const kstDate = (ts) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ts ? new Date(ts) : new Date());
@@ -50,6 +54,8 @@ export function shouldPush(lead, category) {
   if (!lead || !ALLOWED.includes(category)) return false;
   if (/전화\s*클릭/.test(String(lead.company || ''))) return false;
   if (SKIP_RE.test(`${lead.point || ''} ${lead.interest || ''} ${lead.landing || ''}`)) return false;
+  const what = `${lead.point || ''} ${lead.interest || ''} ${lead.product || ''} ${lead.memo || ''}`;
+  if (TRIAL_RE.test(what) && !BUY_RE.test(what)) return false;
   const from = env('MONDAY_PROJECT_FROM', '2026-12-09T01:30:00Z');
   if (lead.ts && String(lead.ts) < from) return false;
   return true;
