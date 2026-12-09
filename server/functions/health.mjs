@@ -3,6 +3,7 @@
 import { append, set, get } from './_store.mjs';
 import { runOnce as backfillOnce } from './_backfill.mjs';
 import { syncOnce as mondaySyncOnce } from './_monday_sync.mjs';   /* 리드 원장 ↔ 먼데이 자동 맞춤 (2026-10-28) */
+import { remindOnce as mondayRemindOnce } from './_monday_remind.mjs';   /* 기록 후 3시간 응대 없는 리드 알림 (2026-12-09) */
 import { withMust } from './_staffto.mjs';
 import { sendBrevo } from './_route.mjs';
 
@@ -127,6 +128,9 @@ export default async () => {
   try { await backfillOnce(); } catch (e) {}
   /* 리드 원장에 있는데 먼데이 「리드 원장 (Lead CRM)」에 없는 접수를 채운다 — 15분마다 (2026-10-28) */
   try { const r = await mondaySyncOnce(); if (r && (r.created || (r.failed && r.failed.length))) await append('ops', 'monday-sync-' + new Date().toISOString().slice(0, 7) + '.jsonl', { ts: new Date().toISOString(), ...r }); } catch (e) {}
+
+  /* 기록 후 3시간이 지나도록 응대(업데이트·단계 변경)가 없는 리드 → 먼데이 알림 + 메일 (2026-12-09) */
+  try { const r = await mondayRemindOnce(); if (r && (r.due || r.error)) await append('ops', 'monday-remind-' + new Date().toISOString().slice(0, 7) + '.jsonl', { ts: new Date().toISOString(), ...r }); } catch (e) {}
 
   const results = [];
   for (const p of PAGES) results.push(await checkPage(p));
