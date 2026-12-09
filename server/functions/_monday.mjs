@@ -10,6 +10,7 @@
  *  필요한 환경변수: MONDAY_TOKEN  (없으면 조용히 건너뛴다)
  */
 import { get, set } from './_store.mjs';
+import { kindOf as routeKindOf } from './_route.mjs';   /* 알림 메일 제목의 [일반 문의]·[알리미 문의] 와 같은 판정 (2026-12-09) */
 
 const API   = 'https://api.monday.com/v2';
 const BOARD = () => process.env.MONDAY_BOARD_ID || '18429299666';   /* 실행 때 읽음 (Cloudflare 이관 — 설정 자동 이전 대응) */
@@ -35,6 +36,14 @@ const COL = {
   spot:     'text_mm6vjkdc',     // 설비 위치
   sla:      'color_mm6vjp7k'     // 연락 약속 (당일 · 3영업일 이내)
 };
+
+/* 「접수 구분」 칸 (2026-12-09) — 일반 문의 · 알리미 문의 · 현장진단 예약 … 를 보드에서 걸러 보고,
+   단계(접수 → 응대 → 견적 → 수주/실패)와 함께 「어떤 경로의 문의가 실제로 팔렸나」를 본다.
+   보드에 제목이 「접수 구분」인 상태(status) 칸이 있으면 거기에 쓴다 — 칸 id 를 몰라도 제목으로 찾는다.
+   칸이 없어도 아이템 이름 앞 [접수 구분] 과 응대 기록 첫 줄에는 항상 남는다.
+   칸 id 를 고정하려면 MONDAY_COL_CATEGORY 환경변수. */
+const CATEGORY_TITLE = '접수 구분';
+const CATEGORIES = ['일반 문의', '알리미 문의', '현장진단 예약', '몰 견적', '기술지원', '맞춤 제안서', '자료 신청', '구독', '전화(수기)'];
 
 const CHANNELS = ['메타', '구글', '네이버', '직접', '외부유입', '기타'];
 
@@ -88,9 +97,14 @@ export async function boardLabels(force) {
   if (!force && _labels && Date.now() - _labelsAt < 10 * 60 * 1000) return _labels;
   try {
     const ids = [COL.stage, COL.channel, COL.route, COL.kind, COL.interest, COL.exp, COL.line, COL.sla];
-    const d = await gql(`query($b:[ID!],$c:[String!]){ boards(ids:$b){ columns(ids:$c){ id settings_str } } }`, { b: [BOARD()], c: ids });
+    /* 칸 전체를 읽는다 — 「접수 구분」 칸을 제목으로 찾기 위해 (2026-12-09) */
+    const d = await gql(`query($b:[ID!]){ boards(ids:$b){ columns{ id title type settings_str } } }`, { b: [BOARD()] });
     const out = {};
-    for (const c of (d.boards && d.boards[0] && d.boards[0].columns) || []) {
+    const all = (d.boards && d.boards[0] && d.boards[0].columns) || [];
+    const fixed = String(process.env.MONDAY_COL_CATEGORY || '').trim();
+    const cat = all.find(c => fixed ? c.id === fixed : (String(c.title || '').trim() === CATEGORY_TITLE && c.type === 'status'));
+    if (cat) { out.__category = cat.id; ids.push(cat.id); }
+    for (const c of all.filter(c => ids.includes(c.id))) {
       let st = {}; try { st = JSON.parse(c.settings_str || '{}'); } catch (e) { st = {}; }
       const raw = st.labels;
       let list = [];
@@ -188,13 +202,29 @@ function kindOf(lead) {
   return '기타';
 }
 
-/** 접수 경로 한 단어 — 보드 이름 앞에 붙여 한눈에 구분한다 */
-function tagOf(lead) {
+/** 접수 구분 — 담당자 알림 메일 제목([일반 문의] · [알리미 문의] …)과 같은 판정(_route.mjs kindOf)을 쓴다.
+ *  그래야 메일함에서 본 문의와 보드의 줄이 같은 이름으로 묶인다. (2026-12-09) */
+function categoryOf(lead) {
+  if (lead.entry === 'manual') return '전화(수기)';
+  if (lead.type === 'subscribe') return '구독';
   const t = `${lead.point || ''} ${lead.interest || ''}`;
-  if (/기술지원|설치\s*확인|support_ticket/.test(t)) return '[기술지원] ';
-  if (/visit_booking|현장\s*진단\s*예약|현장진단 예약/.test(t)) return '[현장진단 예약] ';
-  if (lead.type === 'subscribe') return '[구독] ';
-  return '';
+  if (/기술지원|설치\s*확인|support_ticket/.test(t)) return '기술지원';
+  if (lead.type === 'doc_request' && !/\/(mall|store)\b/.test(String(lead.point || ''))) return '자료 신청';
+  let k = 'general';
+  try {
+    k = routeKindOf(lead, {
+      '접점': lead.point || '',
+      '유입 페이지': lead.landing || '',
+      '알리미 모델': /알리미/.test(String(lead.product || '')) ? lead.product : ''
+    });
+  } catch (e) { /* 판정 실패 → 일반 문의 */ }
+  return ({ proposal: '맞춤 제안서', mall: '몰 견적', visit: '현장진단 예약', alarm: '알리미 문의',
+            support: '기술지원', 'alarm-support': '기술지원' })[k] || '일반 문의';
+}
+
+/** 접수 구분 한 단어 — 보드 이름 앞에 붙여 한눈에 구분한다 */
+function tagOf(lead) {
+  return `[${categoryOf(lead)}] `;
 }
 
 function utmOf(lead) {
@@ -225,8 +255,10 @@ function columnValues(lead, labels) {
   const cv = {};
   const set = (col, want) => { const v = fit(L, col, want); if (v) cv[col] = { label: v }; return v; };
   set(COL.stage, '접수');
-  set(COL.route, '홈페이지 문의');
+  const cat = categoryOf(lead);
+  set(COL.route, lead.entry === 'manual' ? '전화' : '홈페이지 문의');
   set(COL.kind, kindOf(lead));
+  if (L.__category) set(L.__category, cat);
   set(COL.channel, CHANNELS.includes(lead.channel) ? lead.channel : '기타');
 
   const it = matchInterest(lead.interest, L);
@@ -252,6 +284,7 @@ function columnValues(lead, labels) {
   if (sla) set(COL.sla, sla);
 
   const memo = [
+    `접수 구분: ${cat}${lead.channel ? ' · 유입 채널: ' + lead.channel : ''}${lead.point ? ' · 접점: ' + lead.point : ''}`,
     lead.memo ? `문의: ${lead.memo}` : '',
     /* 드롭다운에 못 넣은 값은 원문을 여기에 남긴다 */
     (lead.interest && it !== lead.interest) ? `관심분야(원문): ${lead.interest}` : '',
@@ -277,6 +310,8 @@ function columnValues(lead, labels) {
 function safeValues(lead, full, why) {
   const cv = {};
   if (full[COL.date]) cv[COL.date] = full[COL.date];
+  /* 접수 구분 칸은 안전판에서도 남긴다 — 트래킹의 기준이다 */
+  for (const k of Object.keys(full)) if (!Object.values(COL).includes(k) && full[k] && full[k].label && CATEGORIES.includes(full[k].label)) cv[k] = full[k];
   if (full[COL.person]) cv[COL.person] = full[COL.person];
   if (full[COL.email]) cv[COL.email] = full[COL.email];
   if (full[COL.utm]) cv[COL.utm] = full[COL.utm];
@@ -402,4 +437,4 @@ export async function ping() {
   }
 }
 
-export const _internal = { matchInterest, kindOf, columnValues, groupTitle, utmOf, itemName };
+export const _internal = { matchInterest, kindOf, categoryOf, columnValues, groupTitle, utmOf, itemName };
