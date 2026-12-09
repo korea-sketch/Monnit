@@ -6,8 +6,9 @@
  *  그래서 컨설팅·알리미·견적 같은 진짜 문의는 프로젝트 보드에도 바로 올린다.
  *
  *  ── 무엇을 올리나 ──────────────────────────────────────────────────
- *    올림: 일반 문의 · 알리미 문의 · 현장진단 예약 · 몰 견적 · 맞춤 제안서 · 전화(수기)
- *    안 올림: 자료 신청(예지보전 가이드 등 다운로드) · 구독 · 기술지원 · 「(전화 클릭)」 · 테스트 접수
+ *    올림: 일반 문의 · 알리미 문의 · 현장진단 예약 · 몰 견적 · 전화(수기)
+ *    안 올림: 자료 신청(예지보전 가이드 등 다운로드) · 맞춤 제안서 · 구독 · 기술지원 · 「(전화 클릭)」 · 테스트 접수
+ *    (2026-12-09 Jay: 예지보전 다운로드·제안서는 빼기 — 접점·관심·유입 페이지에 가이드 다운로드/제안서 흔적이 있으면 구분과 상관없이 뺀다)
  *  같은 사람(이메일·전화·회사)이 같은 날 또 접수하면 새 줄을 만들지 않고 기존 줄에 업데이트로 붙인다.
  *
  *  ── 칸 ─────────────────────────────────────────────────────────────
@@ -37,7 +38,8 @@ export const CUSTOMER_BOARD = () => env('MONDAY_CUSTOMER_BOARD_ID', '9578369547'
 export const CCOL = { company: 'text_mkswv6sb', phone: 'phone_mkswkkkk', email: 'email_mkswcd6e' };
 export const NEW_GROUP_TITLE = '신규 문의';
 const MAP_KEY = 'monday-project.json';
-const ALLOWED = ['일반 문의', '알리미 문의', '현장진단 예약', '몰 견적', '맞춤 제안서', '전화(수기)'];
+const ALLOWED = ['일반 문의', '알리미 문의', '현장진단 예약', '몰 견적', '전화(수기)'];
+const SKIP_RE = /pdm-guide|예지\s*보전\s*가이드|가이드\s*(다운|신청|받기)|다운로드|whitepaper|제안서|proposal/i;
 
 const kstDate = (ts) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(ts ? new Date(ts) : new Date());
 const norm = v => String(v || '').replace(/[\s·()（）\-_/]/g, '').toLowerCase();
@@ -47,6 +49,7 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 export function shouldPush(lead, category) {
   if (!lead || !ALLOWED.includes(category)) return false;
   if (/전화\s*클릭/.test(String(lead.company || ''))) return false;
+  if (SKIP_RE.test(`${lead.point || ''} ${lead.interest || ''} ${lead.landing || ''}`)) return false;
   const from = env('MONDAY_PROJECT_FROM', '2026-12-09T01:30:00Z');
   if (lead.ts && String(lead.ts) < from) return false;
   return true;
