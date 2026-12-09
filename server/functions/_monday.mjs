@@ -10,7 +10,8 @@
  *  필요한 환경변수: MONDAY_TOKEN  (없으면 조용히 건너뛴다)
  */
 import { get, set } from './_store.mjs';
-import { kindOf as routeKindOf } from './_route.mjs';   /* 알림 메일 제목의 [일반 문의]·[알리미 문의] 와 같은 판정 (2026-12-09) */
+import { kindOf as routeKindOf } from './_route.mjs';
+import { pushProject } from './_monday_project.mjs';   /* 진짜 문의 → 「프로젝트」 보드 신규 문의 그룹 (2026-12-09) */   /* 알림 메일 제목의 [일반 문의]·[알리미 문의] 와 같은 판정 (2026-12-09) */
 
 const API   = 'https://api.monday.com/v2';
 const BOARD = () => process.env.MONDAY_BOARD_ID || '18429299666';   /* 실행 때 읽음 (Cloudflare 이관 — 설정 자동 이전 대응) */
@@ -400,7 +401,10 @@ export async function pushLead(id, lead) {
 
     const r = await createItem(lead);
     await writeMap({ [id]: r.itemId, ...(dk ? { [dk]: r.itemId } : {}) });
-    return { ok: true, itemId: r.itemId, ...(r.degraded ? { degraded: r.degraded } : {}) };
+    /* 진짜 문의(컨설팅·알리미·견적 …)는 영업이 보는 「프로젝트」 보드에도 (2026-12-09). 실패해도 리드 원장 결과는 그대로 */
+    let project = null;
+    try { project = await pushProject(id, lead, { category: categoryOf(lead), kind: kindOf(lead), leadItemId: r.itemId }); } catch (e) { project = { ok: false, error: String(e && e.message || e) }; }
+    return { ok: true, itemId: r.itemId, project, ...(r.degraded ? { degraded: r.degraded } : {}) };
   } catch (e) {
     return { ok: false, error: String(e && e.message || e) };
   }
