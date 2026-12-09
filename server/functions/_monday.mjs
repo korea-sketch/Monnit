@@ -438,3 +438,6 @@ export async function ping() {
 }
 
 export const _internal = { matchInterest, kindOf, categoryOf, columnValues, groupTitle, utmOf, itemName };
+
+/* 3시간 응대 알림(_monday_remind.mjs)이 같은 보드·칸·토큰을 쓰도록 (2026-12-09) */
+export { gql as mondayGql, BOARD as mondayBoard, COL as MONDAY_COL, TOKEN as mondayToken };
