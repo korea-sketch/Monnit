@@ -82,35 +82,35 @@ body{font-size:15px}
       <div class="seg" id="tabs"><button data-t="subs" class="is-on">구독</button><button data-t="ins">설치 일정<b id="insBadge" style="margin-left:6px;color:var(--red)"></b></button><button data-t="pays">결제 내역</button><button data-t="quote">견적 · 결제 링크</button><button data-t="cash">상담 요청 (현금·연장)<b id="cashBadge" style="margin-left:6px;color:var(--red)"></b></button><button data-t="inv">세금계산서 · 나라빌</button><button data-t="mem">회원 등급</button><button data-t="set">설정</button></div>
     </div>
 
-    <!-- 구독 -->
+    
     <div data-v="subs">
       <div class="kpis" id="kpis"></div>
       <div class="tools"><div class="chips" id="chips"></div><span class="sp" style="flex:1"></span><input type="search" id="q" placeholder="상호 · 구독번호 · 이메일 검색"><button class="btn btn--line btn--sm" id="runCron" title="오늘까지 도래한 정기결제를 지금 처리">정기결제 지금 실행</button><button class="btn btn--line btn--sm" id="csvSubs">CSV</button></div>
       <table class="tbl"><thead><tr><th>구독</th><th>고객</th><th class="hide-m">구성</th><th class="num">월 결제액</th><th>수단</th><th>상태</th><th>다음 결제</th></tr></thead><tbody id="subRows"></tbody></table>
     </div>
 
-    <!-- 설치 일정 -->
+    
     <div data-v="ins" hidden>
       <p class="note note--blue" style="margin-top:0"><span>고객이 고른 <b>희망일</b>을 보고 설치일을 <b>확정</b>하면 고객에게 「설치 일정 확정 + 설치 준비 요령」 메일이 갑니다(설치 전날 오전에 한 번 더). 설치가 끝나면 <b>「설치 완료」</b>를 누르세요 — 그날이 구독 시작일이 되고, 「개통 · 플랫폼 사용 안내」 메일이 나가며(개통 n일 뒤 한 번 더), 결제는 그 뒤 매월 결제일에만 진행됩니다.</span></p>
       <div class="tools"><div class="chips" id="insChips"></div></div>
       <table class="tbl"><thead><tr><th>일정</th><th>고객 · 현장</th><th class="hide-m">구성</th><th>희망</th><th>상태</th><th style="min-width:330px">확정 · 완료</th></tr></thead><tbody id="insRows"></tbody></table>
     </div>
 
-    <!-- 회원 등급 -->
+    
     <div data-v="mem" hidden>
       <p class="note note--blue" style="margin-top:0"><span>제품몰(/store) 회원 등급입니다. 이메일 인증으로 가입한 회원이 보이며, 아직 가입하지 않은 거래처도 이메일로 미리 등급을 정해 둘 수 있습니다. 등급은 제품몰 상단과 견적 요청서에 표시되어 담당자에게 함께 전달됩니다.</span></p>
       <div class="tools"><input type="search" id="memQ" placeholder="이메일 · 상호 검색"><span style="flex:1"></span><input id="memNewEmail" placeholder="이메일로 등급 지정" style="height:36px;border:1px solid var(--line);border-radius:10px;padding:0 12px"><select id="memNewGrade"></select><button class="btn btn--sm" id="memNewBtn">지정</button></div>
       <table class="tbl"><thead><tr><th>이메일</th><th>상호 · 담당자</th><th>가입</th><th>등급</th><th>메모</th></tr></thead><tbody id="memRows"></tbody></table>
     </div>
 
-    <!-- 결제 내역 -->
+    
     <div data-v="pays" hidden>
       <div class="tools"><input type="month" id="month"><button class="btn btn--line btn--sm" id="csvPays">CSV 내려받기</button></div>
       <div class="kpis" id="payKpis"></div>
       <table class="tbl"><thead><tr><th>일시</th><th>주문번호</th><th>고객</th><th class="hide-m">기간</th><th>수단</th><th class="num">금액</th><th>상태</th></tr></thead><tbody id="payRows"></tbody></table>
     </div>
 
-    <!-- 견적 → 결제 링크 -->
+    
     <div data-v="quote" hidden>
       <p class="note note--blue" style="margin-top:0"><span><b>논스톱 결제</b> — 견적을 확정해 링크를 보내면 고객은 링크에서 정보 확인 → 약관·의무기간 동의 → 카드 등록까지 한 번에 끝냅니다. 현금을 원하면 같은 화면에서 「현금 결제」 상담으로 넘어옵니다.</span></p>
       <div class="card" style="margin-bottom:18px">
@@ -143,7 +143,7 @@ body{font-size:15px}
       <table class="tbl"><thead><tr><th>견적</th><th>고객</th><th class="hide-m">구성</th><th class="num">월 결제액</th><th>유효기간</th><th>상태</th><th></th></tr></thead><tbody id="qtRows"></tbody></table>
     </div>
 
-    <!-- 현금 결제 문의 -->
+    
     <div data-v="cash" hidden>
       <p class="note note--blue" style="margin-top:0"><span>결제 화면에서 「현금 결제」를 고르거나 <b>물감지 로프 연장이 필요하다</b>고 한 고객의 상담 요청입니다. 연장 건은 길이·금액을 확인한 뒤 「견적 결제 링크 만들기」로 연장 금액(1회 비용)을 넣어 보내면 고객이 그 링크에서 바로 카드 등록합니다. 담당자 메일(1015@·5959@)과 먼데이 리드 보드에도 함께 들어갑니다.
         통화로 확정되면 <b>계약 링크(/contract-admin)</b>로 서면 계약을 받거나, 행을 눌러 <b>「세금계산서 구독으로 등록」</b> → 「구독」 탭에서 서비스 개시하세요.</span></p>
@@ -151,7 +151,7 @@ body{font-size:15px}
       <table class="tbl"><thead><tr><th>접수</th><th>고객</th><th>연락처</th><th class="hide-m">구성</th><th>결제 방식</th><th>연락 희망</th><th>상태</th></tr></thead><tbody id="cqRows"></tbody></table>
     </div>
 
-    <!-- 세금계산서 -->
+    
     <div data-v="inv" hidden>
       <p class="note note--blue" style="margin-top:0"><span><b>나라빌 대량발행</b> — 발행할 청구를 골라 「나라빌 엑셀」을 내려받은 뒤 나라빌 → 세금계산서 → 엑셀 대량발행에 올리세요. 올린 뒤 「발행 완료로 표시」를 누르면 목록이 정리됩니다.
         카드 자동결제분은 카드 매출전표가 증빙이므로 세금계산서를 따로 발행하지 않습니다(부가가치세법 제33조②).</span></p>
@@ -160,7 +160,7 @@ body{font-size:15px}
       <table class="tbl"><thead><tr><th><input type="checkbox" id="invAll"></th><th>작성일자</th><th>공급받는자</th><th>사업자번호</th><th class="hide-m">품목</th><th class="num">공급가액</th><th class="num">세액</th><th class="num">합계</th><th>상태</th></tr></thead><tbody id="invRows"></tbody></table>
     </div>
 
-    <!-- 설정 -->
+    
     <div data-v="set" hidden>
       <h3 style="margin:8px 0 4px">공급자 정보 (세금계산서)</h3><p style="color:var(--muted);margin:0 0 14px;font-size:14px">나라빌 엑셀의 공급자 칸에 들어갑니다.</p>
       <div class="sets" id="sets"></div>

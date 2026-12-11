@@ -33,6 +33,9 @@ const PAGES = [
      영상 경로를 함께 보는 이유: videos/ 를 안 올리면 페이지는 뜨는데 히어로가 빈 화면이 된다. */
   { path: '/promo/remote/',    name: '광고 랜딩(원격 통합 관제)',
     must: ['id="inq"', 'monnit-lead.js', 'GTM-T8H73VW', '/videos/promo-remote.mp4', 'promo_remote'] },
+  /* 2026-12-10 — SCADA·HMI AI 예지보전 랜딩. 1MB 단일 HTML 이라 배포가 잘리면 폼·리드 스크립트가 조용히 사라진다. */
+  { path: '/promo/scada/',     name: '프로모션 랜딩(SCADA AI 예지보전)',
+    must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_scada'] },
   /* 2026-10-02 추가 — 긴급 경보 알리미 광고 랜딩 · 맞춤 제안서 */
   { path: '/promo/alarm/',     name: '광고 랜딩(긴급 경보 알리미)', must: ['taBuilderForm', 'monnit-send.js', 'GTM-T8H73VW'] },
   { path: '/proposal/',        name: '맞춤 제안서',          must: ['id="ppRoot"', 'id="ppCta"', 'GTM-T8H73VW'] },

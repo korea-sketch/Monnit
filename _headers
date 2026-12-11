@@ -56,6 +56,12 @@
 /promo/remote/*
   Cache-Control: no-cache, must-revalidate
 
+# SCADA·HMI AI 예지보전 랜딩 (2026-12-10) — 소재를 자주 고치므로 항상 최신본
+/promo/scada
+  Cache-Control: no-cache, must-revalidate
+/promo/scada/*
+  Cache-Control: no-cache, must-revalidate
+
 # 광고 전용 랜딩 — 소재를 자주 고치므로 항상 최신본이 나가야 합니다
 /promo-proposal.html
   Cache-Control: no-cache, must-revalidate

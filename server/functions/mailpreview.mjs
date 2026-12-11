@@ -15,7 +15,8 @@
  *  다만 발송은 남용될 수 있으므로 토큰으로 잠근다. 검색엔진에는 노출하지 않는다.
  */
 import { renderEmail, sendAlarmReply, configured } from './_alarmmail.mjs';
-import EQ from './_eq.js';                 /* 토큰은 상수시간으로 비교 (2026-09-18) */
+import { renderAck, ACK_KINDS } from './_leadack.mjs';   /* 접수 확인 메일 미리보기 (2026-12-10) */
+import EQ from './_eq.js';                /* 토큰은 상수시간으로 비교 (2026-09-18) */
 
 export const config = { path: '/api/mailpreview' };
 
@@ -41,6 +42,16 @@ export default async (req) => {
 
   /* 설정 점검용 — 키가 꽂혀 있는지, 어디로 나가는지 */
   if (u.searchParams.get('status') != null) return json(200, configured());
+
+  /* 접수 확인 메일 미리보기 (2026-12-10) — GET /api/mailpreview?ack=scada
+     ack = scada | consulting | visit | promo | residence | church | general. 발송은 하지 않는다(미리보기 전용). */
+  const ack = (u.searchParams.get('ack') || '').trim();
+  if (ack) {
+    if (!ACK_KINDS.includes(ack)) return json(400, { ok: false, error: 'ack 는 ' + ACK_KINDS.join(' · ') + ' 중 하나여야 합니다.' });
+    const r = renderAck(ack, { name, company: '(예시) 모넷산업', interest: ack === 'visit' ? '예지보전 현장 진단 · 12월 15일(월) 10:00 · V-0000' : '(예시) 접수 내용', ts: new Date().toISOString(), origin });
+    const bar = `<div style="background:#0F2B5B;color:#fff;padding:10px 16px;font:13px/1.5 -apple-system,'Apple SD Gothic Neo',sans-serif"><b>미리보기</b> · 제목: ${r.subject.replace(/</g, '&lt;')} · 종류: ${ack}</div>`;
+    return new Response(`<!doctype html><meta charset="utf-8"><body style="margin:0">${bar}<div style="padding:20px">${r.html}</div></body>`, { status: 200, headers: { ...H, 'Content-Type': 'text/html; charset=utf-8' } });
+  }
 
   try {
     if (to) {

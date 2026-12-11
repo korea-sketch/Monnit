@@ -9,6 +9,7 @@ import * as _test from './_istest.mjs';
 import { sendAlarmReply } from './_alarmmail.mjs';
 import { sendSupportAck } from './_supportmail.mjs';   /* 모니 기술지원 접수 확인 메일 — 고객에게 (2026-10-20) */
 import { routeLead } from './_route.mjs';
+import { sendLeadAck } from './_leadack.mjs';   /* 그 밖의 모든 문의·프로모션 신청 — 고객 접수 확인 메일 (2026-12-10) */
 import { recordQuote, sendMallAck, pushQuote } from './_mall.mjs';   /* IoT몰·제품몰 견적 — 몰 원장 · 고객 접수 확인 메일 (2026-11-04) */   /* 담당자별 배분 — 일반 1015@ · 예약 msk8206@ (2026-10-13) */
 import _valid from '../../valid.js';
 import _guard from './_guard.js';   /* 경쟁사 차단 (2026-09-16) */
@@ -221,6 +222,7 @@ export default async (req) => {
       if (rv && rv.kind === 'proposal' && !_wantMail) return { ok: true, via: 'ops', held: true };
       return notify(lead, p);
     });
+    let _leadAck = null;
     const [_notified, _board, _reply, _routed, _ack] = await Promise.allSettled([
       _notifyP,
       /* 기술지원 접수도 리드 원장(Lead CRM)에 함께 — 「리드 원장만 보면 모든 리드」 (2026-10-28). 기술지원 보드도 그대로 */
@@ -229,8 +231,10 @@ export default async (req) => {
       _routeP,
       sendSupportAck({ interest: lead.interest, email: lead.email, name: lead.name, no: pick(p, ['접수번호']), urgent: /긴급/.test(pick(p, ['긴급도'])) }),
       sendMallAck(lead, p),
-      pushQuote(_mallRec)   /* 견적시스템에 「견적 대기」 견적서 자동 작성 */
-    ]);
+      pushQuote(_mallRec),   /* 견적시스템에 「견적 대기」 견적서 자동 작성 */
+      /* 접수 확인 메일 (2026-12-10) — 위 고객 메일(알리미·기술지원·몰·가이드·제안서)이 없는 접수에만 나간다. _leadack.mjs 참고 */
+      sendLeadAck(lead, p, { origin: _origin })
+    ]).then(a => { _leadAck = a[7]; return a; });
     try {
       const bv = (_board && _board.status === 'fulfilled') ? _board.value : null;
       if (_support) await append('ops', 'route-' + monthKey(safeTs(body.ts)), {
@@ -242,6 +246,12 @@ export default async (req) => {
       const av = (_ack && _ack.status === 'fulfilled') ? _ack.value : null;
       if (av && av.kind) await append('ops', 'automail-' + monthKey(safeTs(body.ts)), {
         ts: lead.ts, email: lead.email, product: 'support-ack:' + av.kind, sent: !!av.sent, note: av.skipped || av.error || ''
+      });
+    } catch (e) { /* 관측용 */ }
+    try {
+      const kv = (_leadAck && _leadAck.status === 'fulfilled') ? _leadAck.value : null;
+      if (kv && kv.kind) await append('ops', 'automail-' + monthKey(safeTs(body.ts)), {
+        ts: lead.ts, email: lead.email, product: 'lead-ack:' + kv.kind, sent: !!kv.sent, note: kv.skipped || kv.error || ''
       });
     } catch (e) { /* 관측용 */ }
     try {
