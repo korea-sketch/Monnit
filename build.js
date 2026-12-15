@@ -40,7 +40,7 @@ const path = require('path');
   scan(FN);
   scan(path.join(__dirname, 'server', 'lib'));
   scan(path.join(__dirname, 'server', 'edge'));
-  const pages = ['index.html', 'promo-consulting.html', 'promo-modbus.html', 'promo-proposal.html', 'promo-alarm.html', 'promo-residence.html', 'promo-remote.html', 'promo-scada.html', 'promo.html', 'visit.html', 'promo/temperature/index.html'];
+  const pages = ['index.html', 'promo-consulting.html', 'promo-modbus.html', 'promo-proposal.html', 'promo-alarm.html', 'promo-residence.html', 'promo-remote.html', 'promo-scada.html', 'promo.html', 'visit.html', 'promo/temperature/index.html', 'promo/webinar/index.html'];
   for (const pg of pages) {
     const f = path.join(__dirname, pg);
     if (!exists(f)) { missing.push('(페이지 없음) ' + pg); continue; }
@@ -996,6 +996,10 @@ const promoPages = [];   // sitemap 용
   fs.mkdirSync(targetDir, { recursive: true });
   fs.copyFileSync(source, path.join(targetDir, 'index.html'));
 })();
+
+/* /promo/webinar — 웨비나 무료 참석권 (2026-12-15).
+   직링크 전용 — 실제 파일(promo/webinar/index.html)을 직접 둡니다(사본 생성 없음).
+   홈·메뉴·푸터·/promotions·sitemap·llms.txt 어디에도 넣지 마세요. 색인 차단은 페이지 메타 + _headers + site-rules.toml. */
 
 /* /promo/modbus — Modbus 구성 제안 랜딩.
    2026-09-09 에는 광고 직링크 전용(noindex)이었으나, /promotions 목록에 올리면서

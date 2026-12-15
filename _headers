@@ -141,6 +141,16 @@
 /promotions/flame-reservation/*
   X-Robots-Tag: noindex, nofollow
 
+# 웨비나 무료 참석권 (2026-12-15) — 직링크 전용. 쿠폰 코드가 있어 색인·캐시 사본·이미지 검색까지 막고, 항상 최신본
+/promo/webinar
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/promo/webinar/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/images/promo-webinar/*
+  X-Robots-Tag: noindex
+
 # 설치 사례(The Field Review) 히어로 배너 — 교체 시 파일명을 바꿔 캐시를 무효화하세요
 /images/field-review/*
   Cache-Control: public, max-age=2592000

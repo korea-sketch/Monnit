@@ -148,6 +148,11 @@
 /quote-compare           /match/                          301
 /compare                 /match/                          301
 
+# 웨비나 무료 참석권 (2026-12-15) — 직링크 전용 · 홈/메뉴/푸터/사이트맵 비노출 · 검색 색인 차단
+# ※ 반드시 아래 /promo/* 와일드카드보다 위에 있어야 합니다.
+/promo/webinar           /promo/webinar/index.html       200
+/promo/webinar/          /promo/webinar/index.html       200
+
 # 프로모션 랜딩: 깔끔한 URL(/promo/fire) → 범용 정적 페이지로 rewrite (주소는 그대로 유지)
 /promo/*  /promo.html?id=:splat  200
 # 예전 소방 전용 페이지 → 범용 페이지로 통합 301
