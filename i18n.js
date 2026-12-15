@@ -16,6 +16,16 @@
 
   /* 강조(<em>/<br>/<span>)가 들어간 헤드라인: textContent(정규화) → 영문 innerHTML */
   var HTML_DICT = {
+    /* 2026-12-15 도입사례·What we do 하단 문의 영역 제목 */
+    '우리 현장에 맞는 IoT 구성, 함께 찾아볼까요?': 'Shall We Find the <em>IoT Setup</em> for Your Site Together?',
+    '백신·제약 보관 온도, 우리 시설에도': '<em>Vaccine & Pharma Storage Temperature</em> for Your Facility Too',
+    '설비 이상·누수 감시, 우리 현장에도': '<em>Equipment Fault & Leak Monitoring</em> for Your Site Too',
+    '냉장·콜드체인 온도, 우리 매장에도': '<em>Refrigeration & Cold-Chain Temperature</em> for Your Store Too',
+    '서버룸 온도·누수, 우리 전산실에도': '<em>Server Room Temperature & Leaks</em> for Your IT Room Too',
+    '생산라인·물류창고 감시, 우리 공장에도': '<em>Production Line & Warehouse Monitoring</em> for Your Plant Too',
+    '공조·누수 통합 관리, 우리 건물에도': '<em>Integrated HVAC & Leak Management</em> for Your Building Too',
+    '무인 시설 원격 감시, 우리 시설에도': '<em>Remote Monitoring of Unmanned Sites</em> for Your Facility Too',
+    '발전 설비 예지보전, 우리 발전소에도': '<em>Power Equipment Predictive Maintenance</em> for Your Plant Too',
     /* ── Our Solution 라이브 티저 & 카테고리 바로가기 (2026-07) ── */
     '센서 데이터가 살아 움직이는 통합관제': 'Integrated Monitoring, <em>Alive</em> with Sensor Data',
     '또는 카테고리로 바로 찾기': 'Or Browse <em>by Category</em>',
@@ -464,6 +474,11 @@
     'Knowledgebase · 기술 문서': 'Knowledgebase', '플랫폼 매뉴얼': 'Platform Manual', '상담 신청': 'Get a Consultation',
     '회사 소개': 'About Us', '자료실': 'Resources', '고객 지원': 'Support',
     '맞춤 상담 신청': 'Request a Consultation', '맞춤 제안 받기': 'Get a Custom Proposal',
+    /* 2026-12-15 도입사례·What we do 하단 문의 영역 */
+    '바로 문의하기': 'Contact Us Now', '관련 제안서 받기': 'Get the Related Proposal', '산업별 제안서 보기': 'View Industry Proposals',
+    '현장 환경과 규모를 알려주시면 권장 센서 구성과 견적을 안내해 드립니다.': 'Tell us about your site and scale, and we will recommend a sensor setup and quote.',
+    '업종과 설비, 원하는 모니터링 항목을 알려주시면 권장 센서 구성과 견적을 안내해 드립니다.': 'Tell us your industry, equipment and what you want to monitor, and we will recommend a sensor setup and quote.',
+    '문의 대상': 'Inquiry about', '관심 어플리케이션 (자동 선택됨)': 'Applications of interest (pre-selected)',
     '파트너 문의': 'Partner Inquiry', '상담 신청 보내기': 'Send Consultation Request',
     '고객사례 보기': 'View Case Studies', '활용 분야 보기': 'Explore Applications',
     '카탈로그 다운로드': 'Download Catalog', '전체 어플리케이션 보기 →': 'View All Applications →',
@@ -3578,6 +3593,9 @@ delete DICT['합니다'];
   var HEADLINE_SEL = 'h1,h2,h3,p.home-lede,.astat-l,[data-i18n-html]';
   /* 숫자가 바뀌는 동적 문구 — 정확히 일치하는 사전 항목이 없을 때 패턴으로 번역 */
   var PATTERNS = [
+    /* 2026-12-15 도입사례 하단 문의 영역 (사례마다 바뀌는 문장) */
+    [/^(.+) 구성을 기준으로 권장 센서와 견적을 안내해 드립니다\.$/, function (m, n) { return 'Based on a ' + n.split(' · ').map(function (x) { return tr(x) || x; }).join(' · ') + ' setup, we will recommend sensors and a quote.'; }],
+    [/^「(.+)」 제안서가 선택된 채로 열립니다$/, function (m, n) { return 'Opens with the \u201C' + (tr(n) || n) + '\u201D proposal pre-selected'; }],
     [/^(\d+) \/ (\d+) 페이지 · 전체 (\d+)건$/, 'Page $1 of $2 · $3 items'],
     [/^(\d+)번째 이미지$/, 'Image $1'],
     [/^전체 (\d+)건$/, '$1 items'],

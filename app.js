@@ -1639,6 +1639,204 @@ function goToContactWith(topic) {
     setTimeout(() => { msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length); }, 60);
   }
 }
+/* ========== 2026-12-15 문의 연결 — 도입사례·어플리케이션 맨 아래에서 바로 문의/맞춤 제안서로 ==========
+   관련 어플리케이션을 문의서에 자동으로 담아 넘깁니다. 고객은 회사명·담당자·연락처만 입력하면 됩니다. */
+const INQ_KW = [   /* 사례 산업·제목으로 관련 어플리케이션을 고를 때 쓰는 단어표 (CUSTOMER_TO_APPS 에 없는 사례용) */
+  [/에너지|발전|수처리|정유|오일|가스|플랜트|유틸리티/, ['energy','uc-plant-maint','leak','facility']],
+  [/데이터센터|전산|서버|IDC|IT/, ['datacenter','hvac','leak','facility']],
+  [/물류|창고|유통|리테일|마트|콜드/, ['cold-chain','logistics','refrig','leak']],
+  [/식품|외식|급식|레스토랑/, ['food','refrig','cold-chain','temp']],
+  [/바이오|제약|의약|백신|연구|실험/, ['vaccine','lab','pharma-cold','temp']],
+  [/병원|의료|요양|복지/, ['hospital','vaccine','temp','facility']],
+  [/제조|생산|공장|자동차|반도체/, ['manufact','uc-plant-maint','facility','leak']],
+  [/국방|군|공공|관공서/, ['facility','leak','energy','temp']],
+  [/빌딩|건물|부동산|오피스|상업|FM|시설/, ['facility','hvac','leak','uc-commercial-building']],
+  [/호텔|숙박/, ['hospitality','leak','hvac','facility']],
+  [/학교|교육|대학/, ['uc-schools-churches','uc-school-cafeteria','air','leak']],
+  [/농|축산|온실|양식/, ['greenhouse','livestock','uc-aquaculture','temp']],
+  [/건설|현장/, ['construct','temp','leak','facility']]
+];
+const inqTxt = x => String(x || '').replace(/<[^>]+>/g, '');
+function inqAppsForCase(c){
+  const direct = (typeof CUSTOMER_TO_APPS !== 'undefined' && CUSTOMER_TO_APPS[c.name]) || [];
+  let ids = direct.slice();
+  if (!ids.length) {
+    const parts = [c.industry, c.name, c.title, c.tagline].map(inqTxt);
+    for (const hay of parts) { if (ids.length) break; for (const [re, list] of INQ_KW) { if (re.test(hay)) { ids = list.slice(); break; } } }
+  }
+  return ids.filter(id => APPS.find(a => a.id === id)).slice(0, 4);
+}
+/* 어플리케이션 → 상담 폼 「가장 고민되는 주제」 칩 */
+function inqConcernFor(appIds){
+  const map = [
+    [/leak|uc-mold/, 'leak'], [/cold|refrig|vaccine|pharma|food|grocery|uc-restaurant|uc-convenience|uc-school-cafeteria|uc-perishable/, 'cold'],
+    [/manufact|energy|plant-maint|uc-manufacturing|solar/, 'equip'], [/air|nicu/, 'air'], [/datacenter|hvac|temp|lab|greenhouse|grow/, 'temp'],
+    [/facility|smartcity|commercial|hospitality|hotel|apartment|vacant|financial/, 'control']
+  ];
+  for (const id of appIds) for (const [re, c] of map) if (re.test(id)) return c;
+  return '';
+}
+/* 사례 산업 → 상담 폼 「산업군」 */
+function inqIndustryFor(text){
+  const t = String(text || '');
+  const map = [[/국방|공공|관공서|군/, '공공기관'], [/학교|교육|대학/, '학교·교육기관'], [/물류|창고|유통|콜드|리테일|마트/, '물류'],
+    [/에너지|발전|수처리|정유|오일|가스|인프라|데이터센터|통신/, '인프라'], [/건설/, '건설'], [/농|축산|양식|온실/, '농축산'],
+    [/빌딩|건물|부동산|상업|오피스|호텔|숙박|FM/, '부동산'], [/제조|생산|공장|자동차|바이오|제약|반도체|식품/, '공장'], [/소상공인|매장|자영업/, '소상공인·자영업']];
+  for (const [re, v] of map) if (re.test(t)) return v;
+  return '';
+}
+function inqChipsHtml(ids, pressed){
+  return ids.map(id => { const a = APPS.find(x => x.id === id); if (!a) return '';
+    return `<button type="button" class="inq-chip" data-app="${a.id}" aria-pressed="${pressed ? 'true' : 'false'}"><i aria-hidden="true"></i>${a.name}</button>`; }).join('');
+}
+/* 상담 폼으로 이동 — 관련 어플리케이션·산업군·문의 항목·(제안서 모드면) 고민 주제를 미리 채웁니다 */
+let _inqLine = '';
+function inqLine(label, ids){
+  const names = ids.map(id => (APPS.find(a => a.id === id) || {}).name).filter(Boolean);
+  return `[${label}] 관련 문의` + (names.length ? ` — 관심 어플리케이션: ${names.join(', ')}` : '');
+}
+function goToContactCtx(ctx){
+  navigate('contact');
+  const form = document.querySelector('#view-contact .form-card'); if (!form) return;
+  let box = document.getElementById('ctCtx');
+  if (!box) { box = document.createElement('div'); box.id = 'ctCtx'; box.className = 'ct-ctx'; form.insertBefore(box, form.firstChild); }
+  box.innerHTML = `
+    <div class="ct-ctx-h"><span>문의 대상</span><b>${ctx.label}</b><button type="button" class="ct-ctx-x" aria-label="문의 대상 지우기">×</button></div>
+    ${ctx.apps.length ? `<div class="ct-ctx-sub">관심 어플리케이션 (자동 선택됨)</div><div class="inq-apps">${inqChipsHtml(ctx.apps, true)}</div>` : ''}`;
+  const msg = document.getElementById('ctMsg');
+  const sync = () => {
+    const ids = [].map.call(box.querySelectorAll('.inq-chip[aria-pressed="true"]'), b => b.dataset.app);
+    const line = inqLine(ctx.label, ids);
+    if (!msg) return;
+    if (_inqLine && msg.value.indexOf(_inqLine) === 0) msg.value = line + msg.value.slice(_inqLine.length);
+    else if (!msg.value.trim() || /^\[[^\]]+\] 관련 문의/.test(msg.value)) msg.value = line + '\n\n';
+    else msg.value = line + '\n\n' + msg.value;
+    _inqLine = line;
+    if (ctPropMode() === 'proposal') inqPickConcern(ids);
+  };
+  box.querySelectorAll('.inq-chip').forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); sync(); }));
+  box.querySelector('.ct-ctx-x').addEventListener('click', () => {
+    if (msg && _inqLine && msg.value.indexOf(_inqLine) === 0) msg.value = msg.value.slice(_inqLine.length).replace(/^\n+/, '');
+    _inqLine = ''; box.remove();
+  });
+  if (msg && _inqLine && msg.value.indexOf(_inqLine) !== 0) _inqLine = '';
+  sync();
+  /* 산업군·문의 항목 */
+  const ind = document.getElementById('ctIndustry'), iq = document.getElementById('ctInquiry');
+  const indV = inqIndustryFor(ctx.industry);
+  if (ind && indV && !ind.value) ind.value = indV;
+  if (iq && !iq.value) iq.value = '도입';
+  /* 상담만 / 맞춤 제안서도 받기 */
+  const r = document.querySelector(`input[name="ctMode"][value="${ctx.mode === 'proposal' ? 'proposal' : 'consult'}"]`);
+  if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+  if (ctx.mode === 'proposal') inqPickConcern(ctx.apps);
+  /* 비어 있는 첫 칸으로 바로 이동 */
+  setTimeout(() => {
+    const first = ['ctCompany','ctName','ctEmail','ctPhone'].map(i => document.getElementById(i)).find(e => e && !e.value.trim());
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 350);
+  }, 80);
+}
+function inqPickConcern(ids){
+  const c = inqConcernFor(ids); if (!c) return;
+  const box = document.getElementById('ctPropChips'); if (!box) return;
+  box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === c)));
+}
+/* 사례별 하단 문의 제목 — 관련 어플리케이션의 의미를 짧게 */
+const INQ_CASE_TITLE = {
+  'samsung-biologics': ['백신·제약 보관 온도', '시설'],
+  'exxonmobil':        ['설비 이상·누수 감시', '현장'],
+  'walmart':           ['냉장·콜드체인 온도', '매장'],
+  'microsoft':         ['서버룸 온도·누수', '전산실'],
+  'hyundai-motors':    ['생산라인·물류창고 감시', '공장'],
+  'cbre':              ['공조·누수 통합 관리', '건물'],
+  'us-army':           ['무인 시설 원격 감시', '시설'],
+  'gs-eps':            ['발전 설비 예지보전', '발전소']
+};
+const INQ_APP_THEME = { vaccine:'백신 보관', lab:'실험실 환경', 'pharma-cold':'제약 콜드체인', hospital:'병원 시설', manufact:'설비 예지보전',
+  energy:'에너지 설비', leak:'누수 감시', facility:'시설 관제', 'cold-chain':'콜드체인', food:'식품 위생', refrig:'냉장 설비',
+  datacenter:'서버룸 환경', hvac:'공조 관리', logistics:'물류창고', hospitality:'숙박 시설', 'uc-plant-maint':'플랜트 예지보전',
+  temp:'온도 관리', air:'실내 공기질', greenhouse:'온실 환경', livestock:'축사 환경', construct:'건설 현장', 'uc-commercial-building':'빌딩 관리' };
+function inqCaseTitle(id, apps){
+  let [theme, place] = INQ_CASE_TITLE[id] || [];
+  if (!theme) {
+    const t = apps.map(a => INQ_APP_THEME[a]).filter(Boolean).slice(0, 2);
+    theme = t.length ? t.join('·') : '현장 맞춤 IoT 모니터링'; place = '현장';
+  }
+  return `<em>${theme}</em>, 우리 ${place}에도`;
+}
+function inqSlot(id, viewId, afterId){
+  let el = document.getElementById(id); if (el) return el;
+  const view = document.getElementById(viewId); if (!view) return null;
+  el = document.createElement('section'); el.id = id;
+  const after = afterId && document.getElementById(afterId);
+  if (after && after.parentNode === view) after.insertAdjacentElement('afterend', el); else view.appendChild(el);
+  return el;
+}
+/* ========== 2026-12-15 하단 문의 영역 — 도입사례 상세 · What we do(사업 영역) ==========
+   · 제목은 사례마다 관련 어플리케이션의 의미를 담은 짧은 문구
+   · 「바로 문의하기」: 산업군·문의 항목·관련 어플리케이션을 미리 채운 상담 폼으로 이동 (다시 고를 필요 없음)
+   · 「관련 제안서 받기」: 산업별 제안서 화면에서 해당 제안서를 미리 선택해 둔 상태로 이동 (다시 고를 필요 없음) */
+const INQ_CASE_WP = {   /* 사례 → 산업별 제안서 제목 */
+  'samsung-biologics':'바이오 · 제약 유틸리티 모니터링', 'exxonmobil':'공장 설비 예지보전', 'walmart':'리테일 · 매장 · 외식 온도 관리',
+  'microsoft':'데이터센터 · IDC 모니터링', 'hyundai-motors':'공장 설비 예지보전', 'cbre':'스마트 FM · 시설관리',
+  'us-army':'공공 · 국방 시설 안전관리', 'gs-eps':'UPS · ESS · 전력 설비 모니터링'
+};
+const INQ_WP_KW = [   /* 시트로 추가된 사례용 — 산업명·제목 단어 → 제안서 */
+  [/바이오|제약|의약|백신|연구|실험|병원|의료/, '바이오 · 제약 유틸리티 모니터링'], [/데이터센터|전산|서버|IDC/, '데이터센터 · IDC 모니터링'],
+  [/수처리|정유|오일|가스|플랜트|제조|생산|공장|자동차|반도체/, '공장 설비 예지보전'], [/발전|전력|에너지|ESS|UPS|변전/, 'UPS · ESS · 전력 설비 모니터링'],
+  [/건설|토목|현장/, '건설 · 토목 구조물 모니터링'], [/국방|군|공공|관공서/, '공공 · 국방 시설 안전관리'], [/호텔|리조트|숙박/, '호텔 · 리조트 시설 모니터링'],
+  [/학교|교육|대학|교회/, '학교 · 교회 · 공공시설 모니터링'], [/물류|창고|콜드/, '콜드체인 · 물류 온도 관리'], [/유통|리테일|마트|매장|식품|외식/, '리테일 · 매장 · 외식 온도 관리'],
+  [/요양|실버|시니어/, '실버타운 · 시니어 안전'], [/농|골프|토양/, '농업 · 골프장 토양 수분'], [/소방|화재/, '무선 화재경보 · 소방 안전'],
+  [/빌딩|건물|부동산|오피스|상업|FM|시설/, '스마트 FM · 시설관리']
+];
+function inqWpIndexFor(id, text){
+  let title = INQ_CASE_WP[id];
+  /* 산업명 → 사례명 → 제목 순서로 찾는다 (제목의 부수적인 단어보다 산업명이 정확) */
+  const parts = Array.isArray(text) ? text : [text];
+  for (const t of parts) { if (title) break; for (const [re, w] of INQ_WP_KW) if (re.test(String(t || ''))) { title = w; break; } }
+  if (!title) return -1;
+  return WHITEPAPERS.findIndex(w => (w.title || '') === title);
+}
+/* 산업별 제안서 화면 — 해당 제안서를 고른 상태로 열고, 상담 폼에 이미 적은 연락처가 있으면 옮겨 적는다 */
+function goToWhitepaperPicked(idx){
+  navigate('whitepaper');
+  setTimeout(() => {
+    const pairs = [['ctCompany','wpCompany'],['ctName','wpName'],['ctEmail','wpEmail'],['ctPhone','wpPhone']];
+    pairs.forEach(([a, b]) => { const x = document.getElementById(a), y = document.getElementById(b); if (x && y && x.value.trim() && !y.value.trim()) y.value = x.value.trim(); });
+    if (idx >= 0) { pickWhitepaper(idx); }
+    else { const band = document.querySelector('#view-whitepaper .band'); if (band) band.scrollIntoView({ behavior:'smooth', block:'center' }); }
+    const first = ['wpCompany','wpName','wpEmail','wpPhone'].map(i => document.getElementById(i)).find(e => e && !e.value.trim());
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 500);
+  }, 120);
+}
+function inqCtaHtml(o){
+  const wp = o.wpIdx >= 0 ? WHITEPAPERS[o.wpIdx] : null;
+  return `<div class="wrap">
+      <div>
+        <span class="cta-kicker" aria-hidden="true"></span>
+        <h2>${o.title}</h2>
+        <p>${o.lead}</p>
+      </div>
+      <div class="cta-acts">
+        <button type="button" class="app-cta-btn" data-cta="consult">바로 문의하기</button>
+        <button type="button" class="app-cta-btn cta-ghost" data-cta="wp">${wp ? '관련 제안서 받기' : '산업별 제안서 보기'}</button>
+        ${wp ? `<small class="cta-wp">「${esc(wp.title)}」 제안서가 선택된 채로 열립니다</small>` : ''}
+      </div>
+    </div>`;
+}
+function renderInqCta(slot, o){
+  if (!slot) return;
+  slot.className = 'app-cta cta-inquiry'; slot.setAttribute('aria-label', '문의하기');
+  slot.innerHTML = inqCtaHtml(o);
+  slot.querySelectorAll('[data-cta]').forEach(b => b.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    const k = b.dataset.cta;
+    try { (window.dataLayer = window.dataLayer || []).push({ event: 'inquiry_cta_click', inq_mode: k, inq_source: o.source }); } catch(x){}
+    if (k === 'wp') goToWhitepaperPicked(o.wpIdx);
+    else goToContactCtx({ source: o.source, label: o.label, apps: o.apps, mode: 'consult', industry: o.industry });
+  }));
+}
 function goToAppsCat(catId) {
   if (catId && typeof appsState !== 'undefined') {
     appsState.category = catId; appsState.search = ''; appsState.sort = 'default'; appsState.page = 1;
@@ -2192,6 +2390,15 @@ function renderCaseDetail(id) {
   } else if (raContainer) {
     raContainer.parentElement.style.display = 'none';
   }
+
+  /* 2026-12-15 사례별 하단 문의 영역 */
+  { const _apps = inqAppsForCase(c);
+    const _txt = [c.industry, c.name, c.title].map(inqTxt);
+    const _names = _apps.map(a => (APPS.find(x => x.id === a) || {}).name).filter(Boolean);
+    renderInqCta(inqSlot('caseCta', 'view-case', 'caseFooter'), {
+      source: 'case:' + id, label: inqTxt(c.name) + ' 도입사례', apps: _apps, industry: _txt.join(' '), wpIdx: inqWpIndexFor(id, _txt),
+      title: inqCaseTitle(id, _apps),
+      lead: _names.length ? `${esc(_names.join(' · '))} 구성을 기준으로 권장 센서와 견적을 안내해 드립니다.` : '현장 환경과 규모를 알려주시면 권장 센서 구성과 견적을 안내해 드립니다.' }); }
 
   document.getElementById('caseFooter').innerHTML = `
     <div class="ft-logo">Wireless IoT Monitoring</div>
@@ -5550,4 +5757,16 @@ boot();
     try { (window.requestAnimationFrame || setTimeout)(arm); }
     catch (e) { var v = document.getElementById('view-app-detail'); if (v) v.classList.remove('appd-fx'); }
   };
+})();
+
+/* 2026-12-15 What we do · 사업 영역 하단 문의 영역 */
+(function(){
+  function draw(){
+    const el = inqSlot('wwdCta', 'view-what-we-do'); if (!el || el.dataset.done) return;
+    renderInqCta(el, { source: 'what-we-do', label: '사업 영역(What we do)', apps: [], industry: '', wpIdx: -1,
+      title: '우리 현장에 맞는 <em>IoT 구성</em>, 함께 찾아볼까요?',
+      lead: '업종과 설비, 원하는 모니터링 항목을 알려주시면 권장 센서 구성과 견적을 안내해 드립니다.' });
+    el.dataset.done = '1';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
 })();

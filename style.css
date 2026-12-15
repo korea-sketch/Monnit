@@ -11926,3 +11926,34 @@ main:focus{outline:none}
   #view-app-detail.appd-fx .appd-rv{ opacity:1 !important; transform:none !important; transition:none !important; }
   #view-app-detail .pain-list li::before{ transition:none; }
 }
+
+/* ========== 2026-12-15 상담 폼 — 문의 대상 표시 (도입사례·What we do 하단 문의 영역에서 넘어올 때) ========== */
+.inq-apps{ display:flex; flex-wrap:wrap; gap:8px; }
+.inq-chip{ display:inline-flex; align-items:center; gap:8px; padding:7px 13px 7px 10px; border-radius:999px; cursor:pointer;
+  font:600 13.5px/1.2 var(--fb); color:#AEB7C6; background:transparent; border:1px solid #3A4662; transition:background .15s,border-color .15s,color .15s; }
+.inq-chip i{ width:16px; height:16px; border-radius:50%; border:1.5px solid #6A7690; position:relative; flex:none; }
+.inq-chip[aria-pressed="true"]{ color:#fff; background:rgba(74,130,196,.22); border-color:#5E93D2; }
+.inq-chip[aria-pressed="true"] i{ background:#4A82C4; border-color:#4A82C4; }
+.inq-chip[aria-pressed="true"] i::after{ content:''; position:absolute; left:4.5px; top:1.5px; width:4px; height:8px; border:solid #fff; border-width:0 2px 2px 0; transform:rotate(45deg); }
+.inq-chip:hover{ border-color:#6B9FD6; color:#fff; }
+.ct-ctx{ margin:0 0 18px; padding:16px 18px; border-radius:12px; background:rgba(74,130,196,.12); border:1px solid #3B5F8F; }
+.ct-ctx-h{ display:flex; align-items:center; gap:10px; }
+.ct-ctx-h span{ font-size:13px; font-weight:600; color:#9EC2EE; padding:3px 9px; border-radius:999px; background:rgba(74,130,196,.22); }
+.ct-ctx-h b{ flex:1; font-size:16px; color:#F4F6FA; }
+.ct-ctx-x{ width:30px; height:30px; border-radius:50%; border:1px solid #44506B; background:transparent; color:#C5CCD8; font-size:18px; line-height:1; cursor:pointer; }
+.ct-ctx-x:hover{ color:#fff; border-color:#7FB2EE; }
+.ct-ctx-sub{ margin:12px 0 8px; font-size:13.5px; color:#C5CCD8; }
+
+/* ========== 2026-12-15 도입사례 상세 · What we do 하단 문의 영역 (활용 분야 상세 .app-cta 와 같은 형태) ========== */
+.app-cta.cta-inquiry{ margin-top:0; }
+.app-cta .cta-kicker{ display:block; width:28px; height:1px; background:var(--accent); margin-bottom:18px; }
+.app-cta.cta-inquiry h2 em{ font-style:italic; color:var(--accent); font-weight:500; }
+.app-cta.cta-inquiry p{ color:#4A5468; font-size:15px; line-height:1.7; max-width:620px; word-break:keep-all; }
+.app-cta .cta-acts{ display:flex; flex-direction:column; align-items:stretch; gap:10px; min-width:230px; }
+.app-cta .cta-acts .app-cta-btn{ justify-content:space-between; cursor:pointer; border:1px solid transparent; }
+.app-cta .cta-acts .cta-ghost{ background:transparent; color:var(--btn-bg); border-color:var(--btn-bg); }
+.app-cta .cta-acts .cta-ghost:hover{ background:rgba(46,92,154,.08); }
+.app-cta .cta-wp{ font-size:13px; line-height:1.5; color:#4A5468; max-width:260px; word-break:keep-all; }
+/* 「맞춤 제안 받기」 등 하단 버튼 글꼴 Pretendard */
+.app-cta-btn{ font-family:var(--fb); text-transform:none; letter-spacing:-0.01em; font-size:15px; font-weight:600; }
+@media (max-width:760px){ .app-cta .cta-acts{ min-width:0; width:100%; } .app-cta .cta-acts .app-cta-btn{ width:100%; align-self:stretch; } }
