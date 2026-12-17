@@ -26,6 +26,7 @@
 import { productsOf } from './_alarmmail.mjs';
 import { supportKind } from './_supportmail.mjs';
 import { kindOf, isGuideLead } from './_route.mjs';
+import { isQuickQuote } from './_quickquote.mjs';
 
 const env = (k, d = '') => {
   try { const v = globalThis.__MNK_ENV_GET && globalThis.__MNK_ENV_GET(k); if (v != null && v !== '') return v; } catch (e) { /* 무시 */ }
@@ -103,6 +104,7 @@ export function ackPlan(lead, payload) {
   if (!EMAIL_RE.test(String(lead.email || '').trim())) return { skipped: 'no_email' };
   const rk = kindOf(lead, p);
   if (rk === 'proposal') return { skipped: 'proposal_mail' };          /* 제안서 시스템이 보낸다 */
+  if (isQuickQuote(lead, p)) return { skipped: 'quick_quote' };         /* _quickquote.mjs 가 견적서 메일을 보낸다 */
   if (rk === 'mall') return { skipped: 'mall_ack' };                   /* _mall.mjs sendMallAck */
   if (supportKind(lead.interest)) return { skipped: 'support_ack' };   /* _supportmail.mjs (원격 관제 포함) */
   if (isGuideLead(lead, p)) return { skipped: 'guide_mail' };          /* sendguide.js */

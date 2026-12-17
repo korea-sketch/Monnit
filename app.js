@@ -100,7 +100,7 @@ function ensureProposalChat(){
   if (window.MKPropChat || window.__propChatLoading) return;
   window.__propChatLoading = true;
   var s = document.createElement('script');
-  s.src = '/js/proposal-chat.js?v=33'; s.async = true;
+  s.src = '/js/proposal-chat.js?v=34'; s.async = true;
   s.onload = function(){ window.__propChatLoading = false; if (window.MKPropChat) window.MKPropChat.bind(); };
   s.onerror = function(){ window.__propChatLoading = false; console.warn('[proposal-chat] load failed'); };
   document.head.appendChild(s);
@@ -2941,7 +2941,7 @@ function comingSoonHTML(opts){
                              ['products',en?'Products':'제품'],['home',en?'Home':'홈']];
   return ''
     + '<div style="max-width:520px;margin:0 auto;padding:'+(opts.pad||'96px 20px 112px')+';text-align:center">'
-    + '<div style="font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--accent-dark,#6B9FD6);margin-bottom:18px">'
+    + '<div style="font-size:13.5px;letter-spacing:.16em;font-weight:700;color:var(--accent-dark,#6B9FD6);margin-bottom:18px">'
     +   (en?'IN PREPARATION':'준비 중')+'</div>'
     + '<h2 style="font-size:clamp(23px,3.6vw,30px);font-weight:800;letter-spacing:-.03em;line-height:1.35;margin:0 0 16px">'+title+'</h2>'
     + '<p style="font-size:15px;line-height:1.8;color:var(--ink-mid,#B7BECD);word-break:keep-all;margin:0 0 32px">'+sub+'</p>'
@@ -2951,9 +2951,9 @@ function comingSoonHTML(opts){
     +   '<a href="tel:02-2088-1454" style="display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 24px;border-radius:13px;border:1.5px solid var(--line,#26304A);color:var(--ink,#EEF1F6);font-weight:700;font-size:15px;white-space:nowrap">'
     +     (en?'Call 02-2088-1454':'전화 상담')+'</a>'
     + '</div>'
-    + '<p style="font-size:12.5px;color:var(--ink-soft,#838C9E);margin:0 0 44px">'+(en?'Free of charge':'진단 무료')+'</p>'
+    + '<p style="font-size:13.5px;color:var(--ink-soft,#838C9E);margin:0 0 44px">'+(en?'Free of charge':'진단 무료')+'</p>'
     + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
-    +   back.map(function(p){ return '<button type="button" class="cs-link" data-go="'+esc(p[0])+'" style="background:none;border:1px solid var(--line,#26304A);border-radius:999px;padding:9px 16px;font-size:13px;color:var(--ink-soft,#838C9E);cursor:pointer;font-family:inherit">'+esc(p[1])+'</button>'; }).join('')
+    +   back.map(function(p){ return '<button type="button" class="cs-link" data-go="'+esc(p[0])+'" style="background:none;border:1px solid var(--line,#26304A);border-radius:999px;padding:9px 16px;font-size:14px;color:var(--ink-soft,#838C9E);cursor:pointer;font-family:inherit">'+esc(p[1])+'</button>'; }).join('')
     + '</div></div>';
 }
 /* 준비 중 화면의 버튼 동작 연결 (상담 폼에 맥락을 미리 채워 줍니다) */
