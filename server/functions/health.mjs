@@ -38,6 +38,8 @@ const PAGES = [
     must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_scada'] },
   { path: '/promo/fab-utility/', name: '프로모션 랜딩(팹 유틸리티 AI 예지보전)',
     must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_fab_utility'] },
+  { path: '/promo/knowhow/',   name: '프로모션 랜딩(공장장 노하우 데이터 승계)',
+    must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_knowhow'] },
   /* 2026-10-02 추가 — 긴급 경보 알리미 광고 랜딩 · 맞춤 제안서 */
   { path: '/promo/alarm/',     name: '광고 랜딩(긴급 경보 알리미)', must: ['taBuilderForm', 'monnit-send.js', 'GTM-T8H73VW'] },
   { path: '/proposal/',        name: '맞춤 제안서',          must: ['id="ppRoot"', 'id="ppCta"', 'GTM-T8H73VW'] },

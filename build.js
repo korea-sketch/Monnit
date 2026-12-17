@@ -40,7 +40,7 @@ const path = require('path');
   scan(FN);
   scan(path.join(__dirname, 'server', 'lib'));
   scan(path.join(__dirname, 'server', 'edge'));
-  const pages = ['index.html', 'promo-consulting.html', 'promo-modbus.html', 'promo-proposal.html', 'promo-alarm.html', 'promo-residence.html', 'promo-remote.html', 'promo-scada.html', 'promo-fab-utility.html', 'promo.html', 'visit.html', 'promo/temperature/index.html', 'promo/webinar/index.html'];
+  const pages = ['index.html', 'promo-consulting.html', 'promo-modbus.html', 'promo-proposal.html', 'promo-alarm.html', 'promo-residence.html', 'promo-remote.html', 'promo-scada.html', 'promo-fab-utility.html', 'promo-knowhow.html', 'promo.html', 'visit.html', 'promo/temperature/index.html', 'promo/webinar/index.html'];
   for (const pg of pages) {
     const f = path.join(__dirname, pg);
     if (!exists(f)) { missing.push('(페이지 없음) ' + pg); continue; }
@@ -1046,6 +1046,17 @@ const promoPages = [];   // sitemap 용
   fs.copyFileSync(source, path.join(targetDir, 'index.html'));
 })();
 
+/* /promo/knowhow — 공장장 노하우 데이터 승계 제안서 랜딩 (2026-12-17).
+   팹 유틸리티 랜딩과 같은 단독 광고 랜딩 — /promotions 목록·홈 배너에는 넣지 않음, 사이트맵·llms.txt 색인 대상.
+   원본은 promo-knowhow.html, 로고는 /images/promo-knowhow/, 제안서 PDF 는 /files/knowhow-retention-sensor-proposal.pdf. */
+(function buildKnowhowPromoAlias() {
+  const source = path.join(__dirname, 'promo-knowhow.html');
+  if (!fs.existsSync(source)) return;
+  const targetDir = path.join(__dirname, 'promo', 'knowhow');
+  fs.mkdirSync(targetDir, { recursive: true });
+  fs.copyFileSync(source, path.join(targetDir, 'index.html'));
+})();
+
 (function buildAlarmPromoAlias() {
   const source = path.join(__dirname, 'promo-alarm.html');
   if (!fs.existsSync(source)) return;
@@ -1634,6 +1645,7 @@ const urls = [
   { loc: SITE + '/promo/remote/', pri: '0.9' },
   { loc: SITE + '/promo/scada/', pri: '0.9' },
   { loc: SITE + '/promo/fab-utility/', pri: '0.9' },
+  { loc: SITE + '/promo/knowhow/', pri: '0.9' },
   { loc: SITE + '/privacy.html', pri: '0.3' },
   ...generated.map(g => ({ loc: g.loc, pri: '0.8' })),
   ...promoPages                                        // /promotions/{slug} 상세
@@ -1655,6 +1667,7 @@ llms += `\n## 무료 서비스·신청\n`
   + `- [건물 원격 통합 관제](${SITE}/promo/remote/): 제어반·기계실·EPS실·수변전실에 배터리형 무선 센서를 붙여 여러 건물의 과열·화재·누수·정전·진동 이상을 실시간 감지하고 문자메시지·이메일·대시보드로 담당자에게 알림. 배선 공사 없이 설치, 940MHz 무선, 게이트웨이 1대당 센서 250개, 정전 시 2~3일 작동, 무료 현장 진단\n`
   + `- [SCADA·HMI AI 예지보전](${SITE}/promo/scada/): 기존 SCADA·HMI·PLC는 그대로 두고 무선 진동·온도 센서 데이터를 별도 경로(읽기 전용)로 더해 설비 이상 징후를 조기에 확인하는 AI 예지보전 구성. 클라우드형·내부망 구축형 선택, 6단계 데이터 구축(수집·변환·태그 매핑·시계열 저장·AI 분석 환경). 우리 현장 연동 가능 여부 무료 검토\n`
   + `- [팹 유틸리티 AI 예지보전](${SITE}/promo/fab-utility/): 반도체 팹 유틸리티의 배기팬·터보 냉동기·냉각탑 감속기·PCW 펌프·CDA 압축기·외조기 필터에 무선 센서를 붙여 SCADA가 수집하지 않는 진동·온도·전류·차압을 확보하고, 사내망 서버에서 AI로 이상 탐지·원인 진단·교체 시점을 판단하는 예지보전 구성. 배선 공사·공정 중단 없이 설치, 파일럿부터 단계적 확대. 18쪽 제안서 무료 다운로드\n`
+  + `- [공장장 노하우 데이터 승계](${SITE}/promo/knowhow/): 퇴직 예정 공장장·설비 책임자가 감으로 알던 이상 신호(베어링 소리·모터 발열·부하·배관 압력·누수·습기)를 무선 진동·온도·전류·압력·누수·온습도 센서로 측정하고, 알람마다 숙련자의 판단 등급·이유·조치를 센서 값과 함께 기록해 설비별 판단 기준표·대응 플레이북·알람 규칙으로 후임자에게 전수하는 구성. 퇴직 6개월 전 착수, 핵심 설비 3~5대 파일럿부터. 21쪽 제안서 무료 다운로드\n`
   + `- [긴급 경보 알리미](${SITE}/promo/alarm): 화재·침수·정전·설비 이상을 담당자 휴대폰으로 즉시 알리는 월 구독형 서비스(배선 공사 없이 설치)\n`
   + `- [회전설비 AI 예지보전 1개월 무료 체험](${SITE}/promo/consulting): 모터·펌프·팬·컴프레서에 무선 진동·온도 센서를 무상 설치해 한 달간 실제 데이터로 검증\n`
   + `- [진행 중인 프로모션](${SITE}/promotions)\n`
