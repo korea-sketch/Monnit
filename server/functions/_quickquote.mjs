@@ -1,7 +1,7 @@
 /** 바로견적 — /match/ 에서 고른 구성으로 견적서를 계산해 고객 이메일로 보낸다 (2026-12-16)
  *
  *  · 단가는 이 파일에만 둔다 — 화면(js/match-quote.js)에는 단가가 없다
- *  · 견적은 정가 기준. 추가 할인 여지는 남겨 두고 메일에 「추가 할인 협의 가능」으로 안내한다
+ *  · 견적은 정가×1.05(1만 원 미만 버림) 기준. 추가 할인 여지는 남겨 두고 메일에 「추가 할인 협의 가능」으로 안내한다
  *  · 절대 throw 하지 않는다 — 메일 실패가 접수를 막으면 안 된다
  *
  *  환경변수
@@ -14,19 +14,56 @@
 export const QQ_PRICE = {
   gateway: 900000,        /* IoT 게이트웨이(셀룰러) — 현장 1곳당 1대, 센서 250개마다 1대 */
   platformYear: 500000,   /* iMonnit Scube 전용 플랫폼 — 연 구독 (문자메시지 알람 · 시스템 알람) */
+  /* 센서 — 화면(js/match-quote.js ITEMS)과 id 가 같아야 한다. 제품몰 카탈로그 39종 + 플로트형 (2026-12-17)
+     price: 맞견적 정가표(_match.mjs DEFAULT_CFG, 2026-11 기준 정가 · VAT 별도)에 있는 것만 숫자.
+     null = 정가표에 단가 없음 → 견적서에 「담당자 확인」, 합계에서 제외. 단가가 정해지면 숫자만 넣는다. */
   items: {
     leakRope:  { name: '물감지 로프센서 (누수 감시 · 감지 로프 3M 포함)', price: 440000 },
+    leakProbe: { name: '물감지 프로브형 센서',                           price: null },
+    leakPuck:  { name: '물감지 퍽형(바닥형) 센서',                        price: null },
+    leakWire:  { name: '물감지 전선형 센서',                             price: null },
     leakFloat: { name: '물감지 플로트형 센서 (집수정·피트 수위)',         price: 280000 },
+    level:     { name: '초음파 거리·수위 센서',                          price: null },
+    pressure:  { name: '산업용 무선 압력센서',                           price: 1050000 },
+    propane:   { name: '프로판(LPG) 탱크 잔량 센서',                      price: null },
     voltage:   { name: 'AC/DC 전압감지 센서 (정전·전압 감시)',           price: 360000 },
-    contact:   { name: '무전압접점 센서 (화재 신호·설비 접점)',           price: 250000 },
+    current:   { name: 'AC 전류계 센서 (CT)',                           price: null },
+    cur3:      { name: '3상 전류계 센서',                                price: null },
+    ac500m:    { name: 'AC 전압계 센서 (500VAC)',                        price: null },
+    dc200m:    { name: 'DC 전압계 센서 (200VDC)',                        price: null },
     temp:      { name: '온도센서',                                      price: 220000 },
     humid:     { name: '온습도센서',                                    price: 350000 },
+    dp:        { name: '차압 센서',                                     price: null },
+    airvel:    { name: '풍속 센서',                                     price: null },
+    air:       { name: '공기질(미세먼지) 센서',                           price: null },
+    lux:       { name: '조도(Lux) 센서',                                 price: null },
+    par:       { name: '조도(PAR·광합성) 센서',                           price: null },
+    soil:      { name: '토양 수분 센서',                                 price: null },
+    vib:       { name: '진동(가속도·진동계) 센서',                        price: null },
+    thermo:    { name: '산업용 무선 열전대(K-Type) 온도센서',              price: 560000 },
+    resist:    { name: '저항 입력 센서',                                 price: null },
+    gas:       { name: '일산화탄소(CO) 센서',                            price: null },
+    co2:       { name: '이산화탄소(CO₂) 센서',                           price: null },
+    h2s:       { name: '황화수소(H₂S) 센서',                             price: null },
     door:      { name: '도어센서 (출입문 열림)',                         price: 240000 },
     motion:    { name: '동작감지센서',                                  price: 260000 },
     button:    { name: '비상벨 (버튼)',                                 price: 300000 },
-    pressure:  { name: '산업용 무선 압력센서',                           price: 1050000 }
+    vehicle:   { name: '차량 감지 센서',                                 price: null },
+    contact:   { name: '무전압접점 센서 (화재 신호·설비 접점)',           price: 250000 },
+    contact5:  { name: '5채널 무전압접점 센서',                           price: null },
+    analog:    { name: '0–20mA(4–20mA) 입력 센서',                       price: null },
+    v05:       { name: '0–5VDC 입력 센서',                               price: null },
+    v010:      { name: '0–10VDC 입력 센서',                              price: null },
+    bridge:    { name: '저항 브리지(로드셀) 입력 센서',                    price: null },
+    pulse1:    { name: '펄스 카운터 센서 (싱글)',                         price: null },
+    pulse2:    { name: '펄스 카운터 센서 (듀얼)',                         price: null }
   }
 };
+const priced = it => typeof it.price === 'number' && it.price > 0;
+/* 견적 단가 = 정가 × 1.05, 1만 원 미만 버림 (2026-12-17 지시) — 센서·게이트웨이·플랫폼 모두 같은 규칙.
+   QQ_PRICE 에는 정가를 그대로 두고, 견적서에 찍히는 값만 여기서 만든다. */
+const QQ_MARKUP = 1.05, QQ_ROUND = 10000;
+export const qqUnit = base => Math.floor(Math.round(base * QQ_MARKUP) / QQ_ROUND) * QQ_ROUND;
 const VALID_DAYS = 30;
 
 const env = (k, d = '') => {
@@ -55,17 +92,18 @@ export function quoteOf(p) {
     const q = Math.max(0, Math.min(999, parseInt(qty[id], 10) || 0));
     if (!q) continue;
     count += q;
-    lines.push({ name: it.name, qty: q, unit: it.price, amount: it.price * q });
+    if (priced(it)) { const u = qqUnit(it.price); lines.push({ name: it.name, qty: q, unit: u, amount: u * q }); }
+    else lines.push({ name: it.name, qty: q, unit: 0, amount: 0, tbd: true });
   }
   if (!count) return null;
   const sites = Math.max(1, Math.min(50, parseInt(d.sites, 10) || 1));
   const years = [1, 3, 5].includes(+d.years) ? +d.years : 1;
   const gws = Math.max(sites, Math.ceil(count / 250));
-  lines.push({ name: 'IoT 게이트웨이 (센서 250개 연결 · 정전 시 내장 배터리 2~3일 작동)', qty: gws, unit: QQ_PRICE.gateway, amount: QQ_PRICE.gateway * gws });
-  lines.push({ name: `iMonnit Scube 전용 플랫폼 구독 (문자메시지 알람 · 시스템 알람) ${years}년`, qty: years, unit: QQ_PRICE.platformYear, amount: QQ_PRICE.platformYear * years, unitLabel: '년' });
+  lines.push({ name: 'IoT 게이트웨이 (센서 250개 연결 · 정전 시 내장 배터리 2~3일 작동)', qty: gws, unit: qqUnit(QQ_PRICE.gateway), amount: qqUnit(QQ_PRICE.gateway) * gws });
+  lines.push({ name: `iMonnit Scube 전용 플랫폼 구독 (문자메시지 알람 · 시스템 알람) ${years}년`, qty: years, unit: qqUnit(QQ_PRICE.platformYear), amount: qqUnit(QQ_PRICE.platformYear) * years, unitLabel: '년' });
   const supply = lines.reduce((s, l) => s + l.amount, 0);
   const vat = Math.round(supply * 0.1);
-  return { lines, count, gws, sites, years, install: d.install === 'self' ? 'self' : 'yes', supply, vat, total: supply + vat };
+  return { lines, count, gws, sites, years, install: d.install === 'self' ? 'self' : 'yes', supply, vat, total: supply + vat, partial: lines.some(l => l.tbd) };
 }
 
 /** 담당자 알림·원장에 견적 금액이 보이도록 payload 에 덧붙인다 (원본 키는 건드리지 않음) */
@@ -73,9 +111,10 @@ export function annotateQuickQuote(p) {
   try {
     const q = quoteOf(p);
     if (!q) return null;
-    p['견적금액(정가·VAT 별도)'] = won(q.supply) + '원';
+    p['견적금액(견적가·VAT 별도)'] = won(q.supply) + '원';
     p['견적금액(VAT 포함)'] = won(q.total) + '원';
-    p['견적 줄'] = q.lines.map(l => `${l.name} ${l.qty} × ${won(l.unit)} = ${won(l.amount)}`).join(' / ');
+    p['견적 줄'] = q.lines.map(l => l.tbd ? `${l.name} ${l.qty} × 담당자 확인` : `${l.name} ${l.qty} × ${won(l.unit)} = ${won(l.amount)}`).join(' / ');
+    if (q.partial) p['견적 비고'] = '단가 미정 항목 포함 — 담당자 확인 필요(합계 제외)';
     return q;
   } catch (e) { return null; }
 }
@@ -97,11 +136,12 @@ export function renderQuickQuote(q, { name, company, use, budget, wantDiscount, 
   const who = String(name || '').trim() || '고객';
   const no = quoteNo(ts);
   const notes = [
-    '견적 금액은 정가 기준입니다. 수량·계약 기간·설치 조건에 따라 추가 할인을 협의할 수 있습니다.',
+    '견적 금액은 표준 견적가 기준입니다. 수량·계약 기간·설치 조건에 따라 추가 할인을 협의할 수 있습니다.',
     q.install === 'yes' ? '설치비는 현장 확인 후 별도로 안내드립니다.' : '직접 설치를 선택하셨습니다. 설치 방법 안내는 담당자가 따로 드립니다.',
     '센서 용도와 게이트웨이 수신 범위(설치 위치·거리·구조)를 확인한 뒤 수량이 조정될 수 있습니다.',
     `견적 유효기간: ${dateKST(ts, VALID_DAYS)}까지 (${VALID_DAYS}일)`
   ];
+  if (q.partial) notes.unshift('「담당자 확인」 항목은 사양 확인이 필요해 합계에 포함하지 않았습니다. 담당자가 단가를 확인해 따로 안내드립니다.');
   const asks = [];
   if (budget) asks.push(`희망 예산: ${budget}`);
   if (wantDiscount) asks.push('추가 할인 상담을 요청하셨습니다 — 담당자가 조건을 검토해 연락드립니다.');
@@ -114,8 +154,8 @@ export function renderQuickQuote(q, { name, company, use, budget, wantDiscount, 
 <p style="margin:0 0 16px;color:#41506b">견적번호 ${escH(no)} · 발행일 ${escH(dateKST(ts))}${company ? ' · ' + escH(company) : ''}${use ? ' · ' + escH(use) : ''}</p>
 <table style="border-collapse:collapse;width:100%;margin:0 0 6px;border:1px solid #e3e8ef">
 <tr><th style="${th}">품목</th><th style="${th};text-align:right">수량</th><th style="${th};text-align:right">단가</th><th style="${th};text-align:right">금액</th></tr>
-${q.lines.map(l => `<tr><td style="${td}">${escH(l.name)}</td><td style="${td};text-align:right;white-space:nowrap">${l.qty}${l.unitLabel || ''}</td><td style="${td};text-align:right;white-space:nowrap">${won(l.unit)}</td><td style="${td};text-align:right;white-space:nowrap">${won(l.amount)}</td></tr>`).join('')}
-<tr><td colspan="3" style="${td};text-align:right;font-weight:600">공급가액</td><td style="${td};text-align:right;font-weight:600;white-space:nowrap">${won(q.supply)}</td></tr>
+${q.lines.map(l => `<tr><td style="${td}">${escH(l.name)}</td><td style="${td};text-align:right;white-space:nowrap">${l.qty}${l.unitLabel || ''}</td><td style="${td};text-align:right;white-space:nowrap">${l.tbd ? '담당자 확인' : won(l.unit)}</td><td style="${td};text-align:right;white-space:nowrap">${l.tbd ? '-' : won(l.amount)}</td></tr>`).join('')}
+<tr><td colspan="3" style="${td};text-align:right;font-weight:600">공급가액${q.partial ? ' (담당자 확인 항목 제외)' : ''}</td><td style="${td};text-align:right;font-weight:600;white-space:nowrap">${won(q.supply)}</td></tr>
 <tr><td colspan="3" style="${td};text-align:right">부가세 (10%)</td><td style="${td};text-align:right;white-space:nowrap">${won(q.vat)}</td></tr>
 <tr><td colspan="3" style="padding:11px 10px;text-align:right;font-weight:800;background:#f4f6f9">합계 (VAT 포함)</td><td style="padding:11px 10px;text-align:right;font-weight:800;background:#f4f6f9;white-space:nowrap">${won(q.total)}원</td></tr>
 </table>
@@ -133,7 +173,7 @@ ${asks.length ? `<p style="margin:0 0 6px;font-weight:700">요청하신 내용</
   const text = [
     `${who}님, 요청하신 바로견적 견적서를 보내 드립니다.`,
     `견적번호 ${no} · 발행일 ${dateKST(ts)}`, '',
-    ...q.lines.map(l => `- ${l.name}: ${l.qty}${l.unitLabel || ''} × ${won(l.unit)} = ${won(l.amount)}원`),
+    ...q.lines.map(l => l.tbd ? `- ${l.name}: ${l.qty} × 담당자 확인` : `- ${l.name}: ${l.qty}${l.unitLabel || ''} × ${won(l.unit)} = ${won(l.amount)}원`),
     `공급가액 ${won(q.supply)}원 / 부가세 ${won(q.vat)}원 / 합계 ${won(q.total)}원`, '',
     '추가 할인 협의 가능 — 수량·계약 기간·설치 조건에 따라 추가 할인을 협의할 수 있습니다.',
     ...asks.map(a => '· ' + a), '',

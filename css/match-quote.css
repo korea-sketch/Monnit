@@ -181,3 +181,12 @@ button,input,select{font:inherit;color:inherit}
 .sum-chk.in{margin-top:12px;font-weight:500}
 .done-sum b{font-size:17px;word-break:break-all}
 .sum-offer .sum-chk{display:flex;margin:12px 0 0;font-size:15px}
+
+/* 2026-12-17 관심 모니터링 → 추천 센서만 먼저, 나머지는 「더 보기」 */
+#optApps{margin-bottom:14px}
+#optApps .opt{padding:12px 8px;font-size:14.5px}
+.item .tag-reco{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:var(--accbg);color:var(--acc);font-size:12px;font-weight:700;vertical-align:1px}
+.more-btn{display:block;width:100%;margin-top:10px;padding:14px;border-radius:8px;border:1px dashed var(--line2);background:transparent;color:var(--mut);font-size:15px;font-weight:600;cursor:pointer}
+.more-btn:hover{color:#fff;border-color:var(--acc2)}
+.items-empty{padding:22px 14px;border-radius:8px;border:1px dashed var(--line);color:var(--dim);font-size:14.5px;text-align:center}
+.items-group{margin:18px 2px 8px;font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.02em}

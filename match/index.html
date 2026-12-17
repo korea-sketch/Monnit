@@ -25,7 +25,7 @@
 <meta property="og:image" content="https://monnit.co.kr/images/img-41.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
-<link rel="stylesheet" href="/css/match-quote.css?v=2">
+<link rel="stylesheet" href="/css/match-quote.css?v=3">
 </head>
 <body>
 
@@ -129,8 +129,11 @@
         <!-- 3 필요한 모니터링 -->
         <section class="card">
           <h2 class="card-h"><span class="no">3</span>필요한 모니터링</h2>
-          <p class="hint top">필요한 항목을 누르고 수량을 정해 주세요. (현장 전체 수량)</p>
+          <div class="fl">관심 있는 모니터링 <small>(여러 개 선택 가능)</small></div>
+          <div class="opts c3" id="optApps"></div>
+          <p class="hint top" id="itemHint">관심 있는 모니터링을 고르면 맞는 센서가 아래에 나옵니다. 필요한 센서를 누르고 수량을 정해 주세요. (현장 전체 수량)</p>
           <div class="items" id="itemList"></div>
+          <button type="button" class="more-btn" id="moreBtn" hidden></button>
         </section>
 
         <!-- 4 플랫폼·설치 -->
@@ -185,6 +188,6 @@
 <div class="mbar" id="mbar" hidden><span>선택한 센서 <b id="mbarCount">0</b>개</span><button type="button" id="mbarGo">견적서 받기</button></div>
 <footer class="foot"><div class="wrap"><span>© 주식회사 모넷코리아</span><a href="/">홈</a><a href="/privacy.html">개인정보처리방침</a><a href="/contact">문의하기</a><a href="tel:0220881454">02-2088-1454</a></div></footer>
 
-<script src="/js/match-quote.js?v=2"></script>
+<script src="/js/match-quote.js?v=3"></script>
 </body>
 </html>
