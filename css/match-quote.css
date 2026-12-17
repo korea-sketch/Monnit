@@ -193,3 +193,35 @@ button,input,select{font:inherit;color:inherit}
 /* 2026-12-17 「추가 할인 상담」 체크박스 — 위 .sum-offer input(입력칸 100% 폭) 규칙이 체크박스에도 걸려 왼쪽이 비어 보이던 것 */
 .sum-offer .sum-chk{align-items:center;gap:10px;margin:14px 0 0;font-weight:600;line-height:1.4}
 .sum-offer .sum-chk input[type="checkbox"]{flex:0 0 auto;width:20px;height:20px;padding:0;margin:0;border-radius:4px;background:transparent;accent-color:var(--acc2)}
+
+/* ═════ 2026-12-17 색 정리 — 파란색은 「주요 버튼·링크·입력 포커스」에만 ═════
+   바탕·카드는 무채색 계열 남색, 선택 상태는 밝은 테두리, 「추천」은 골드 한 가지로 구분한다. */
+:root{
+  --bg:#090C13; --bg2:#0F141D; --card:#121823; --card2:#171F2C;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.22);
+  --sel:rgba(255,255,255,.06); --selline:rgba(236,241,248,.62);
+  --gold:#E3B34E; --goldbg:rgba(227,179,78,.12);
+}
+.hint{color:var(--dim)}
+.intro-eyebrow{color:var(--dim)}
+.ic-tag{background:transparent;border:1px solid var(--line2);color:var(--ink)}
+.ic-tag .ck{background:var(--gold)}
+.ic-tag .ck::after{border-color:#0B0F17}
+.ic-body em{color:#fff}
+/* 선택한 버튼 · 센서 — 파란 채움 대신 밝은 테두리 */
+.opt[aria-pressed="true"]{background:var(--sel);border-color:var(--selline);color:#fff}
+.item.on{background:var(--sel);border-color:var(--selline)}
+.reco{background:var(--sel);border:1px solid var(--line2);color:var(--mut)}
+.reco b{color:#fff}
+/* 추천 표시 · 분류 제목 */
+.item .tag-reco{background:var(--goldbg);color:var(--gold)}
+.items-group{color:var(--mut)}
+.more-btn:hover{border-color:var(--selline)}
+/* 오른쪽 요약 */
+.sum,.done{background:linear-gradient(180deg,#141B27 0%,#0E131C 100%);border-color:rgba(255,255,255,.10)}
+.calc{background:var(--mut)}
+.sum-offer{border:1px solid var(--line2);background:rgba(255,255,255,.03)}
+.sum-offer .req{background:rgba(255,255,255,.10);color:var(--mut)}
+.mbar{background:rgba(12,16,24,.96)!important;border-top-color:rgba(255,255,255,.10)!important}
+.ck{background:var(--gold)} .ck::after{border-color:#0B0F17}
+.sum-items span{background:rgba(255,255,255,.07)!important;color:var(--mut)!important;border-color:var(--line)!important}
