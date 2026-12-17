@@ -31,6 +31,7 @@ const COL = {
   utm:      'text_mm6tbg3w',     // 소재 / utm_content
   date:     'date_mm6tymbz',     // 접수일
   memo:     'long_text_mm6tbx0s', // 응대 기록
+  amount:   'numeric_mm6tjf32',   // 예상 금액(₩) — 바로견적 공급가액 (2026-12-17)
   /* /promo/consulting 「회전설비 AI 예지보전 1개월 무료 체험」 전용 칸 — 그동안 비어 있던 것 (2026-10-28) */
   exp:      'color_mm6vbg83',    // 진동센서 경험 (사용 중 · 써봤음 · 처음)
   line:     'color_mm6vphpa',    // 설치 대상 라인
@@ -225,8 +226,15 @@ function categoryOf(lead) {
 
 /** 접수 구분 한 단어 — 보드 이름 앞에 붙여 한눈에 구분한다 */
 function tagOf(lead) {
-  return `[${categoryOf(lead)}] `;
+  return `[${labelOf(lead)}] `;
 }
+
+/* 바로견적(/match/) 접수 (2026-12-17) — 보드에서 한눈에 구분되게 이름 앞에 [바로견적] 을 붙인다.
+   「접수 구분」 칸에 「바로견적」 라벨이 있으면 그 라벨로, 없으면 지금처럼 「일반 문의」로 넣는다(칸이 비지 않게).
+   프로젝트 보드로 넘기는 판정(categoryOf)은 그대로 둔다. */
+const QQ_LABEL = '바로견적';
+const isQQ = lead => /quick_quote/.test(String((lead && lead.point) || ''));
+function labelOf(lead) { return isQQ(lead) ? QQ_LABEL : categoryOf(lead); }
 
 function utmOf(lead) {
   const m = String(lead.source || '').match(/utm_content=([^·&\n]+)/);
@@ -259,7 +267,12 @@ function columnValues(lead, labels) {
   const cat = categoryOf(lead);
   set(COL.route, lead.entry === 'manual' ? '전화' : '홈페이지 문의');
   set(COL.kind, kindOf(lead));
-  if (L.__category) set(L.__category, cat);
+  if (L.__category) {
+    const hasQQ = (L[L.__category] || []).includes(QQ_LABEL);
+    set(L.__category, isQQ(lead) && hasQQ ? QQ_LABEL : cat);
+  }
+  /* 바로견적 — 계산된 견적 금액(공급가액)을 「예상 금액(₩)」 칸에 */
+  if (lead.quote && Number(lead.quote.supply) > 0) cv[COL.amount] = String(Math.round(Number(lead.quote.supply)));
   set(COL.channel, CHANNELS.includes(lead.channel) ? lead.channel : '기타');
 
   const it = matchInterest(lead.interest, L);
@@ -285,7 +298,7 @@ function columnValues(lead, labels) {
   if (sla) set(COL.sla, sla);
 
   const memo = [
-    `접수 구분: ${cat}${lead.channel ? ' · 유입 채널: ' + lead.channel : ''}${lead.point ? ' · 접점: ' + lead.point : ''}`,
+    `접수 구분: ${labelOf(lead)}${lead.channel ? ' · 유입 채널: ' + lead.channel : ''}${lead.point ? ' · 접점: ' + lead.point : ''}`,
     lead.memo ? `문의: ${lead.memo}` : '',
     /* 드롭다운에 못 넣은 값은 원문을 여기에 남긴다 */
     (lead.interest && it !== lead.interest) ? `관심분야(원문): ${lead.interest}` : '',

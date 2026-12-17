@@ -121,6 +121,23 @@ export default async (req) => {
       sid: (String(req.headers.get('cookie') || '').match(/(?:^|;\s*)mk_sid=([a-z0-9]{6,16})/i) || [])[1] || ''
     };
 
+    /* ── 바로견적 (2026-12-17) — 원장(ops)·먼데이에 무엇을 얼마에 요청했는지 남긴다.
+       화면이 보내는 값에는 「관심분야」·「문의 사항」이 없어 원장과 보드에 접점(quick_quote)만 남고
+       구성·금액이 비어 있었다. 견적은 서버가 계산한 값만 쓴다(화면에는 단가가 없다). */
+    if (isQuickQuote(lead, p)) {
+      const _q = annotateQuickQuote(p);
+      lead.interest = '바로견적';
+      if (!lead.asset) lead.asset = pick(p, ['건물용도']);
+      lead.memo = [
+        pick(p, ['모니터링구성']) ? '구성: ' + pick(p, ['모니터링구성']) : '',
+        ['현장수', '게이트웨이', '플랫폼', '설치'].map(k => pick(p, [k])).filter(Boolean).join(' · '),
+        _q ? `견적 금액: ${p['견적금액(견적가·VAT 별도)']} (VAT 포함 ${p['견적금액(VAT 포함)']})${_q.partial ? ' — 담당자 확인 항목 제외' : ''}` : '',
+        pick(p, ['희망예산']) ? '희망 예산: ' + pick(p, ['희망예산']) : '',
+        pick(p, ['추가할인상담']) ? '추가 할인 상담 요청' : ''
+      ].filter(Boolean).join('\n').slice(0, 1200);
+      if (_q) lead.quote = { supply: _q.supply, total: _q.total, sensors: _q.count, partial: !!_q.partial };
+    }
+
     /* ── 테스트 접수 분리 (2026-09-18) ────────────────────────────────
        자동 테스트가 만든 가짜 접수는 실제 문의와 섞이면 안 된다.
        다만 「원장에서 아예 빼는 것」과 「집계·보드에서 빼는 것」을 구분한다.
