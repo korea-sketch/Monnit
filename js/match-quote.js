@@ -111,7 +111,7 @@
     window.scrollTo(0, 0);
     try { history.replaceState(null, '', builder ? '#start' : location.pathname); } catch (e) {}
   }
-  $('startBtn').addEventListener('click', function () { show(true); push('quick_quote_start'); });
+  $('startBtn').addEventListener('click', function () { show(true); push('quick_quote_start'); trk('match_start'); });
   $('backBtn').addEventListener('click', function () { show(false); });
   if (location.hash === '#start') show(true);
 
@@ -252,6 +252,8 @@
 
   /* ── 접수 → 서버가 견적서를 메일로 보낸다 ─────────────── */
   function push(ev, extra) { try { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: ev }, extra || {})); } catch (e) {} }
+  /* 고객 여정(/ops/journey)은 match_ 로 시작하는 이벤트를 주요 행동으로 센다 (2026-12-17) */
+  function trk(n, p) { try { window.MonnitTrack && window.MonnitTrack.event(n, p || {}); } catch (e) {} }
 
   $('sendBtn').addEventListener('click', async function () {
     var btn = this, c = counts();
@@ -300,6 +302,7 @@
       location.href = 'mailto:korea' + '@' + 'monnit.com?subject=' + encodeURIComponent('[모넷 바로견적] ' + company) + '&body=' + encodeURIComponent(body);
     }
     push('quick_quote_submit', { sensors: c.sensors, sites: S.sites });
+    trk('match_quote', { n: c.sensors });
     $('sum').hidden = true; $('done').hidden = false; $('mbar').hidden = true;
     $('doneMail').textContent = email;
     $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
