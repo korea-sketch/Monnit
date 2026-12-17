@@ -190,3 +190,6 @@ button,input,select{font:inherit;color:inherit}
 .more-btn:hover{color:#fff;border-color:var(--acc2)}
 .items-empty{padding:22px 14px;border-radius:8px;border:1px dashed var(--line);color:var(--dim);font-size:14.5px;text-align:center}
 .items-group{margin:18px 2px 8px;font-size:14px;font-weight:700;color:var(--acc);letter-spacing:.02em}
+/* 2026-12-17 「추가 할인 상담」 체크박스 — 위 .sum-offer input(입력칸 100% 폭) 규칙이 체크박스에도 걸려 왼쪽이 비어 보이던 것 */
+.sum-offer .sum-chk{align-items:center;gap:10px;margin:14px 0 0;font-weight:600;line-height:1.4}
+.sum-offer .sum-chk input[type="checkbox"]{flex:0 0 auto;width:20px;height:20px;padding:0;margin:0;border-radius:4px;background:transparent;accent-color:var(--acc2)}

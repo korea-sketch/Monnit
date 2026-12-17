@@ -282,7 +282,6 @@
       설치: S.install === 'yes' ? '모넷 설치 요청 (설치비 별도)' : '직접 설치',
       희망예산: budget,
       추가할인상담: $('qDiscount').checked ? '요청' : '',
-      비교견적서: $('qCompare').checked ? '필요' : '불필요',
       /* 서버가 견적을 계산하는 데 쓰는 값 */
       견적데이터: JSON.stringify({ use: S.use, sites: S.sites, years: S.years, install: S.install, qty: qty })
     };
