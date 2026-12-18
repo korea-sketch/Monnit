@@ -12035,3 +12035,5 @@ main:focus{outline:none}
   #casePage .lay-map{ padding:10px; overflow-x:auto; }
   #casePage .lay-map svg{ min-width:560px; }
 }
+#casePage .lay-img{ margin:24px 0 8px; border:1px solid var(--line); overflow:hidden; border-radius:4px; }
+#casePage .lay-img img{ display:block; width:100%; height:auto; }

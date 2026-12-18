@@ -2259,16 +2259,17 @@ const CASE_EXTRAS = {
       { t:'가동 중 공사의 부담', d:'24시간 서비스 중인 전산실에 배선을 새로 깔려면 작업 허가와 장애 위험 검토가 매번 필요했습니다.' },
       { t:'흩어진 데이터', d:'서버·스토리지 로그, 공조, 전력, 누수, 출입 기록이 각각 다른 시스템에 있어 한 화면에서 원인을 좁히기 어려웠습니다.' }
     ],
-    layoutSvg: 'dc',
-    layoutLead: '냉복도와 열복도, 이중마루 하부, 공조기, 전력, 출입문까지 전산실의 열·전력·물·사람 흐름을 따라 센서를 배치했습니다.',
+    layoutImg: '/images/case/microsoft-dc-sensor-layout',
+    layoutImgAlt: '데이터센터 센서 구성도 — 냉복도·열복도, 이중바닥, 공조기, 출입문 측정점',
+    layoutLead: '냉복도와 열복도, 이중바닥 하부, 공조기, 서버랙, 출입문까지 전산실의 열·공기·물·사람 흐름을 따라 센서를 배치했습니다.',
     layout: [
-      { t:'랙 흡기 온도·습도', d:'냉복도 쪽 랙 전면 상·중·하 3지점. 서버가 실제로 빨아들이는 공기로 핫스팟을 찾습니다.' },
-      { t:'랙 배기 온도', d:'열복도 쪽 랙 후면. 흡기와의 온도차(ΔT)로 랙별 냉각 효율을 계산합니다.' },
-      { t:'차압', d:'이중마루 하부와 실내 사이. 바닥 급기가 랙 전면까지 충분히 올라오는지 확인합니다.' },
-      { t:'누수 감지 로프', d:'이중마루 하부의 냉수 배관과 공조기 주변. 로프 어느 지점이든 물이 닿으면 즉시 알립니다.' },
-      { t:'PDU 전류', d:'랙 분기 회로. 랙별 부하와 과부하 위험, 전력 사용 추이를 봅니다.' },
-      { t:'공조기 급·환기 온도', d:'CRAH 토출구와 흡입구. 공조기 성능 저하와 과냉각을 찾아냅니다.' },
-      { t:'출입·랙 도어', d:'전산실 출입문과 랙 도어. 열림·닫힘 시각을 자동으로 기록합니다.' }
+      { t:'온도·습도', d:'랙 전면과 후면의 상·중·하. 서버가 빨아들이는 공기와 내보내는 공기로 핫스팟과 랙별 냉각 효율(ΔT)을 봅니다.' },
+      { t:'풍향·풍속(기류)', d:'열복도와 냉기 흐름. 냉기가 랙 앞까지 닿는지, 더운 공기가 다시 넘어오는지 확인합니다.' },
+      { t:'바닥 하부 온도', d:'이중바닥 내부와 타공판. 바닥 급기 온도와 냉기 공급 상태를 봅니다.' },
+      { t:'누수 감지', d:'이중바닥 하부의 냉수 배관과 공조기 주변. 로프 어느 지점이든 물이 닿으면 즉시 알립니다.' },
+      { t:'진동', d:'서버랙과 설비의 진동. 팬·냉각 장치 이상과 외부 충격을 일찍 찾습니다.' },
+      { t:'전력·설비 모니터링', d:'공조기(CRAH) 전원과 운전 상태. 공조기 정지와 성능 저하를 바로 알립니다.' },
+      { t:'도어 개폐', d:'전산실 출입문. 열림·닫힘 시각을 자동으로 기록합니다.' }
     ],
     steps: [
       { t:'전산실 진단', d:'랙 배치, 냉복도·열복도 구조, 공조기와 PDU 구성, 기존 감시 범위를 확인했습니다.' },
@@ -2305,10 +2306,98 @@ const CASE_EXTRAS = {
     reportTitle: '하이퍼스케일 데이터센터 무선 IoT 통합 모니터링 적용 사례 분석',
     reportDesc: '이 프로젝트의 센서 배치, 판정 기준, 운영 루프, 성과와 투자 효과를 자세히 정리한 36쪽 리포트입니다. 전산실 규모별 구성과 유사 현장 도입 체크리스트까지 담았습니다.',
     reportPoints: ['랙·이중마루·공조·전력 센서 배치 설계', '흡기 온도 기준과 알람·티켓 체계', '냉각 효율과 다운타임 기준 ROI 산정', '운영 KPI와 도입 체크리스트']
+  },
+  'walmart': {
+    context: '대형 매장은 오픈 쇼케이스, 도어형 냉장고, 냉동 아일랜드, 워크인 냉장·냉동고까지 수십 대의 냉장 설비를 하루 종일 가동합니다. 같은 매장 안에서도 고객이 몰리는 시간대와 도어 근처, 상품을 많이 쌓은 진열대에서 온도가 먼저 오릅니다. 하루 몇 번의 수기 점검으로는 이런 변화와 야간·주말의 설비 이상을 제때 알 수 없었습니다.',
+    contextPoints: [
+      { t:'점검 사이의 공백', d:'영업 전후 수기 점검만으로는 오후 피크 시간대의 온도 상승과 야간 설비 정지를 기록할 수 없었습니다.' },
+      { t:'공기 온도와 상품 온도의 차이', d:'도어를 열 때마다 공기 온도는 순간적으로 오르지만 상품 온도는 천천히 변합니다. 공기 온도만 보면 오경보가 잦았습니다.' },
+      { t:'매장마다 다른 대응', d:'설비 데이터가 매장·장비별로 흩어져 있어 본사가 매장 간 차이를 비교하고 같은 기준으로 대응하기 어려웠습니다.' }
+    ],
+    layoutSvg: 'store',
+    layoutLead: '입고 구역에서 워크인 냉장·냉동고, 매장 진열대, 설비실까지 상품이 지나는 길을 따라 측정점을 배치했습니다.',
+    layout: [
+      { t:'진열대 공기 온도', d:'오픈 쇼케이스·도어형 냉장고의 토출·흡입 공기. 냉기 흐름과 성에·과적재 문제를 찾습니다.' },
+      { t:'상품 온도 프로브', d:'글리콜 용기에 담은 프로브로 실제 상품에 가까운 온도를 잽니다. 도어 개방에 따른 순간 변동을 걸러 냅니다.' },
+      { t:'워크인 냉장·냉동고', d:'창고형 저장고의 내부 온도. 입고 직후 적재 구역과 증발기 주변을 함께 봅니다.' },
+      { t:'도어 개폐', d:'워크인·도어형 냉장고의 문 열림 시간. 장시간 개방과 문 닫힘 불량을 알립니다.' },
+      { t:'컴프레서 전류·진동', d:'콘덴싱 유닛과 컴프레서의 운전 상태. 고장 전 이상 징후를 포착합니다.' },
+      { t:'누수·결로', d:'진열대 하부 배수와 워크인 바닥. 배수 막힘과 결로를 일찍 찾습니다.' },
+      { t:'입고 구역 온도', d:'하역장과 검수 구역. 상품이 냉장 체인 밖에 머무는 시간을 줄입니다.' }
+    ],
+    steps: [
+      { t:'매장 진단', d:'냉장 설비 목록, 진열 배치, 고객 동선, 기존 점검 방식과 HACCP 기록 절차를 확인했습니다.' },
+      { t:'우선 설비 선정', d:'고가 신선식품 진열대, 정지 시 손실이 큰 워크인 냉동고, 고장 이력이 있는 설비부터 적용했습니다.' },
+      { t:'영업 중 무선 설치', d:'매장 영업을 멈추지 않고 진열대·워크인·설비실·입고 구역에 센서를 부착하고 매장별 게이트웨이를 설치했습니다.' },
+      { t:'기준값·알람 설정', d:'냉장·냉동 구분 기준과 상품 온도 기준, 지속 시간 조건을 설정하고 매장 담당·본사 시설팀 수신자를 지정했습니다.' },
+      { t:'다매장 운영', d:'매장별 일일 최저·평균·최고 온도를 비교해 취약 설비를 찾고, 같은 기준과 절차를 다른 매장으로 확대했습니다.' }
+    ],
+    flowLead: '온도 데이터는 알람에서 끝나지 않습니다. 감지에서 학습까지 이어지는 운영 루프로 매장마다 같은 문제가 반복되지 않게 합니다.',
+    flow: [
+      { t:'감지', d:'진열대 공기 온도와 상품 온도, 도어 개폐, 컴프레서 상태를 함께 수집합니다.' },
+      { t:'판단', d:'상품 온도와 지속 시간으로 실제 위험을 가리고, 같은 이상에 대한 중복 알람은 하나로 묶습니다.' },
+      { t:'조치', d:'문자(SMS)·시스템 알람과 함께 상품 이동, 도어 점검, 설비 수리 같은 조치 항목이 담당자에게 전달됩니다.' },
+      { t:'학습', d:'진열대별 이탈 패턴과 조치 결과를 쌓아 적재 기준, 점검 주기, 정비 계획에 반영합니다.' }
+    ],
+    roiLead: '고객사는 영업 중단 없이 구축하고, 식품 폐기 손실과 설비 정지에서 분명한 효과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.',
+    roi: [
+      { n:'−32%', t:'식품 폐기 손실 절감', d:'온도 이탈을 상품이 상하기 전에 잡아 폐기되는 신선·냉장·냉동 식품이 줄었습니다.', s:'식품 폐기 손실 기준' },
+      { n:'−75%', t:'이상 감지 시간 단축', d:'야간·주말에도 설비 이상이 즉시 알려져, 상품을 옮기거나 수리할 시간을 확보했습니다.', s:'이상 감지 시간 기준' },
+      { n:'+18%', t:'설비 가동률 향상', d:'컴프레서 전류·진동과 온도 추세로 고장 전에 정비해 갑작스러운 설비 정지가 줄었습니다.', s:'설비 가동률 기준' },
+      { n:'100%', t:'HACCP 기록 업무 절감', d:'온도가 시간 정보와 함께 자동으로 남아, 수기 기록과 점검표 작성에 쓰던 시간이 줄었습니다.', s:'온도 데이터 추적성 기준' },
+      { n:'무선', t:'영업 중 구축', d:'배선 공사 없이 센서를 부착해 영업 중단 없이 설치했습니다. 진열 배치를 바꿔도 센서만 옮기면 됩니다.', s:'공사·영업 손실 부담 해소' },
+      { n:'다매장', t:'본사 관리 효율', d:'모든 매장을 같은 기준으로 한 화면에서 비교해, 취약 매장과 설비에 정비 예산을 먼저 배정합니다.', s:'단일 플랫폼 다매장 운영' }
+    ],
+    arch: [
+      { name:'무선 센서 노드', desc:'FIELD · CASE / WALK-IN / RACK' },
+      { name:'매장 게이트웨이', desc:'STORE AGGREGATE' },
+      { name:'모니터링 플랫폼', desc:'MQTTS / API' },
+      { name:'다매장 대시보드', desc:'ANALYTICS · HACCP' }
+    ],
+    archNote: '매장마다 설치한 게이트웨이가 센서 데이터를 암호화(MQTTS)해 플랫폼으로 보냅니다. 기준값을 벗어나면 문자(SMS)와 시스템 알람이 설비 위치와 함께 매장 담당자에게 즉시 발송되고, 온도 기록은 HACCP 양식으로 자동 저장됩니다. 재고·설비 관리 시스템과는 API로 연동합니다.',
+    report: '/files/walmart-retail-cold-chain-case-analysis-report.pdf',
+    reportPages: 38,
+    reportTitle: '리테일 매장 콜드체인 무선 IoT 모니터링 적용 사례 분석',
+    reportDesc: '이 프로젝트의 매장 센서 배치, 판정 기준, 다매장 운영 체계, 성과와 투자 효과를 자세히 정리한 38쪽 리포트입니다. 매장 규모별 구성과 유사 매장 도입 체크리스트까지 담았습니다.',
+    reportPoints: ['진열대·워크인·설비실 센서 배치 설계', '공기 온도와 상품 온도 판정 기준', '식품 폐기 손실 기준 ROI 산정', 'HACCP 자동 기록과 다매장 운영 KPI']
   }
 };
 /* 데이터센터 센서 배치도 (냉복도·열복도 단면) */
+/* 매장 콜드체인 센서 배치도 (평면) */
+function storeLayoutSvg(col){
+  const S = 'stroke="currentColor" stroke-opacity=".35"', T = 'fill="currentColor" fill-opacity=".65"', F = 'fill="currentColor" fill-opacity=".07"';
+  const C = '#5AA9FF', R = '#FF7A6B';
+  const m = (x,y,n) => `<g><circle cx="${x}" cy="${y}" r="11" fill="${col}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0B1220">${n}</text></g>`;
+  const lab = (x,y,s,c) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" letter-spacing="1.5" ${c ? `fill="${c}"` : T}>${s}</text>`;
+  const box = (x,y,w,h,extra='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" ${F} ${S} ${extra}/>`;
+  let cases = '';
+  for (let i = 0; i < 7; i++) cases += `<rect x="${250+i*64}" y="56" width="58" height="22" rx="2" fill="${C}" fill-opacity=".18" stroke="${C}" stroke-opacity=".6"/>`;
+  let doors = '';
+  for (let i = 0; i < 6; i++) doors += `<rect x="${250+i*64}" y="300" width="58" height="22" rx="2" fill="${C}" fill-opacity=".12" stroke="${C}" stroke-opacity=".5"/><line x1="${279+i*64}" y1="300" x2="${279+i*64}" y2="322" stroke="${C}" stroke-opacity=".5"/>`;
+  let isl = '';
+  for (let i = 0; i < 3; i++) isl += `<rect x="${300+i*140}" y="170" width="110" height="40" rx="4" fill="${C}" fill-opacity=".1" stroke="${C}" stroke-opacity=".55" stroke-dasharray="5 4"/>`;
+  return `<svg class="dc-map" viewBox="0 0 960 400" role="img" aria-label="Store cold chain sensor placement"><g font-family="inherit">
+  <rect x="20" y="20" width="920" height="350" fill="none" ${S}/>
+  ${box(30,30,150,110)}${lab(105,62,'RECEIVING')}${lab(105,80,'입고·검수')}
+  ${box(30,150,72,110,`fill="${C}" fill-opacity=".1"`)}${lab(66,200,'WALK-IN')}${lab(66,216,'COOLER')}
+  ${box(108,150,72,110,`fill="${C}" fill-opacity=".16"`)}${lab(144,200,'WALK-IN')}${lab(144,216,'FREEZER')}
+  ${box(30,270,150,90)}${lab(105,312,'MACHINE ROOM')}${lab(105,330,'컴프레서·콘덴서')}
+  ${cases}${lab(500,98,'OPEN CASES · 오픈 쇼케이스',C)}
+  ${isl}${lab(520,238,'FREEZER ISLANDS · 냉동 아일랜드',C)}
+  ${doors}${lab(440,344,'REACH-IN COOLERS · 도어형 냉장고',C)}
+  <rect x="780" y="300" width="140" height="60" fill="none" ${S} stroke-dasharray="6 4"/>${lab(850,336,'ENTRANCE')}
+  <path d="M180,85 L245,85" stroke="${R}" stroke-width="2" stroke-dasharray="4 4"/><path d="M180,205 L245,205" stroke="${R}" stroke-width="2" stroke-dasharray="4 4"/>
+  ${m(300,46,1)}${m(500,46,1)}${m(700,46,1)}
+  ${m(360,190,2)}${m(640,190,2)}${m(400,290,2)}
+  ${m(66,170,3)}${m(144,170,3)}
+  ${m(92,240,4)}${m(600,290,4)}
+  ${m(150,300,5)}
+  ${m(330,118,6)}${m(122,248,6)}
+  ${m(150,50,7)}
+  </g></svg>`;
+}
 function caseLayoutSvg(kind, col){
+  if (kind === 'store') return storeLayoutSvg(col);
   if (kind !== 'dc') return '';
   const C = '#5AA9FF', H = '#FF7A6B';
   const m = (x,y,n) => `<g><circle cx="${x}" cy="${y}" r="11" fill="${col}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0B1220">${n}</text></g>`;
@@ -2380,15 +2469,16 @@ const CASE_EXTRAS_EN = {
       { t:'Work in a live facility', d:'Running new cabling in halls serving 24/7 meant permits and risk reviews every time.' },
       { t:'Scattered data', d:'Server and storage logs, cooling, power, leak and access records lived in different systems, making it hard to narrow down causes on one screen.' }
     ],
-    layoutLead: 'Sensors follow the flows of heat, power, water and people through the hall: cold and hot aisles, the raised-floor plenum, CRAH units, power and doors.',
+    layoutImgAlt: 'Data center sensor deployment: cold and hot aisles, raised floor, CRAH and door measurement points',
+    layoutLead: 'Sensors follow the flows of heat, air, water and people through the hall: cold and hot aisles, the raised-floor plenum, CRAH units, server racks and doors.',
     layout: [
-      { t:'Rack inlet temperature and humidity', d:'Top, middle and bottom of the rack front on the cold aisle. The air the servers actually draw in reveals hot spots.' },
-      { t:'Rack exhaust temperature', d:'Rack rear on the hot aisle. The difference from inlet (ΔT) gives cooling efficiency per rack.' },
-      { t:'Differential pressure', d:'Between the raised-floor plenum and the room. Confirms that floor supply air reaches the rack fronts.' },
-      { t:'Leak detection rope', d:'Around chilled-water piping and CRAH units under the raised floor. Water anywhere along the rope triggers an alert at once.' },
-      { t:'PDU current', d:'Rack branch circuits. Shows load per rack, overload risk and power trends.' },
-      { t:'CRAH supply and return', d:'CRAH discharge and intake. Finds degraded units and overcooling.' },
-      { t:'Access and rack doors', d:'Hall entrances and rack doors. Open and close times are logged automatically.' }
+      { t:'Temperature and humidity', d:'Top, middle and bottom of rack fronts and rears. Intake and exhaust air reveal hot spots and per-rack cooling efficiency (ΔT).' },
+      { t:'Airflow direction and speed', d:'Hot aisle and cold-air flow. Confirms cold air reaches rack fronts and hot air does not recirculate.' },
+      { t:'Underfloor temperature', d:'Inside the raised floor and at perforated tiles. Shows floor supply temperature and cold-air delivery.' },
+      { t:'Leak detection', d:'Around chilled-water piping and CRAH units under the raised floor. Water anywhere along the rope triggers an alert at once.' },
+      { t:'Vibration', d:'Server racks and equipment. Finds fan or cooling faults and external impacts early.' },
+      { t:'Power and equipment monitoring', d:'CRAH power and running status. Alerts at once on a stopped or degraded unit.' },
+      { t:'Door open and close', d:'Hall entrance doors. Open and close times are logged automatically.' }
     ],
     steps: [
       { t:'Hall assessment', d:'Reviewed rack layout, cold and hot aisle structure, CRAH and PDU setup, and existing monitoring coverage.' },
@@ -2423,6 +2513,57 @@ const CASE_EXTRAS_EN = {
     reportTitle: 'Wireless IoT Integrated Monitoring of a Hyperscale Data Center: Case Analysis',
     reportDesc: 'A 36-page report detailing this project\'s sensor placement, criteria, operating loop, results and return on investment, with configurations by hall size and a checklist for similar sites.',
     reportPoints: ['Sensor placement across racks, raised floor, cooling and power', 'Inlet temperature criteria and the alarm and ticket flow', 'ROI based on cooling efficiency and downtime', 'Operating KPIs and adoption checklist']
+  },
+  'walmart': {
+    context: 'A large store runs dozens of refrigeration units all day: open cases, reach-in coolers, freezer islands and walk-in coolers and freezers. Even within one store, temperatures rise first at peak hours, near doors and in overloaded cases. A few manual checks a day could not catch these changes or equipment failures at night and on weekends.',
+    contextPoints: [
+      { t:'Gaps between checks', d:'Manual checks before and after opening could not record afternoon peak temperature rises or equipment stops overnight.' },
+      { t:'Air versus product temperature', d:'Air temperature spikes every time a door opens, while product temperature changes slowly. Watching air alone caused frequent false alarms.' },
+      { t:'Different responses per store', d:'Equipment data sat in separate stores and devices, so headquarters could not compare stores or respond to one standard.' }
+    ],
+    layoutLead: 'Measurement points follow the path products take: from receiving to walk-in coolers and freezers, store cases and the machine room.',
+    layout: [
+      { t:'Case air temperature', d:'Discharge and return air of open cases and reach-in coolers. Finds airflow issues, frost and overloading.' },
+      { t:'Product temperature probe', d:'A probe in a glycol bottle reads close to real product temperature, filtering out brief swings from door openings.' },
+      { t:'Walk-in coolers and freezers', d:'Inside temperature of storage rooms, including the area loaded right after receiving and around the evaporator.' },
+      { t:'Door open and close', d:'Door-open time of walk-ins and reach-in coolers. Alerts on long openings and doors that fail to close.' },
+      { t:'Compressor current and vibration', d:'Running condition of condensing units and compressors. Catches signs before a failure.' },
+      { t:'Leak and condensation', d:'Drains under cases and walk-in floors. Finds blocked drains and condensation early.' },
+      { t:'Receiving area temperature', d:'Loading dock and inspection area. Shortens the time products spend outside the cold chain.' }
+    ],
+    steps: [
+      { t:'Store assessment', d:'Reviewed refrigeration units, case layout, customer flow, existing checks and HACCP recording.' },
+      { t:'Priority equipment', d:'Started with high-value fresh cases, walk-in freezers whose stop costs most, and units with failure history.' },
+      { t:'Wireless install during trading', d:'Attached sensors to cases, walk-ins, the machine room and receiving, and installed a gateway per store, without closing the store.' },
+      { t:'Thresholds and alarms', d:'Set chilled and frozen criteria, product temperature criteria and duration conditions, and assigned store staff and HQ facilities recipients.' },
+      { t:'Multi-store operation', d:'Compared daily minimum, average and maximum temperatures per store to find weak units, then rolled the same criteria and procedures out to more stores.' }
+    ],
+    flowLead: 'Temperature data does not stop at an alarm. An operating loop from detection to learning keeps the same problem from recurring across stores.',
+    flow: [
+      { t:'Detect', d:'Collects case air and product temperature, door status and compressor condition together.' },
+      { t:'Judge', d:'Separates real risk by product temperature and duration, and merges duplicate alarms for the same issue into one.' },
+      { t:'Act', d:'Together with SMS and system alarms, action items such as moving products, checking doors or repairing equipment go to the person in charge.' },
+      { t:'Learn', d:'Excursion patterns per case and action results feed into stocking rules, check intervals and maintenance plans.' }
+    ],
+    roiLead: 'The customer deployed without closing stores and saw clear gains in food waste and equipment downtime. The returns came from the six sources below.',
+    roi: [
+      { t:'Lower food waste loss', d:'Catching temperature excursions before products spoil reduced discarded fresh, chilled and frozen food.', s:'Based on food waste loss' },
+      { t:'Faster incident detection', d:'Equipment issues are reported at once even at night and on weekends, leaving time to move products or repair.', s:'Based on incident detection time' },
+      { t:'Higher equipment uptime', d:'Servicing before failure based on compressor current, vibration and temperature trends reduced sudden stops.', s:'Based on equipment uptime' },
+      { t:'Less HACCP record work', d:'Temperatures are logged automatically with timestamps, cutting time spent on manual logs and checklists.', s:'Based on temperature data traceability' },
+      { n:'Wireless', t:'Deployment during trading', d:'Sensors were attached without cabling and installed without closing the store. When the layout changes, only the sensors move.', s:'Construction and lost-trading burden removed' },
+      { n:'Multi-store', t:'HQ management efficiency', d:'All stores are compared on one screen to the same criteria, so maintenance budget goes first to weak stores and units.', s:'Multi-store operation on one platform' }
+    ],
+    arch: [
+      { name:'Wireless sensor nodes', desc:'FIELD · CASE / WALK-IN / RACK' },
+      { name:'Store gateway', desc:'STORE AGGREGATE' },
+      { name:'Monitoring platform', desc:'MQTTS / API' },
+      { name:'Multi-store dashboard', desc:'ANALYTICS · HACCP' }
+    ],
+    archNote: 'A gateway in each store sends sensor data to the platform encrypted over MQTTS. When a threshold is crossed, SMS and system alarms go to store staff at once with the equipment location, and temperature records are saved automatically in HACCP format. Inventory and equipment management systems connect through the API.',
+    reportTitle: 'Wireless IoT Monitoring of the Retail Store Cold Chain: Case Analysis',
+    reportDesc: 'A 38-page report detailing this project\'s store sensor placement, criteria, multi-store operation, results and return on investment, with configurations by store size and a checklist for similar stores.',
+    reportPoints: ['Sensor placement across cases, walk-ins and the machine room', 'Air versus product temperature criteria', 'ROI based on food waste loss', 'Automatic HACCP records and multi-store KPIs']
   }
 };
 function caseExtras(id, c){
@@ -2434,7 +2575,7 @@ function caseExtras(id, c){
     report: pick(c.report, d.report), reportTitle: pick(c.reportTitle, d.reportTitle),
     reportDesc: pick(c.reportDesc, d.reportDesc), reportPoints: pick(c.reportPoints, d.reportPoints),
     arch: d.arch || null, archNote: d.archNote || '',
-    reportPages: d.reportPages || 0, roiLead: d.roiLead || '', layout: d.layout || [], layoutLead: d.layoutLead || '', layoutSvg: d.layoutSvg || '',
+    reportPages: d.reportPages || 0, roiLead: d.roiLead || '', layout: d.layout || [], layoutLead: d.layoutLead || '', layoutSvg: d.layoutSvg || '', layoutImg: d.layoutImg || '', layoutImgAlt: d.layoutImgAlt || '',
     flow: d.flow || [], flowLead: d.flowLead || ''
   };
   /* 영문 표시용 사전 등록 (기본값끼리만 짝지음) */
@@ -2449,7 +2590,7 @@ function caseExtras(id, c){
       (d.reportPoints||[]).forEach((p,i) => I.add(p, (e.reportPoints||[])[i]));
       (d.arch||[]).forEach((p,i) => { const q=(e.arch||[])[i]; if(q){ I.add(p.name,q.name); I.add(p.desc,q.desc); } });
       I.add(d.archNote, e.archNote);
-      I.add(d.roiLead, e.roiLead); I.add(d.layoutLead, e.layoutLead); I.add(d.flowLead, e.flowLead);
+      I.add(d.roiLead, e.roiLead); I.add(d.layoutLead, e.layoutLead); I.add(d.flowLead, e.flowLead); I.add(d.layoutImgAlt, e.layoutImgAlt);
       (d.layout||[]).forEach((p,i) => { const q=(e.layout||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
       (d.flow||[]).forEach((p,i) => { const q=(e.flow||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
     }
@@ -2653,7 +2794,7 @@ function renderCaseDetail(id) {
       <div class="sec-label" style="color:${c.accentText}">Sensor Placement</div>
       <h2>센서 배치</h2>
       ${_x.layoutLead ? `<p class="body">${_x.layoutLead}</p>` : ''}
-      ${_x.layoutSvg ? `<div class="lay-map">${caseLayoutSvg(_x.layoutSvg, '#33C3E6')}</div>` : ''}
+      ${_x.layoutImg ? `<figure class="lay-img"><picture><source srcset="${_x.layoutImg}.webp" type="image/webp"><img src="${_x.layoutImg}.jpg" alt="${_x.layoutImgAlt}" width="1671" height="941" loading="lazy" decoding="async"></picture></figure>` : (_x.layoutSvg ? `<div class="lay-map">${caseLayoutSvg(_x.layoutSvg, '#33C3E6')}</div>` : '')}
       <ol class="lay-grid">${_x.layout.map((p,i) => `<li><span class="lay-num">${i+1}</span><div><h4>${p.t}</h4><p>${p.d}</p></div></li>`).join('')}</ol>
     </section>` : ''}
 
