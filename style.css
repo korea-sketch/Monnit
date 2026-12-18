@@ -12011,3 +12011,27 @@ main:focus{outline:none}
 #casePage .roi-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:24px; }
 @media (max-width:900px){ #casePage .roi-grid{ grid-template-columns:1fr; } }
 #casePage .arch-note{ margin-top:20px; font-size:14.5px; }
+
+/* ========== 2026-12-19 도입사례 확장: 센서 배치 · 운영 루프 ========== */
+#casePage .lay-map{ margin:24px 0 8px; padding:20px; border:1px solid var(--line); background:var(--bg); color:var(--ink); }
+#casePage .lay-map svg{ display:block; width:100%; height:auto; }
+#casePage .lay-grid{ list-style:none; padding:0; margin:16px 0 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; border-top:1px solid var(--line); }
+#casePage .lay-grid li{ display:flex; gap:14px; align-items:flex-start; padding:16px 18px 14px 0; border-bottom:1px solid var(--line); }
+#casePage .lay-grid li:nth-child(even){ padding-left:18px; border-left:1px solid var(--line); }
+#casePage .lay-num{ background:#33C3E6; flex:0 0 26px; height:26px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:var(--fm); font-size:13px; font-weight:700; color:#0B1220; }
+#casePage .lay-grid h4{ font-family:var(--fd); font-size:16px; font-weight:500; color:var(--ink); margin:2px 0 4px; }
+#casePage .lay-grid p{ font-size:14px; color:var(--ink-soft); line-height:1.6; word-break:keep-all; margin:0; }
+#casePage .loop-row{ list-style:none; padding:0; margin:12px 0 0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; counter-reset:lp; }
+#casePage .loop-row li{ position:relative; border:1px solid var(--line); border-top:3px solid var(--lc); background:var(--bg); padding:20px 18px; }
+#casePage .loop-row li:not(:last-child)::after{ content:'→'; position:absolute; right:-13px; top:22px; font-size:14px; color:var(--lc); }
+#casePage .loop-k{ font-family:var(--fm); font-size:12px; letter-spacing:.14em; color:var(--lc); }
+#casePage .loop-row h4{ font-family:var(--fd); font-size:18px; font-weight:500; color:var(--ink); margin:8px 0 6px; }
+#casePage .loop-row p{ font-size:14px; color:var(--ink-soft); line-height:1.6; word-break:keep-all; margin:0; }
+@media (max-width:900px){
+  #casePage .lay-grid{ grid-template-columns:1fr; }
+  #casePage .lay-grid li:nth-child(even){ padding-left:0; border-left:none; }
+  #casePage .loop-row{ grid-template-columns:1fr; }
+  #casePage .loop-row li::after{ display:none; }
+  #casePage .lay-map{ padding:10px; overflow-x:auto; }
+  #casePage .lay-map svg{ min-width:560px; }
+}
