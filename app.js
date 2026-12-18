@@ -1027,7 +1027,15 @@ function mapCases(rows){
       quote: o.quote||'', cite: o.cite||'',
       hero: (o.hero||'').trim(),
       photos: parsePhotos(o.photos),
-      featured: /^(true|1|y|yes|예|네|대표|featured)$/i.test(String(o.featured||'').trim())
+      featured: /^(true|1|y|yes|예|네|대표|featured)$/i.test(String(o.featured||'').trim()),
+      /* 2026-12-18 확장 섹션(선택 열) — 비어 있으면 CASE_EXTRAS 기본값 사용 */
+      context: o.context||'',
+      contextPoints: splitItems(o.context_points).map(it => { const f = splitFields(it); return { t:f[0]||'', d:f[1]||'' }; }),
+      evidence: splitItems(o.evidence).map(it => { const f = splitFields(it); return { n:f[0]||'', t:f[1]||'', d:f[2]||'', s:f[3]||'' }; }),
+      roi: splitItems(o.roi).map(it => { const f = splitFields(it); return { n:f[0]||'', t:f[1]||'', d:f[2]||'', s:f[3]||'' }; }),
+      steps: splitItems(o.steps).map(it => { const f = splitFields(it); return { t:f[0]||'', d:f[1]||'' }; }),
+      report: (o.report||'').trim(), reportTitle: o.report_title||'', reportDesc: o.report_desc||'',
+      reportPoints: splitItems(o.report_points)
     };
     // 영문(EN) 등록 — *_en 열이 있을 때만
     regTitle(o.title, o.title_en || o.titleen);
@@ -2210,6 +2218,196 @@ const CASE_HERO_POS = {
   'cbre': 'center 38%',
   'hyundai-motors': 'center 50%'
 };
+/* ========== 2026-12-18 도입사례 확장 섹션 ==========
+   산업 배경 · 연구 근거 · 도입 과정 · 전문 분석 리포트(PDF 신청)
+   시트(Cases 탭)에 아래 열이 있으면 그 값을, 없으면 이 기본값을 씁니다.
+     context / context_points(t::d||) / evidence(수치::제목::설명::출처||) / steps(t::d||)
+     report(PDF 주소) / report_title / report_desc / report_points(a||b) */
+const CASE_EXTRAS = {
+  'samsung-biologics': {
+    roi: [
+      { n:'무선', t:'구축비 절감', d:'배관·방폭 구간의 배선·배관 공사 없이 센서 부착과 게이트웨이 설치만으로 구축했습니다. 가동 중인 라인의 생산 일정과 공사 일정을 조율할 필요도 없었습니다.', s:'유선 대비 공사비·공사 기간 부담 해소' },
+      { n:'−90%', t:'점검 인건비 절감', d:'순회 점검과 수기 기록을 센서 자동 수집으로 바꿨습니다. 점검·기록에 쓰던 시간을 정비와 개선 업무로 돌릴 수 있게 되었습니다.', s:'수동 점검·기록 시간 기준' },
+      { n:'−65%', t:'손실 회피', d:'기준값을 벗어나면 문자(SMS)와 시스템 알람이 설비·위치 정보와 함께 즉시 발송됩니다. 대응이 빨라진 만큼 설비 정지가 배치 손실로 번질 위험이 줄었습니다.', s:'설비 이상 대응 시간 기준' },
+      { n:'100%', t:'감사 대응 비용 절감', d:'모든 측정값이 시간 정보와 함께 자동 저장됩니다. GMP 감사 때 기록을 모으고 대조하던 문서 작업이 데이터 조회로 바뀌었습니다.', s:'환경 데이터 추적성 기준' },
+      { n:'6개 영역', t:'시스템 운영비 통합', d:'6개 모니터링 영역에 설치한 다수의 센서를 하나의 플랫폼으로 통합했습니다. 화면, 알람 규칙, 데이터 저장소를 따로 운영하지 않습니다.', s:'단일 플랫폼 통합 모니터링 영역 수' },
+      { n:'AI', t:'추가 투자 없이 확장', d:'회전체 진동 데이터가 ISO 20816-3 기준으로 쌓이고 있어, 별도 데이터 수집 사업 없이 AI 예지보전으로 넘어갈 수 있습니다. 구역 확장도 센서 추가 등록으로 끝납니다.', s:'회전체 진동 학습 데이터셋 확보' }
+    ],
+    steps: [
+      { t:'현장 진단', d:'기계실·공조실·연구실의 설비 목록과 점검 방식을 확인하고 위험 구역을 분류했습니다.' },
+      { t:'우선 설비 선정', d:'정지 시 손실이 큰 공조기·모터·펌프와 점검 부담이 큰 구역부터 적용했습니다.' },
+      { t:'무선 센서 설치', d:'배관·방폭 구간 공사 없이 6개 모니터링 영역에 다수의 무선 센서와 게이트웨이를 설치하고, 사내 폐쇄망 서버에 플랫폼을 구축했습니다.' },
+      { t:'기준값·알람 설정', d:'ISO 20816-3 구간 등 설비별 기준값과 문자(SMS)·시스템 알람 수신자를 지정했습니다.' },
+      { t:'운영·데이터 축적', d:'24시간 감시를 시작하고 회전체 진동 데이터를 AI 학습용으로 쌓고 있습니다.' }
+    ],
+    arch: [
+      { name:'무선 센서 노드', desc:'FIELD · 6개 영역' },
+      { name:'무선 게이트웨이', desc:'AGGREGATE' },
+      { name:'폐쇄망 서버', desc:'ON-PREMISE', icon:'server' },
+      { name:'통합 대시보드', desc:'ANALYTICS' }
+    ],
+    archNote: '센서 데이터는 외부 인터넷과 분리된 사내 폐쇄망 서버에 수집·저장됩니다. 기준값을 벗어나면 문자(SMS)와 시스템 알람이 즉시 발송되고, 상위 시스템과는 Open API로 연동합니다.',
+    report: '/files/samsung-biologics-case-analysis-report.pdf',
+    reportTitle: '바이오의약품 생산설비 무선 IoT 통합 모니터링 적용 사례 분석',
+    reportDesc: '이 프로젝트의 구성, 도입 단계, 성과와 투자 효과를 자세히 정리한 40쪽 리포트입니다. 폐쇄망 서버 구성, 영역별 설계, 운영 체계와 유사 현장 체크리스트까지 담았습니다.',
+    reportPoints: ['모니터링 영역별 센서 구성 · 고장 모드 · 판정 기준', '알람 체계와 GMP 데이터 무결성', '투자 효과와 ROI 산정 방법', '운영 KPI와 도입 체크리스트']
+  }
+};
+const CASE_EXTRAS_EN = {
+  'samsung-biologics': {
+    roi: [
+      { n:'Wireless', t:'Lower deployment cost', d:'Built by attaching sensors and installing gateways, with no cabling or conduit work in piping and explosion-proof zones. No need to coordinate construction with the production schedule of running lines.', s:'Construction cost and time burden removed versus wired' },
+      { t:'Lower inspection labour', d:'Manual rounds and handwritten logs were replaced by automatic sensor collection. Time once spent on inspection and logging can now go to maintenance and improvement.', s:'Based on manual inspection and logging time' },
+      { t:'Avoided losses', d:'When a threshold is crossed, SMS and system alarms go out at once with the equipment and location. Faster response means less risk that an equipment stop turns into batch loss.', s:'Based on equipment incident response time' },
+      { t:'Lower audit effort', d:'Every reading is stored automatically with its timestamp. Collecting and cross-checking records for GMP audits has become a data query.', s:'Based on environmental data traceability' },
+      { n:'6 areas', t:'Consolidated system costs', d:'Many sensors across six monitoring areas now run on one platform, with no separate screens, alarm rules or data stores to maintain.', s:'Monitoring areas on a single platform' },
+      { t:'Expansion without new projects', d:'Rotating-equipment vibration data is accumulating against ISO 20816-3, so AI predictive maintenance needs no separate data-collection project. Adding zones only takes registering more sensors.', s:'Rotating-equipment vibration dataset secured' }
+    ],
+    steps: [
+      { t:'Site assessment', d:'Reviewed the equipment and inspection practice in machine rooms, AHU rooms and labs, and classified risk zones.' },
+      { t:'Priority equipment', d:'Started with the AHUs, motors and pumps whose stops cost most and the zones with the heaviest inspection load.' },
+      { t:'Wireless installation', d:'Installed many wireless sensors across six monitoring areas and gateways without piping or explosion-proof construction, and built the platform on an on-premise closed-network server.' },
+      { t:'Thresholds and alarms', d:'Set per-equipment thresholds such as ISO 20816-3 zones and assigned SMS and system alarm recipients.' },
+      { t:'Operation and data', d:'Started 24/7 monitoring and is building a rotating-equipment vibration dataset for AI learning.' }
+    ],
+    arch: [
+      { name:'Wireless sensor nodes', desc:'FIELD · 6 AREAS' },
+      { name:'Wireless gateway', desc:'AGGREGATE' },
+      { name:'Closed-network server', desc:'ON-PREMISE' },
+      { name:'Integrated dashboard', desc:'ANALYTICS' }
+    ],
+    archNote: 'Sensor data is collected and stored on an on-premise server in a closed network, separated from the internet. When a threshold is crossed, SMS and system alarms go out at once, and higher-level systems connect through the Open API.',
+    reportTitle: 'Wireless IoT Integrated Monitoring of Biopharmaceutical Production Equipment: Case Analysis',
+    reportDesc: 'A 40-page report detailing this project\'s configuration, closed-network server, area-by-area design, operating model, results and return on investment, with a checklist for similar sites.',
+    reportPoints: ['Sensors by monitoring area, failure modes and criteria', 'Alarm design and GMP data integrity', 'Return on investment and how to calculate it', 'Operating KPIs and adoption checklist']
+  }
+};
+function caseExtras(id, c){
+  const d = CASE_EXTRAS[id] || {};
+  const pick = (v, dv) => (Array.isArray(v) ? (v.length ? v : (dv || [])) : (String(v||'').trim() ? v : (dv || (Array.isArray(dv) ? [] : ''))));
+  const x = {
+    context: pick(c.context, d.context), contextPoints: pick(c.contextPoints, d.contextPoints),
+    evidence: pick(c.evidence, d.evidence), roi: pick(c.roi, d.roi), steps: pick(c.steps, d.steps),
+    report: pick(c.report, d.report), reportTitle: pick(c.reportTitle, d.reportTitle),
+    reportDesc: pick(c.reportDesc, d.reportDesc), reportPoints: pick(c.reportPoints, d.reportPoints),
+    arch: d.arch || null, archNote: d.archNote || ''
+  };
+  /* 영문 표시용 사전 등록 (기본값끼리만 짝지음) */
+  try {
+    const I = window.MonnitI18N, e = CASE_EXTRAS_EN[id];
+    if (I && e) {
+      I.add(d.context, e.context); I.add(d.reportTitle, e.reportTitle); I.add(d.reportDesc, e.reportDesc);
+      (d.contextPoints||[]).forEach((p,i) => { const q=(e.contextPoints||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
+      (d.evidence||[]).forEach((p,i) => { const q=(e.evidence||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
+      (d.roi||[]).forEach((p,i) => { const q=(e.roi||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); I.add(p.s,q.s); if(q.n) I.add(p.n,q.n); } });
+      (d.steps||[]).forEach((p,i) => { const q=(e.steps||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
+      (d.reportPoints||[]).forEach((p,i) => I.add(p, (e.reportPoints||[])[i]));
+      (d.arch||[]).forEach((p,i) => { const q=(e.arch||[])[i]; if(q){ I.add(p.name,q.name); I.add(p.desc,q.desc); } });
+      I.add(d.archNote, e.archNote);
+    }
+    if (I) [['도입 배경','Background'],['도입 단계','Implementation steps'],['투자 효과','Return on investment'],['고객사는 무선 통합으로 구축 비용과 ROI 양쪽에서 분명한 성과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.','The customer saw clear gains in both deployment cost and ROI from wireless integration. The returns came from the six sources below.'],
+      ['전문 분석 리포트','Full analysis report'],['회사명','Company'],['담당자명','Name'],['연락처','Phone'],['이메일','Email'],
+      ['리포트 PDF 받기','Get the report PDF'],['자료 발송 및 문의 처리를 위한 개인정보 수집 · 이용에 동의합니다. (필수)','I agree to the collection and use of personal information for sending materials and handling inquiries. (Required)'],
+    ].forEach(p => I.add(p[0], p[1]));
+  } catch(e){}
+  return x;
+}
+function caseReportForm(id, c, x){
+  const sid = 'caseReportForm';
+  return `<section class="sec case-report" id="caseReport">
+      <div class="sec-label" style="color:${c.accentText}">Full Report</div>
+      <div class="cr-wrap">
+        <div class="cr-doc">
+          <div class="cr-badge">PDF · 40p</div>
+          <h2>전문 분석 리포트</h2>
+          <h3>${x.reportTitle}</h3>
+          <p>${x.reportDesc}</p>
+          ${x.reportPoints.length ? `<ul>${x.reportPoints.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+        </div>
+        <form class="cr-form" id="${sid}" novalidate>
+          <label><span>회사명 *</span><input type="text" name="company" autocomplete="organization" maxlength="80" required></label>
+          <label><span>담당자명 *</span><input type="text" name="name" autocomplete="name" maxlength="40" required></label>
+          <label><span>연락처 *</span><input type="tel" name="phone" placeholder="010-0000-0000" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
+          <label><span>이메일 *</span><input type="email" name="email" placeholder="name@company.com" autocomplete="email" maxlength="100" required></label>
+          <label class="cr-consent"><input type="checkbox" name="agree" required><span>자료 발송 및 문의 처리를 위한 개인정보 수집 · 이용에 동의합니다. (필수)</span></label>
+          <button type="submit" class="cr-submit" style="background:${c.accentText};color:#0B1426">리포트 PDF 받기 <span aria-hidden="true">↓</span></button>
+          <p class="cr-note">입력하신 정보는 자료 발송과 상담 목적으로만 사용됩니다. · <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
+        </form>
+      </div>
+    </section>`;
+}
+function bindCaseReportForm(id, c, x){
+  const form = document.getElementById('caseReportForm'); if (!form) return;
+  const PAGE = 'case_report_' + id, PDF_URL = x.report;
+  const PDF_NAME = 'Monnit-Korea_Case-Analysis_' + id + '.pdf';
+  const LOCAL = /^(localhost|127\.0\.0\.1|::1|0\.0\.0\.0|.*\.local)$/.test(location.hostname) || location.protocol === 'file:';
+  const STATICFORMS_KEY = LOCAL ? '' : 'sf_e026c9ef91b8eaeba9d1d472';
+  const WEB3FORMS_KEY = LOCAL ? '' : 'e4d5cb03-1b25-425c-a47d-f04e4a05e7e2';
+  const note = form.querySelector('.cr-note'), noteHTML = note.innerHTML;
+  const warn = (m, el) => { note.textContent = m; note.style.color = '#FF8A80'; if (el) el.focus(); };
+  const download = () => { const a = document.createElement('a'); a.href = PDF_URL; a.download = PDF_NAME; document.body.appendChild(a); a.click(); a.remove(); };
+  let opened = false;
+  form.addEventListener('focusin', () => { if (opened) return; opened = true; try { (window.dataLayer = window.dataLayer || []).push({ event:'monnit_form_open', form_name:PAGE }); } catch(e){} });
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const btn = form.querySelector('button[type=submit]'); if (btn.disabled) return;
+    const fd = new FormData(form), g = k => String(fd.get(k)||'').trim();
+    const L = { company:'회사명을', name:'담당자명을', phone:'연락처를', email:'이메일을' };
+    for (const k of Object.keys(L)) if (!g(k)) return warn(L[k] + ' 입력해 주세요.', form.querySelector('[name='+k+']'));
+    const V = window.MonnitValid;
+    const tr = V && V.phone ? V.phone(g('phone')) : null, telOk = tr ? !!tr.ok : /^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(g('phone').replace(/\s/g,''));
+    const mr = V && V.email ? V.email(g('email')) : null, mailOk = mr ? !!mr.ok : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g('email'));
+    if (!telOk) return warn('연락처를 확인해 주세요.' + (tr && tr.message ? ' (' + tr.message + ')' : ''), form.querySelector('[name=phone]'));
+    if (!mailOk) return warn('이메일 형식을 확인해 주세요.' + (mr && mr.message ? ' (' + mr.message + ')' : ''), form.querySelector('[name=email]'));
+    if (!fd.get('agree')) return warn('개인정보 수집 · 이용에 동의해 주세요.', form.querySelector('[name=agree]'));
+    note.innerHTML = noteHTML; note.style.color = '';
+    const title = String(x.reportTitle||'').replace(/<[^>]*>/g,'');
+    const payload = {
+      _subject: '[사례 분석 리포트 신청] ' + g('company') + ' / ' + g('name'),
+      '신청 자료': title, '관심분야': inqTxt(c.industry) + ' · ' + inqTxt(c.name) + ' 도입사례',
+      '회사명': g('company'), '담당자명': g('name'), '전화번호': g('phone'), '이메일': g('email'),
+      '문의 사항': '(없음 — 사례 분석 리포트 다운로드)',
+      '개인정보 수집·이용 동의(필수)': '동의', '동의 일시': new Date().toLocaleString('ko-KR'),
+      '접수 경로': '도입사례 상세(/case/' + id + ')'
+    };
+    const ML = window.MonnitLead;
+    try { if (ML) ML.build('doc_request', PAGE, '사례 분석 리포트 — ' + g('company'), payload); else { payload['접점'] = PAGE; payload['유입 페이지'] = String(location.href).split('#')[0]; } } catch(e){}
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = '확인 중…'; btn.style.opacity = '.7';
+    const success = via => {
+      try { if (ML) { if (via === 'browser') ML.setNotified(true); if (via === 'mail') ML.recordPending(payload); else ML.track('doc_request', { page:PAGE, interest:title }); } } catch(e){}
+      try { (window.dataLayer = window.dataLayer || []).push({ event:'lead_submit', form_name:PAGE, lead_type:'doc_request' }); } catch(e){}
+      const done = document.createElement('div'); done.className = 'cr-form cr-done'; done.setAttribute('role','status'); done.tabIndex = -1;
+      done.innerHTML = '<h4>신청이 완료되었습니다</h4><p></p><a class="cr-submit" style="background:' + c.accentText + ';color:#0B1426" href="' + PDF_URL + '" download="' + PDF_NAME + '">리포트 PDF 다운로드 <span aria-hidden="true">↓</span></a>';
+      done.querySelector('p').textContent = g('company') + ' · ' + g('name') + ' 님, 다운로드가 곧 시작됩니다. 시작되지 않으면 아래 버튼을 눌러 주세요. 남겨 주신 내용은 담당자가 확인한 뒤 연락드립니다.';
+      form.replaceWith(done); done.focus({ preventScroll:true });
+      setTimeout(download, 500);
+    };
+    const mailApp = () => {
+      if (LOCAL) return success('local');
+      const body = ['회사명: ' + g('company'), '담당자명: ' + g('name'), '연락처: ' + g('phone'), '이메일: ' + g('email'), '', '신청 자료: ' + title].join('\n');
+      location.href = 'mailto:korea@monnit.com?subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(body);
+      success('mail');
+    };
+    const web3 = () => {
+      if (!WEB3FORMS_KEY) return mailApp();
+      const f = { access_key:WEB3FORMS_KEY, subject:payload._subject, from_name:'Monnit Korea 웹사이트', email:g('email'), replyto:g('email'), botcheck:false };
+      Object.keys(payload).forEach(k => { if (k !== '_subject') f[k] = payload[k]; });
+      fetch('https://api.web3forms.com/submit', { method:'POST', headers:{ 'Content-Type':'application/json', Accept:'application/json' }, body:JSON.stringify(f) })
+        .then(r => r.json()).then(j => { (j && (j.success === true || j.success === 'true')) ? success('browser') : mailApp(); }).catch(mailApp);
+    };
+    const viaBrowser = () => {
+      if (!STATICFORMS_KEY) return web3();
+      fetch('https://api.staticforms.dev/submit', { method:'POST', headers:{ 'Content-Type':'application/json', Accept:'application/json' },
+        body:JSON.stringify(Object.assign({ apiKey:STATICFORMS_KEY, subject:payload._subject, email:g('email'), replyTo:'@', honeypot:'' }, payload)) })
+        .then(r => r.json().then(j => r.ok && !!j.success).catch(() => r.ok))
+        .then(ok => { ok ? success('browser') : web3(); }).catch(web3);
+    };
+    (ML && ML.submit ? Promise.resolve().then(() => { ML.setNotified(false); return ML.submit(payload); }).catch(() => false) : Promise.resolve(false))
+      .then(served => { served ? success('server') : viaBrowser(); })
+      .finally(() => { if (document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = label; btn.style.opacity = ''; } });
+  });
+}
+
 function renderCaseDetail(id) {
   const c = CASE_DATA[id];
   if (!c) { navigate('stories'); return; }
@@ -2254,6 +2452,11 @@ function renderCaseDetail(id) {
   const _hasSol = c.solutions && c.solutions.length;
   const _hasRes = c.results && c.results.length;
   const _hasQuote = !!((c.quote && String(c.quote).trim()) || (c.cite && String(c.cite).trim()));
+  const _x = caseExtras(id, c);
+  const _hasCtx = !!String(_x.context||'').trim();
+  const _hasSteps = _x.steps && _x.steps.length;
+  const _hasRoi = _x.roi && _x.roi.length;
+  const _hasReport = !!String(_x.report||'').trim();
   const _relIds = CUSTOMER_TO_APPS[c.name] || [];
   const _cust = (typeof CUSTOMERS !== 'undefined') ? CUSTOMERS.find(x => String(x.key||'').trim() === id) : null;
   const _installClient = _cust ? String(_cust.install||'').trim() : '';
@@ -2277,11 +2480,19 @@ function renderCaseDetail(id) {
       <p class="body">${c.about}</p>
     </section>` : ''}
 
+    ${_hasCtx ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Background</div>
+      <h2>도입 배경</h2>
+      <p class="body">${_x.context}</p>
+      ${_x.contextPoints && _x.contextPoints.length ? `<div class="ctx-grid">${_x.contextPoints.map((p,i) => `<div class="ctx-item"><span class="ctx-num" style="color:${c.accentText}">${String(i+1).padStart(2,'0')}</span><h4>${p.t}</h4><p>${p.d}</p></div>`).join('')}</div>` : ''}
+    </section>` : ''}
+
     ${_hasCh ? `<section class="sec">
       <div class="sec-label" style="color:${c.accentText}">Challenge</div>
       <h2>현장이 마주한 문제</h2>
       <ul class="ch-list">${chHtml}</ul>
     </section>` : ''}
+
 
     ${_hasSol ? `<section class="sec">
       <div class="sec-label" style="color:${c.accentText}">Solution</div>
@@ -2319,10 +2530,23 @@ function renderCaseDetail(id) {
       </div>
     </section>` : ''}
 
+    ${_hasSteps ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Implementation</div>
+      <h2>도입 단계</h2>
+      <ol class="step-row">${_x.steps.map((st,i) => `<li><span class="st-num" style="color:${c.accentText}">STEP ${String(i+1).padStart(2,'0')}</span><h4>${st.t}</h4><p>${st.d}</p></li>`).join('')}</ol>
+    </section>` : ''}
+
     ${_hasRes ? `<section class="sec">
       <div class="sec-label" style="color:${c.accentText}">Results</div>
       <h2>도입 후 성과</h2>
       <div class="res-grid">${resHtml}</div>
+    </section>` : ''}
+
+    ${_hasRoi ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Return on Investment</div>
+      <h2>투자 효과</h2>
+      <p class="body">고객사는 무선 통합으로 구축 비용과 ROI 양쪽에서 분명한 성과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.</p>
+      <div class="ev-grid roi-grid">${_x.roi.map(e => `<div class="ev-card"><div class="ev-num" style="color:${c.accentText}">${e.n}</div><h4>${e.t}</h4><p>${e.d}</p>${e.s ? `<div class="ev-src">${e.s}</div>` : ''}</div>`).join('')}</div>
     </section>` : ''}
 
     ${_hasQuote ? `<section class="quote-sec" style="background:${c.accentBg}">
@@ -2332,6 +2556,8 @@ function renderCaseDetail(id) {
       </blockquote>
       <cite style="color:${c.accent}">— ${c.cite}</cite>
     </section>` : ''}
+
+    ${_hasReport ? caseReportForm(id, c, _x) : ''}
 
     <!-- INTEGRATION: related applications -->
     ${_relIds.length ? `<section class="related-apps-section">
@@ -2362,6 +2588,18 @@ function renderCaseDetail(id) {
     document.head.appendChild(styleEl);
   }
   styleEl.textContent = `#casePage .quote-sec blockquote::before { color: ${c.accent}; }`;
+
+  if (_hasReport) bindCaseReportForm(id, c, _x);
+  if (_x.arch && _x.arch.length) {
+    const nodes = page.querySelectorAll('.arch .arch-node');
+    _x.arch.forEach((n, i) => {
+      const el = nodes[i]; if (!el) return;
+      const nm = el.querySelector('.name'), ds = el.querySelector('.desc'), ic = el.querySelector('.ico');
+      if (nm) nm.textContent = n.name; if (ds) ds.textContent = n.desc;
+      if (ic && n.icon === 'server') ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01"/><path d="M7 17.5h.01"/><path d="M11 6.5h6"/><path d="M11 17.5h6"/></svg>';
+    });
+    if (_x.archNote) { const arch = page.querySelector('.arch'); if (arch) { const p = document.createElement('p'); p.className = 'body arch-note'; p.textContent = _x.archNote; arch.insertAdjacentElement('afterend', p); } }
+  }
 
   // Hover backgrounds for sol cards
   page.querySelectorAll('.sol-card').forEach(card => {

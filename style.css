@@ -11968,3 +11968,46 @@ main:focus{outline:none}
 #casePage .related-apps-head .meta{ color:#DDE3EB; }
 /* 글자 확대 후 푸터 저작권 줄이 꺾이지 않게 */
 @media (min-width:900px){ .footer-base > span:first-child{ white-space:nowrap; } }
+
+/* ========== 2026-12-18 도입사례 확장 섹션 (산업 배경 · 연구 근거 · 도입 단계 · 분석 리포트) ========== */
+#casePage .ctx-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; margin-top:28px; border-top:1px solid var(--line-strong); }
+#casePage .ctx-item{ padding:22px 22px 6px 0; border-right:1px solid var(--line); }
+#casePage .ctx-item:not(:first-child){ padding-left:22px; }
+#casePage .ctx-item:last-child{ border-right:none; }
+#casePage .ctx-num, #casePage .st-num{ font-family:var(--fm); font-size:13px; letter-spacing:.1em; }
+#casePage .ctx-item h4, #casePage .step-row h4{ font-family:var(--fd); font-size:18px; font-weight:500; color:var(--ink); margin:8px 0 6px; letter-spacing:-.01em; }
+#casePage .ctx-item p, #casePage .step-row p{ font-size:14px; color:var(--ink-soft); line-height:1.6; word-break:keep-all; }
+#casePage .ev-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0; border-top:1px solid var(--line); border-left:1px solid var(--line); margin-top:8px; }
+#casePage .ev-card{ padding:26px 24px 22px; border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+#casePage .ev-num{ font-family:var(--fd); font-size:40px; font-weight:500; line-height:1; letter-spacing:-.02em; }
+#casePage .ev-card h4{ font-family:var(--fd); font-size:18px; font-weight:500; color:var(--ink); margin:14px 0 8px; letter-spacing:-.01em; }
+#casePage .ev-card p{ font-size:14px; color:var(--ink-soft); line-height:1.6; word-break:keep-all; }
+#casePage .ev-src{ font-family:var(--fm); font-size:12px; letter-spacing:.04em; color:var(--ink-faint); margin-top:12px; }
+#casePage .step-row{ list-style:none; display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:12px; margin-top:8px; padding:0; }
+#casePage .step-row li{ background:var(--bg); border:1px solid var(--line); padding:20px 16px; }
+#casePage .case-report .cr-wrap{ display:grid; grid-template-columns:1.1fr 1fr; gap:40px; align-items:start; }
+#casePage .cr-badge{ display:inline-block; font-family:var(--fm); font-size:12px; letter-spacing:.12em; padding:4px 10px; border:1px solid var(--line-strong); color:var(--ink-soft); margin-bottom:16px; }
+#casePage .cr-doc h3{ font-family:var(--fd); font-size:18px; font-weight:500; color:var(--ink); line-height:1.45; margin:-8px 0 12px; word-break:keep-all; }
+#casePage .cr-doc p{ font-size:15px; color:var(--ink-mid); line-height:1.7; word-break:keep-all; }
+#casePage .cr-doc ul{ list-style:none; margin-top:18px; padding:0; }
+#casePage .cr-doc li{ font-size:14px; color:var(--ink-soft); padding:9px 0 9px 18px; border-top:1px solid var(--line); position:relative; }
+#casePage .cr-doc li::before{ content:''; position:absolute; left:0; top:16px; width:6px; height:6px; border-radius:50%; background:var(--accent-text, currentColor); }
+#casePage .cr-form{ background:var(--bg); border:1px solid var(--line); padding:24px; display:grid; gap:12px; }
+#casePage .cr-form label{ display:grid; gap:6px; font-size:13px; color:var(--ink-soft); }
+#casePage .cr-form input[type=text], #casePage .cr-form input[type=tel], #casePage .cr-form input[type=email]{ font:inherit; font-size:15px; padding:11px 12px; background:var(--surface); color:var(--ink); border:1px solid var(--line-strong); border-radius:2px; }
+#casePage .cr-form .cr-consent{ display:flex; gap:8px; align-items:flex-start; font-size:12.5px; line-height:1.5; }
+#casePage .cr-submit{ display:flex; justify-content:center; align-items:center; gap:8px; font-family:var(--fb); font-weight:700; font-size:15px; padding:14px 18px; border:none; cursor:pointer; text-decoration:none; }
+#casePage .cr-note{ font-size:12px; color:var(--ink-faint); line-height:1.6; }
+#casePage .cr-note a{ color:inherit; text-decoration:underline; }
+#casePage .cr-done h4{ font-size:18px; color:var(--ink); }
+#casePage .cr-done p{ font-size:14px; color:var(--ink-soft); line-height:1.6; }
+@media (max-width:900px){
+  #casePage .ctx-grid{ grid-template-columns:1fr; }
+  #casePage .ctx-item{ border-right:none; padding-left:0 !important; border-bottom:1px solid var(--line); }
+  #casePage .ev-grid{ grid-template-columns:1fr; }
+  #casePage .step-row{ grid-template-columns:1fr; }
+  #casePage .case-report .cr-wrap{ grid-template-columns:1fr; gap:24px; }
+}
+#casePage .roi-grid{ grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:24px; }
+@media (max-width:900px){ #casePage .roi-grid{ grid-template-columns:1fr; } }
+#casePage .arch-note{ margin-top:20px; font-size:14.5px; }
