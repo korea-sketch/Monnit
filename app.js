@@ -2251,8 +2251,100 @@ const CASE_EXTRAS = {
     reportTitle: '바이오의약품 생산설비 무선 IoT 통합 모니터링 적용 사례 분석',
     reportDesc: '이 프로젝트의 구성, 도입 단계, 성과와 투자 효과를 자세히 정리한 40쪽 리포트입니다. 폐쇄망 서버 구성, 영역별 설계, 운영 체계와 유사 현장 체크리스트까지 담았습니다.',
     reportPoints: ['모니터링 영역별 센서 구성 · 고장 모드 · 판정 기준', '알람 체계와 GMP 데이터 무결성', '투자 효과와 ROI 산정 방법', '운영 KPI와 도입 체크리스트']
+  },
+  'microsoft': {
+    context: '하이퍼스케일 데이터센터는 서버 밀도가 높아질수록 냉각과 전력이 운영비의 큰 몫을 차지합니다. 같은 전산실 안에서도 랙 위치에 따라 열 부하가 달라, 공조기 기준 온도만으로는 서버가 실제로 빨아들이는 공기 상태를 알 수 없었습니다. 장비 자체 로그와 시설 데이터도 시스템마다 따로 있어, 장애가 어디서 시작됐는지 찾는 데 시간이 걸렸습니다.',
+    contextPoints: [
+      { t:'랙 단위 가시성 부족', d:'공조기 급·환기 온도 위주로 운영해, 랙 상단의 핫스팟이나 특정 열의 냉기 부족은 장애가 난 뒤에야 드러났습니다.' },
+      { t:'가동 중 공사의 부담', d:'24시간 서비스 중인 전산실에 배선을 새로 깔려면 작업 허가와 장애 위험 검토가 매번 필요했습니다.' },
+      { t:'흩어진 데이터', d:'서버·스토리지 로그, 공조, 전력, 누수, 출입 기록이 각각 다른 시스템에 있어 한 화면에서 원인을 좁히기 어려웠습니다.' }
+    ],
+    layoutSvg: 'dc',
+    layoutLead: '냉복도와 열복도, 이중마루 하부, 공조기, 전력, 출입문까지 전산실의 열·전력·물·사람 흐름을 따라 센서를 배치했습니다.',
+    layout: [
+      { t:'랙 흡기 온도·습도', d:'냉복도 쪽 랙 전면 상·중·하 3지점. 서버가 실제로 빨아들이는 공기로 핫스팟을 찾습니다.' },
+      { t:'랙 배기 온도', d:'열복도 쪽 랙 후면. 흡기와의 온도차(ΔT)로 랙별 냉각 효율을 계산합니다.' },
+      { t:'차압', d:'이중마루 하부와 실내 사이. 바닥 급기가 랙 전면까지 충분히 올라오는지 확인합니다.' },
+      { t:'누수 감지 로프', d:'이중마루 하부의 냉수 배관과 공조기 주변. 로프 어느 지점이든 물이 닿으면 즉시 알립니다.' },
+      { t:'PDU 전류', d:'랙 분기 회로. 랙별 부하와 과부하 위험, 전력 사용 추이를 봅니다.' },
+      { t:'공조기 급·환기 온도', d:'CRAH 토출구와 흡입구. 공조기 성능 저하와 과냉각을 찾아냅니다.' },
+      { t:'출입·랙 도어', d:'전산실 출입문과 랙 도어. 열림·닫힘 시각을 자동으로 기록합니다.' }
+    ],
+    steps: [
+      { t:'전산실 진단', d:'랙 배치, 냉복도·열복도 구조, 공조기와 PDU 구성, 기존 감시 범위를 확인했습니다.' },
+      { t:'우선 구역 선정', d:'고밀도 랙 열, 냉수 배관이 지나는 구역, 핵심 서비스 랙부터 적용했습니다.' },
+      { t:'무중단 무선 설치', d:'서비스 중단과 배선 공사 없이 랙 전·후면, 이중마루 하부, PDU, 공조기, 출입문에 센서를 붙이고 게이트웨이를 설치했습니다.' },
+      { t:'기준값·알람 설정', d:'흡기 온도를 1분 단위로 수집하고 순간값과 이동 평균을 함께 기준으로 삼아, 일시 변동과 지속 상승을 구분했습니다. 문자(SMS)·시스템 알람 수신자는 구역별로 지정했습니다.' },
+      { t:'운영·최적화', d:'랙별 흡기 온도와 ΔT를 근거로 공조 설정값과 바닥 타공판 배치를 조정하고, 랙 위치별 장애 이력을 분석해 반복되는 원인을 없앴습니다.' }
+    ],
+    flowLead: '센서 데이터는 알람에서 끝나지 않습니다. 감지에서 학습까지 이어지는 운영 루프로 같은 이상이 반복될수록 대응이 빨라집니다.',
+    flow: [
+      { t:'감지', d:'랙 흡기·배기 온도, 습도, 차압, 전류, 누수를 수집하고, 서버·스토리지가 자체로 남기는 온도 기록과 교차 확인합니다.' },
+      { t:'판단', d:'순간값과 이동 평균을 함께 보고, 같은 랙 열과 같은 계절의 이력과 비교해 실제 이상인지 가려냅니다.' },
+      { t:'조치', d:'문자(SMS)·시스템 알람과 동시에 작업 티켓이 열려 담당 기술자에게 배정됩니다. 공조 설정 조정, 부하 이동 같은 권장 조치는 운영자 승인 후 실행합니다.' },
+      { t:'학습', d:'조치와 결과를 이력으로 남겨, 같은 유형의 이상이 다시 생기면 검증된 조치를 먼저 제안합니다.' }
+    ],
+    roiLead: '고객사는 서비스 중단 없이 구축하고, 장애 예방과 냉각 효율에서 분명한 효과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.',
+    roi: [
+      { n:'무선', t:'무중단 구축', d:'가동 중인 전산실에 배선 공사 없이 센서를 붙였습니다. 서비스 중단, 작업 허가, 케이블 트레이 증설 부담이 없었습니다.', s:'유선 대비 공사비·공사 기간 부담 해소' },
+      { n:'−67%', t:'다운타임 손실 회피', d:'온도·습도·누수 이상을 장애 전에 잡아, 환경 요인으로 서비스가 멈추는 일이 줄었습니다.', s:'환경 요인 다운타임 기준' },
+      { n:'+15%', t:'냉각 전력비 절감', d:'랙별 흡기 온도와 ΔT를 근거로 공조 설정값을 조정해, 과냉각에 쓰던 전력을 줄였습니다.', s:'냉각 효율 기준' },
+      { n:'−75%', t:'대응 인력 효율', d:'알람이 랙 위치와 함께 문자(SMS)·시스템으로 전달되어, 원인을 찾아다니는 시간이 줄었습니다.', s:'장애 대응 시간 기준' },
+      { n:'수억 원+', t:'장비 손실 방지', d:'누수나 전원 이상을 초기에 막아 서버·스토리지 손상과 교체 비용을 피합니다.', s:'누수·장애 1건당 장비 손실 방지 규모' },
+      { n:'자동 기록', t:'감사·원인 분석 비용 절감', d:'출입·랙 도어 이력과 환경 데이터가 시간 정보와 함께 남아, 보안 감사와 장애 원인 분석이 데이터 조회로 끝납니다.', s:'출입·환경 이력 자동 기록' }
+    ],
+    arch: [
+      { name:'무선 센서 노드', desc:'FIELD · RACK / FLOOR / CRAH' },
+      { name:'무선 게이트웨이', desc:'AGGREGATE' },
+      { name:'모니터링 플랫폼', desc:'MQTTS / API' },
+      { name:'통합 대시보드', desc:'ANALYTICS · DCIM' }
+    ],
+    archNote: '게이트웨이가 센서 데이터를 암호화(MQTTS)해 플랫폼으로 보냅니다. 플랫폼은 서버·스토리지 자체 온도 기록과 시설 센서 데이터를 함께 보고, 기준값을 벗어나면 문자(SMS)와 시스템 알람을 랙 위치와 함께 즉시 발송합니다. 기존 DCIM·BMS와는 API로 연동합니다.',
+    report: '/files/microsoft-datacenter-case-analysis-report.pdf',
+    reportPages: 36,
+    reportTitle: '하이퍼스케일 데이터센터 무선 IoT 통합 모니터링 적용 사례 분석',
+    reportDesc: '이 프로젝트의 센서 배치, 판정 기준, 운영 루프, 성과와 투자 효과를 자세히 정리한 36쪽 리포트입니다. 전산실 규모별 구성과 유사 현장 도입 체크리스트까지 담았습니다.',
+    reportPoints: ['랙·이중마루·공조·전력 센서 배치 설계', '흡기 온도 기준과 알람·티켓 체계', '냉각 효율과 다운타임 기준 ROI 산정', '운영 KPI와 도입 체크리스트']
   }
 };
+/* 데이터센터 센서 배치도 (냉복도·열복도 단면) */
+function caseLayoutSvg(kind, col){
+  if (kind !== 'dc') return '';
+  const C = '#5AA9FF', H = '#FF7A6B';
+  const m = (x,y,n) => `<g><circle cx="${x}" cy="${y}" r="11" fill="${col}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0B1220">${n}</text></g>`;
+  const rack = x => `<rect x="${x}" y="110" width="80" height="190" rx="3" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".35"/>` + [0,1,2,3,4,5,6,7].map(i=>`<line x1="${x+10}" y1="${128+i*22}" x2="${x+70}" y2="${128+i*22}" stroke="currentColor" stroke-opacity=".14"/>`).join('');
+  const arr = (x1,y1,x2,y2,c) => `<path d="M${x1},${y1} L${x2},${y2}" stroke="${c}" stroke-width="2.5" marker-end="url(#ah-${c.slice(1)})"/>`;
+  return `<svg class="dc-map" viewBox="0 0 960 380" role="img" aria-label="Data center sensor placement">
+  <defs>${[C,H].map(c=>`<marker id="ah-${c.slice(1)}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L7,4 L0,8" fill="none" stroke="${c}" stroke-width="1.6"/></marker>`).join('')}</defs>
+  <g font-family="inherit">
+  <rect x="20" y="30" width="900" height="300" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+  <line x1="20" y1="70" x2="920" y2="70" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 5"/>
+  <text x="470" y="56" text-anchor="middle" font-size="12" letter-spacing="2" fill="currentColor" fill-opacity=".65">RETURN AIR</text>
+  <line x1="20" y1="300" x2="920" y2="300" stroke="currentColor" stroke-opacity=".35"/>
+  ${[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(i=>`<line x1="${30+i*50}" y1="300" x2="${30+i*50}" y2="330" stroke="currentColor" stroke-opacity=".12"/>`).join('')}
+  <text x="470" y="352" text-anchor="middle" font-size="12" letter-spacing="2" fill="currentColor" fill-opacity=".65">RAISED FLOOR PLENUM</text>
+  <path d="M130,326 L800,326" stroke="${col}" stroke-width="2" stroke-dasharray="2 4"/>
+  <rect x="40" y="120" width="80" height="180" rx="4" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".35"/>
+  <text x="80" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" fill-opacity=".65">CRAH</text>
+  ${rack(300)}${rack(560)}
+  <text x="470" y="96" text-anchor="middle" font-size="12" letter-spacing="2" fill="${C}">COLD AISLE</text>
+  <text x="240" y="96" text-anchor="middle" font-size="12" letter-spacing="2" fill="${H}">HOT AISLE</text>
+  <text x="700" y="96" text-anchor="middle" font-size="12" letter-spacing="2" fill="${H}">HOT AISLE</text>
+  <rect x="430" y="296" width="80" height="8" fill="none" stroke="${C}" stroke-dasharray="4 3"/>
+  ${arr(80,316,420,316,C)}${arr(470,296,470,200,C)}${arr(445,200,388,200,C)}${arr(495,200,552,200,C)}
+  ${arr(298,200,250,200,H)}${arr(240,190,240,108,H)}${arr(642,200,690,200,H)}${arr(700,190,700,108,H)}
+  ${arr(160,62,130,62,H)}
+  <rect x="868" y="170" width="16" height="130" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".35"/>
+  <text x="840" y="164" text-anchor="middle" font-size="12" letter-spacing="2" fill="currentColor" fill-opacity=".65">DOOR</text>
+  ${m(392,140,1)}${m(392,200,1)}${m(392,262,1)}${m(548,140,1)}${m(548,262,1)}
+  ${m(286,150,2)}${m(654,150,2)}
+  ${m(470,280,3)}
+  ${m(760,326,4)}
+  ${m(286,262,5)}${m(654,262,5)}
+  ${m(132,140,6)}${m(132,280,6)}
+  ${m(860,236,7)}
+  </g></svg>`;
+}
 const CASE_EXTRAS_EN = {
   'samsung-biologics': {
     roi: [
@@ -2280,6 +2372,57 @@ const CASE_EXTRAS_EN = {
     reportTitle: 'Wireless IoT Integrated Monitoring of Biopharmaceutical Production Equipment: Case Analysis',
     reportDesc: 'A 40-page report detailing this project\'s configuration, closed-network server, area-by-area design, operating model, results and return on investment, with a checklist for similar sites.',
     reportPoints: ['Sensors by monitoring area, failure modes and criteria', 'Alarm design and GMP data integrity', 'Return on investment and how to calculate it', 'Operating KPIs and adoption checklist']
+  },
+  'microsoft': {
+    context: 'In a hyperscale data center, cooling and power take a larger share of operating cost as server density rises. Heat load differs by rack position even within one hall, so supply-air temperature alone could not show what the servers were actually drawing in. Equipment logs and facility data also sat in separate systems, which slowed down finding where an incident began.',
+    contextPoints: [
+      { t:'No rack-level visibility', d:'Operations relied on CRAH supply and return temperatures, so hot spots at the top of racks or a cold-air shortage in one row only showed up after an incident.' },
+      { t:'Work in a live facility', d:'Running new cabling in halls serving 24/7 meant permits and risk reviews every time.' },
+      { t:'Scattered data', d:'Server and storage logs, cooling, power, leak and access records lived in different systems, making it hard to narrow down causes on one screen.' }
+    ],
+    layoutLead: 'Sensors follow the flows of heat, power, water and people through the hall: cold and hot aisles, the raised-floor plenum, CRAH units, power and doors.',
+    layout: [
+      { t:'Rack inlet temperature and humidity', d:'Top, middle and bottom of the rack front on the cold aisle. The air the servers actually draw in reveals hot spots.' },
+      { t:'Rack exhaust temperature', d:'Rack rear on the hot aisle. The difference from inlet (ΔT) gives cooling efficiency per rack.' },
+      { t:'Differential pressure', d:'Between the raised-floor plenum and the room. Confirms that floor supply air reaches the rack fronts.' },
+      { t:'Leak detection rope', d:'Around chilled-water piping and CRAH units under the raised floor. Water anywhere along the rope triggers an alert at once.' },
+      { t:'PDU current', d:'Rack branch circuits. Shows load per rack, overload risk and power trends.' },
+      { t:'CRAH supply and return', d:'CRAH discharge and intake. Finds degraded units and overcooling.' },
+      { t:'Access and rack doors', d:'Hall entrances and rack doors. Open and close times are logged automatically.' }
+    ],
+    steps: [
+      { t:'Hall assessment', d:'Reviewed rack layout, cold and hot aisle structure, CRAH and PDU setup, and existing monitoring coverage.' },
+      { t:'Priority zones', d:'Started with high-density rows, zones crossed by chilled-water piping, and racks hosting core services.' },
+      { t:'Wireless install, no downtime', d:'Attached sensors to rack fronts and rears, the raised floor, PDUs, CRAH units and doors, and installed gateways with no service interruption or cabling.' },
+      { t:'Thresholds and alarms', d:'Inlet temperature is collected every minute and judged on both the instant value and a rolling average, separating brief swings from sustained rises. SMS and system alarm recipients were set per zone.' },
+      { t:'Operation and optimization', d:'Adjusted cooling setpoints and perforated-tile layout based on per-rack inlet temperature and ΔT, and analysed incident history by rack position to remove recurring causes.' }
+    ],
+    flowLead: 'Sensor data does not stop at an alarm. An operating loop from detection to learning makes the response faster each time an issue repeats.',
+    flow: [
+      { t:'Detect', d:'Collects rack inlet and exhaust temperature, humidity, differential pressure, current and leaks, and cross-checks them against the temperature records servers and storage keep themselves.' },
+      { t:'Judge', d:'Reads instant values with rolling averages and compares them with history for the same row and season to tell real anomalies apart.' },
+      { t:'Act', d:'A work ticket opens and is assigned to the responsible technician together with SMS and system alarms. Recommended actions such as cooling setpoint changes or load moves run after operator approval.' },
+      { t:'Learn', d:'Actions and outcomes are kept as history, so when the same type of anomaly returns the proven action is suggested first.' }
+    ],
+    roiLead: 'The customer deployed without service interruption and saw clear gains in incident prevention and cooling efficiency. The returns came from the six sources below.',
+    roi: [
+      { n:'Wireless', t:'Deployment without downtime', d:'Sensors were attached in live halls with no cabling work, avoiding service interruption, work permits and extra cable trays.', s:'Construction cost and time burden removed versus wired' },
+      { t:'Avoided downtime losses', d:'Catching temperature, humidity and leak anomalies before failure reduced service stops caused by the environment.', s:'Based on environment-related downtime' },
+      { t:'Lower cooling power cost', d:'Cooling setpoints were adjusted on the evidence of per-rack inlet temperature and ΔT, cutting power once spent on overcooling.', s:'Based on cooling efficiency' },
+      { t:'More efficient response staff', d:'Alarms arrive by SMS and on the system with the rack location, cutting time spent hunting for the cause.', s:'Based on incident response time' },
+      { n:'KRW 100M+', t:'Equipment loss prevented', d:'Stopping a leak or power anomaly early avoids server and storage damage and replacement cost.', s:'Equipment loss prevented per leak or outage' },
+      { n:'Auto logs', t:'Lower audit and root-cause effort', d:'Access, rack door and environmental history are kept with timestamps, so security audits and root-cause analysis become data queries.', s:'Access and environmental history logged automatically' }
+    ],
+    arch: [
+      { name:'Wireless sensor nodes', desc:'FIELD · RACK / FLOOR / CRAH' },
+      { name:'Wireless gateway', desc:'AGGREGATE' },
+      { name:'Monitoring platform', desc:'MQTTS / API' },
+      { name:'Integrated dashboard', desc:'ANALYTICS · DCIM' }
+    ],
+    archNote: 'Gateways send sensor data to the platform encrypted over MQTTS. The platform reads facility sensor data together with the temperature records of servers and storage, and when a threshold is crossed it sends SMS and system alarms with the rack location at once. Existing DCIM and BMS connect through the API.',
+    reportTitle: 'Wireless IoT Integrated Monitoring of a Hyperscale Data Center: Case Analysis',
+    reportDesc: 'A 36-page report detailing this project\'s sensor placement, criteria, operating loop, results and return on investment, with configurations by hall size and a checklist for similar sites.',
+    reportPoints: ['Sensor placement across racks, raised floor, cooling and power', 'Inlet temperature criteria and the alarm and ticket flow', 'ROI based on cooling efficiency and downtime', 'Operating KPIs and adoption checklist']
   }
 };
 function caseExtras(id, c){
@@ -2290,7 +2433,9 @@ function caseExtras(id, c){
     evidence: pick(c.evidence, d.evidence), roi: pick(c.roi, d.roi), steps: pick(c.steps, d.steps),
     report: pick(c.report, d.report), reportTitle: pick(c.reportTitle, d.reportTitle),
     reportDesc: pick(c.reportDesc, d.reportDesc), reportPoints: pick(c.reportPoints, d.reportPoints),
-    arch: d.arch || null, archNote: d.archNote || ''
+    arch: d.arch || null, archNote: d.archNote || '',
+    reportPages: d.reportPages || 0, roiLead: d.roiLead || '', layout: d.layout || [], layoutLead: d.layoutLead || '', layoutSvg: d.layoutSvg || '',
+    flow: d.flow || [], flowLead: d.flowLead || ''
   };
   /* 영문 표시용 사전 등록 (기본값끼리만 짝지음) */
   try {
@@ -2304,7 +2449,11 @@ function caseExtras(id, c){
       (d.reportPoints||[]).forEach((p,i) => I.add(p, (e.reportPoints||[])[i]));
       (d.arch||[]).forEach((p,i) => { const q=(e.arch||[])[i]; if(q){ I.add(p.name,q.name); I.add(p.desc,q.desc); } });
       I.add(d.archNote, e.archNote);
+      I.add(d.roiLead, e.roiLead); I.add(d.layoutLead, e.layoutLead); I.add(d.flowLead, e.flowLead);
+      (d.layout||[]).forEach((p,i) => { const q=(e.layout||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
+      (d.flow||[]).forEach((p,i) => { const q=(e.flow||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
     }
+    if (I) [['센서 배치','Sensor placement'],['운영 루프','Operating loop']].forEach(p => I.add(p[0], p[1]));
     if (I) [['도입 배경','Background'],['도입 단계','Implementation steps'],['투자 효과','Return on investment'],['고객사는 무선 통합으로 구축 비용과 ROI 양쪽에서 분명한 성과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.','The customer saw clear gains in both deployment cost and ROI from wireless integration. The returns came from the six sources below.'],
       ['전문 분석 리포트','Full analysis report'],['회사명','Company'],['담당자명','Name'],['연락처','Phone'],['이메일','Email'],
       ['리포트 PDF 받기','Get the report PDF'],['자료 발송 및 문의 처리를 위한 개인정보 수집 · 이용에 동의합니다. (필수)','I agree to the collection and use of personal information for sending materials and handling inquiries. (Required)'],
@@ -2318,7 +2467,7 @@ function caseReportForm(id, c, x){
       <div class="sec-label" style="color:${c.accentText}">Full Report</div>
       <div class="cr-wrap">
         <div class="cr-doc">
-          <div class="cr-badge">PDF · 40p</div>
+          <div class="cr-badge">PDF · ${x.reportPages || 40}p</div>
           <h2>전문 분석 리포트</h2>
           <h3>${x.reportTitle}</h3>
           <p>${x.reportDesc}</p>
@@ -2500,6 +2649,14 @@ function renderCaseDetail(id) {
       <div class="sol-grid">${solHtml}</div>
     </section>` : ''}
 
+    ${_x.layout && _x.layout.length ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Sensor Placement</div>
+      <h2>센서 배치</h2>
+      ${_x.layoutLead ? `<p class="body">${_x.layoutLead}</p>` : ''}
+      ${_x.layoutSvg ? `<div class="lay-map">${caseLayoutSvg(_x.layoutSvg, '#33C3E6')}</div>` : ''}
+      <ol class="lay-grid">${_x.layout.map((p,i) => `<li><span class="lay-num">${i+1}</span><div><h4>${p.t}</h4><p>${p.d}</p></div></li>`).join('')}</ol>
+    </section>` : ''}
+
     ${_hasSol ? `<section class="sec">
       <div class="sec-label" style="color:${c.accentText}">Architecture</div>
       <h2>솔루션 구성</h2>
@@ -2536,6 +2693,13 @@ function renderCaseDetail(id) {
       <ol class="step-row">${_x.steps.map((st,i) => `<li><span class="st-num" style="color:${c.accentText}">STEP ${String(i+1).padStart(2,'0')}</span><h4>${st.t}</h4><p>${st.d}</p></li>`).join('')}</ol>
     </section>` : ''}
 
+    ${_x.flow && _x.flow.length ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Operating Loop</div>
+      <h2>운영 루프</h2>
+      ${_x.flowLead ? `<p class="body">${_x.flowLead}</p>` : ''}
+      <ol class="loop-row">${_x.flow.map((st,i) => `<li style="--lc:${c.accentText}"><span class="loop-k">${['DETECT','JUDGE','ACT','LEARN'][i]||''}</span><h4>${st.t}</h4><p>${st.d}</p></li>`).join('')}</ol>
+    </section>` : ''}
+
     ${_hasRes ? `<section class="sec">
       <div class="sec-label" style="color:${c.accentText}">Results</div>
       <h2>도입 후 성과</h2>
@@ -2545,7 +2709,7 @@ function renderCaseDetail(id) {
     ${_hasRoi ? `<section class="sec">
       <div class="sec-label" style="color:${c.accentText}">Return on Investment</div>
       <h2>투자 효과</h2>
-      <p class="body">고객사는 무선 통합으로 구축 비용과 ROI 양쪽에서 분명한 성과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.</p>
+      <p class="body">${_x.roiLead || '고객사는 무선 통합으로 구축 비용과 ROI 양쪽에서 분명한 성과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.'}</p>
       <div class="ev-grid roi-grid">${_x.roi.map(e => `<div class="ev-card"><div class="ev-num" style="color:${c.accentText}">${e.n}</div><h4>${e.t}</h4><p>${e.d}</p>${e.s ? `<div class="ev-src">${e.s}</div>` : ''}</div>`).join('')}</div>
     </section>` : ''}
 
