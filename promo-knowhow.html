@@ -622,6 +622,88 @@ footer .copyright{grid-column:1}
 .inquiry-done h3{margin:0 0 10px;font-size:24px}
 .inquiry-done p{margin:0 0 22px;color:#4e5968}
 .inquiry-done .button{display:inline-flex}
+/* ── 알맹이 섹션 (2026-12-18) ── */
+.kh-blue{color:var(--blue)}
+.section-heading p{font-size:18px;line-height:1.65;color:var(--muted);margin-top:22px}
+.kh-gap-grid{display:grid;grid-template-columns:1fr 60px 1.25fr;align-items:stretch;gap:0}
+.kh-gap-card{padding:38px 40px;border-radius:var(--radius);border:1px solid var(--line);background:#fff}
+.kh-gap-card small{font-size:14px;font-weight:700;color:var(--muted)}
+.kh-gap-card h3{margin:10px 0 22px;font-size:26px;letter-spacing:-.03em}
+.kh-gap-card ul{margin:0;padding:0;list-style:none;display:grid;gap:14px}
+.kh-gap-card li{font-size:17px;line-height:1.55;color:#333d4b;padding-left:26px;position:relative}
+.kh-gap-card.left li:before{content:"✓";position:absolute;left:0;color:#8b95a1;font-weight:700}
+.kh-gap-card.right{background:#101828;color:#fff;border-color:#101828;box-shadow:var(--shadow)}
+.kh-gap-card.right small{color:#8fb6ff}
+.kh-gap-card.right li{color:#d1d6db;padding-left:0}
+.kh-gap-card.right li b{display:block;color:#fff;font-size:18px;margin-bottom:2px}
+.kh-gap-arrow{display:grid;place-items:center;font-size:30px;color:var(--blue)}
+.kh-sense-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.kh-sense-grid article{background:#fff;border:1px solid var(--line);border-radius:22px;padding:26px 24px;text-align:center}
+.kh-sense-grid q{display:block;quotes:none;font-size:18px;font-weight:700;line-height:1.45;color:#4e5968;min-height:52px}
+.kh-sense-grid q:before{content:"“"}.kh-sense-grid q:after{content:"”"}
+.kh-arrow{display:block;margin:10px 0;color:var(--blue);font-weight:800}
+.kh-sense-grid strong{display:block;font-size:22px;color:var(--blue);letter-spacing:-.03em}
+.kh-sense-grid p{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.5}
+.kh-case-wrap{display:grid;grid-template-columns:1.1fr 1fr;gap:28px;align-items:start}
+.kh-case-chart{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px 18px;box-shadow:var(--shadow)}
+.kh-case-chart small{font-size:14px;font-weight:700;color:var(--muted)}
+.kh-chart{display:block;width:100%;height:auto;margin-top:10px;font-size:12px;fill:#8b95a1}
+.kh-case-steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
+.kh-case-steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;column-gap:14px;padding:16px 20px;border-radius:18px;background:var(--soft)}
+.kh-case-steps li:before{content:counter(s);grid-row:span 2;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fff;color:var(--blue);font-weight:800;border:1px solid #d6e3ff}
+.kh-case-steps span{font-size:14px;font-weight:700;color:var(--blue)}
+.kh-case-steps p{margin:2px 0 0;font-size:17px;line-height:1.5;color:#191f28}
+.kh-case-steps li.key{background:#101828}.kh-case-steps li.key p{color:#fff}.kh-case-steps li.key span{color:#8fb6ff}
+.kh-compare-table{background:#fff;border-radius:var(--radius);border:1px solid var(--line);overflow:hidden}
+.kh-compare-table .row{display:grid;grid-template-columns:160px 1fr 1fr;border-top:1px solid var(--line)}
+.kh-compare-table .row:first-child{border-top:0}
+.kh-compare-table .row>*{padding:20px 26px;font-size:17px;line-height:1.5}
+.kh-compare-table .row b{color:#191f28}
+.kh-compare-table .row span:nth-child(2){color:#8b95a1}
+.kh-compare-table .row span:nth-child(3){color:#191f28;font-weight:600;background:#f2f7ff}
+.kh-compare-table .row.head>*{font-size:14px;font-weight:800;color:var(--muted);padding-top:16px;padding-bottom:16px}
+.kh-compare-table .row.head span:nth-child(3){color:var(--blue)}
+.kh-record-wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.kh-sheet{background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.kh-sheet-head{display:flex;justify-content:space-between;align-items:center;padding:18px 26px;background:#101828;color:#fff}
+.kh-sheet-head span{font-size:13px;color:#8fb6ff}
+.kh-sheet dl{margin:0}
+.kh-sheet dl div{display:grid;grid-template-columns:130px 1fr;border-top:1px solid var(--line)}
+.kh-sheet dt,.kh-sheet dd{margin:0;padding:13px 22px;font-size:16px}
+.kh-sheet dt{color:var(--muted);font-weight:600;background:#fafbfc}
+.kh-sheet dl div.auto dd{background:#eef4ff;color:#1b64da;font-weight:700}
+.kh-sheet dl div.hand dd{background:#fff6e5;color:#a05a00;font-weight:700}
+.kh-legend{margin:0;padding:0;list-style:none;display:grid;gap:26px}
+.kh-legend li{display:flex;gap:16px}
+.kh-legend i{flex:none;width:22px;height:22px;border-radius:6px;margin-top:3px}
+.kh-legend i.auto{background:#cfe0ff}.kh-legend i.hand{background:#ffe2ad}.kh-legend i.out{background:#101828}
+.kh-legend strong{font-size:19px}.kh-legend p{margin:6px 0 0;color:var(--muted);font-size:16px;line-height:1.55}
+.kh-pilot-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+.kh-pilot-nums{display:grid;grid-template-columns:repeat(3,1fr);background:#fff;border:1px solid var(--line);border-radius:var(--radius)}
+.kh-pilot-nums div{padding:36px 20px;text-align:center;border-left:1px solid var(--line)}
+.kh-pilot-nums div:first-child{border-left:0}
+.kh-pilot-nums b{display:block;font-size:54px;letter-spacing:-.04em;color:var(--blue)}
+.kh-pilot-nums b small{font-size:22px;margin-left:2px}
+.kh-pilot-nums span{font-size:16px;color:var(--muted);font-weight:600}
+.kh-pilot-out{background:#101828;color:#fff;border-radius:var(--radius);padding:32px 34px}
+.kh-pilot-out small{color:#8fb6ff;font-weight:700;font-size:14px}
+.kh-pilot-out ul{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+.kh-pilot-out li{font-size:18px;font-weight:600;padding-left:28px;position:relative}
+.kh-pilot-out li:before{content:"✓";position:absolute;left:0;color:#8fb6ff}
+.kh-faq .faq{display:grid;gap:12px;max-width:900px}
+.kh-faq details{border:1px solid var(--line);border-radius:18px;padding:0 26px;background:#fff}
+.kh-faq summary{cursor:pointer;list-style:none;padding:22px 0;font-size:18px;font-weight:700;display:flex;justify-content:space-between;gap:16px}
+.kh-faq summary::-webkit-details-marker{display:none}
+.kh-faq summary:after{content:"+";color:var(--blue);font-size:22px;line-height:1}
+.kh-faq details[open] summary:after{content:"−"}
+.kh-faq details p{margin:0 0 22px;color:#4e5968;font-size:16px;line-height:1.65}
+@media(max-width:980px){.kh-sense-grid{grid-template-columns:repeat(2,1fr)}.kh-case-wrap,.kh-record-wrap,.kh-pilot-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.kh-gap-grid{grid-template-columns:1fr}.kh-gap-arrow{transform:rotate(90deg);padding:6px 0}.kh-gap-card{padding:28px 24px}
+.kh-sense-grid{gap:10px}.kh-sense-grid article{padding:20px 12px}.kh-sense-grid q{font-size:15px;min-height:44px}.kh-sense-grid strong{font-size:18px}
+.kh-compare-table .row{grid-template-columns:1fr 1fr}.kh-compare-table .row b{grid-column:1/-1;padding-bottom:0}.kh-compare-table .row.head>span:first-child{display:none}.kh-compare-table .row>*{padding:12px 16px;font-size:15px}
+.kh-sheet dl div{grid-template-columns:100px 1fr}.kh-sheet dt,.kh-sheet dd{padding:11px 14px;font-size:14.5px}
+.kh-pilot-nums b{font-size:38px}.kh-case-steps p{font-size:15.5px}}
+.kh-gap{margin-top:90px}@media(max-width:680px){.kh-gap{margin-top:40px}}
 </style>
 </head>
 <body>
@@ -684,6 +766,77 @@ footer .copyright{grid-column:1}
       <p class="solution-result reveal">숙련자가 알아차린 변화 중 일부는 센서로 기록할 수 있습니다.</p>
     </section>
 
+
+
+    <section class="section kh-gap">
+      <div class="section-heading reveal"><h2>점검표에는 남지만, <br><span class="kh-blue">판단</span>은 남지 않습니다.</h2><p>같은 이상이 다시 생겼을 때 담당자는 처음부터 다시 판단해야 합니다.</p></div>
+      <div class="kh-gap-grid reveal">
+        <div class="kh-gap-card left">
+          <small>지금 문서로 남는 것</small>
+          <h3>무엇을 점검하는지</h3>
+          <ul><li>운전·정지 절차와 작업 순서</li><li>점검 주기와 체크 항목</li><li>설비 사양과 정비 이력</li></ul>
+        </div>
+        <div class="kh-gap-arrow" aria-hidden="true">→</div>
+        <div class="kh-gap-card right">
+          <small>숙련자 머릿속에만 있는 것</small>
+          <h3>이상할 때 어떻게 판단하는지</h3>
+          <ul>
+            <li><b>이상 징후</b>평소와 다른 소리·떨림·열을 알아차리는 기준</li>
+            <li><b>확인 순서</b>무엇을 먼저 보고, 어떤 원인을 먼저 배제하는지</li>
+            <li><b>조치 시점</b>계속 돌릴지, 정비할지, 정지를 검토할지</li>
+            <li><b>보고 기준</b>어떤 조건에서 누구에게 알리는지</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section soft kh-sense">
+      <div class="section-heading reveal"><h2>"뭔가 이상하다"는 감각, <br>센서로는 이렇게 보입니다.</h2><p>숙련자가 알아차린 변화 중 일부는 센서로 기록할 수 있습니다. 소리·냄새처럼 측정하지 않는 부분은 현장 확인 내용으로 기록합니다.</p></div>
+      <div class="kh-sense-grid reveal">
+        <article><q>소리가 거칠어졌다<br>떨림이 커졌다</q><span class="kh-arrow">↓</span><strong>3축 진동</strong><p>진동센서 · 모터·펌프 베어링 주변</p></article>
+        <article><q>평소보다<br>뜨겁다</q><span class="kh-arrow">↓</span><strong>표면 온도</strong><p>진동·온도센서 · 모터 외함, 펌프 케이싱</p></article>
+        <article><q>부하가<br>걸린다</q><span class="kh-arrow">↓</span><strong>운전 전류</strong><p>AC·3상 전류센서 · 분전반, MCC 판넬</p></article>
+        <article><q>압이<br>약해졌다</q><span class="kh-arrow">↓</span><strong>배관 압력</strong><p>압력센서 · 펌프 토출, 압력탱크</p></article>
+        <article><q>경보가 떴다<br>차단기가 떨어졌다</q><span class="kh-arrow">↓</span><strong>경보·트립 접점</strong><p>접점·전압감지센서 · MCC, UPS 판넬</p></article>
+        <article><q>바닥에<br>물이 보인다</q><span class="kh-arrow">↓</span><strong>누수</strong><p>누수 감지 센서 · 공조기 하부, 저수조</p></article>
+        <article><q>공조가<br>약하다</q><span class="kh-arrow">↓</span><strong>풍속·차압</strong><p>풍속·차압센서 · 공조기 팬, 필터 전후</p></article>
+        <article><q>수위가<br>이상하다</q><span class="kh-arrow">↓</span><strong>고·저수위</strong><p>수위·접점센서 · 집수정, 저수조</p></article>
+      </div>
+    </section>
+
+    <section class="section kh-case">
+      <div class="section-heading reveal"><h2>같은 알람이 다시 울리면, <br>담당자는 무엇부터 볼까요?</h2><p>냉각수 펌프 #2 기록 사례 · 그래프 수치와 기준값은 설명을 위한 예시입니다.</p></div>
+      <div class="kh-case-wrap reveal">
+        <div class="kh-case-chart"><small>진동 추이 (mm/s)</small>
+<svg class="kh-chart" viewBox="0 0 560 260" role="img" aria-label="냉각수 펌프 진동 추이 예시: 평소 2 mm/s 안팎에서 4.2까지 올랐다가 조치 후 2.1로 낮아짐"><line x1="40" x2="544" y1="230.0" y2="230.0" stroke="#e5e8eb"/><text x="32" y="234.0" text-anchor="end">0</text><line x1="40" x2="544" y1="187.2" y2="187.2" stroke="#e5e8eb"/><text x="32" y="191.2" text-anchor="end">1</text><line x1="40" x2="544" y1="144.4" y2="144.4" stroke="#e5e8eb"/><text x="32" y="148.4" text-anchor="end">2</text><line x1="40" x2="544" y1="101.6" y2="101.6" stroke="#e5e8eb"/><text x="32" y="105.6" text-anchor="end">3</text><line x1="40" x2="544" y1="58.8" y2="58.8" stroke="#e5e8eb"/><text x="32" y="62.8" text-anchor="end">4</text><line x1="40" x2="544" y1="16.0" y2="16.0" stroke="#e5e8eb"/><text x="32" y="20.0" text-anchor="end">5</text>
+<line x1="40" x2="544" y1="80.2" y2="80.2" stroke="#f04452" stroke-dasharray="5 5"/><text x="544" y="74.2" text-anchor="end" fill="#f04452">주의 기준 (예시)</text>
+<polyline points="40.0,144.4 85.8,140.1 131.6,135.8 177.5,127.3 223.3,105.9 269.1,80.2 314.9,50.2 360.7,101.6 406.5,131.6 452.4,140.1 498.2,144.4 544.0,140.1" fill="none" stroke="#3182f6" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="314.9" cy="50.2" r="6" fill="#f04452"/><text x="324.9" y="44.2" fill="#191f28" font-weight="700">알람 4.2</text>
+<circle cx="452.4" cy="140.1" r="6" fill="#3182f6"/><text x="448.4" y="126.1" fill="#191f28" font-weight="700">조치 후 2.1</text>
+<text x="40" y="252">평소 운전</text><text x="314.9" y="252" text-anchor="middle">알람</text><text x="406.5" y="252" text-anchor="middle">그리스 보충</text></svg>
+        </div>
+        <ol class="kh-case-steps">
+          <li><span>센서 신호</span><p>진동이 평소 운전 범위보다 높아져 알람 발생</p></li>
+          <li><span>현장 확인</span><p>베어링 소음, 케이싱 온도, 최근 윤활 이력 확인</p></li>
+          <li><span>판단과 조치</span><p>윤활 부족 가능성 → 정비 절차에 따라 그리스 보충</p></li>
+          <li><span>조치 후 확인</span><p>같은 운전 조건에서 진동·소음이 낮아졌는지 확인</p></li>
+          <li class="key"><span>남는 기준</span><p>유사 알람 시 확인 순서와 보전 책임자 보고 조건</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section soft kh-compare">
+      <div class="section-heading reveal"><h2>판단이 기록되어 있으면, <br>다음 대응이 달라집니다.</h2></div>
+      <div class="kh-compare-table reveal" role="table" aria-label="기록 방식에 따른 차이">
+        <div class="row head" role="row"><span role="columnheader"></span><span role="columnheader">지금</span><span role="columnheader">기록된 기준이 있으면</span></div>
+        <div class="row" role="row"><b role="rowheader">이상 감지</b><span role="cell">순찰 중 개인 감각에 의존</span><span role="cell">센서 추이와 알람으로 변화 확인</span></div>
+        <div class="row" role="row"><b role="rowheader">확인 순서</b><span role="cell">숙련자에게 다시 묻거나 사람마다 다름</span><span role="cell">기준표의 확인 항목 순서대로 점검</span></div>
+        <div class="row" role="row"><b role="rowheader">조치 시점</b><span role="cell">경험에 따라 판단이 달라짐</span><span role="cell">기준과 과거 사례를 근거로 판단</span></div>
+        <div class="row" role="row"><b role="rowheader">보고</b><span role="cell">보고 조건이 문서로 남지 않음</span><span role="cell">조건별 보고 대상과 시점을 명시</span></div>
+        <div class="row" role="row"><b role="rowheader">교육</b><span role="cell">현장 동행 위주</span><span role="cell">대표 사례 기록으로 반복 학습</span></div>
+      </div>
+    </section>
+
     <section class="data-section section">
       <div class="section-heading reveal"><h2>센서 데이터에 <br>숙련자의 판단을 더합니다.</h2></div>
       <div class="data-compare reveal">
@@ -708,6 +861,32 @@ footer .copyright{grid-column:1}
       </div>
     </section>
 
+
+    <section class="section kh-record">
+      <div class="section-heading reveal"><h2>기록은 한 장, <br>아홉 칸이면 충분합니다.</h2><p>알람이 울렸거나 순찰 중 이상을 발견한 건만 짧게 남깁니다. 평소 점검 방식은 그대로입니다.</p></div>
+      <div class="kh-record-wrap reveal">
+        <div class="kh-sheet" aria-label="판단 기록 양식 작성 예시">
+          <div class="kh-sheet-head"><strong>판단 기록</strong><span>작성 예시</span></div>
+          <dl>
+            <div><dt>일시</dt><dd>3/12 09:40</dd></div>
+            <div><dt>설비</dt><dd>냉각수 펌프 #2</dd></div>
+            <div><dt>기록 계기</dt><dd>진동 주의 알람</dd></div>
+            <div><dt>운전 조건</dt><dd>정상 부하, 2대 운전</dd></div>
+            <div class="auto"><dt>센서값</dt><dd>진동 4.2 mm/s (예시)</dd></div>
+            <div class="hand"><dt>판단</dt><dd>윤활 부족 가능성</dd></div>
+            <div class="hand"><dt>판단 이유</dt><dd>소음 증가, 윤활 주기 경과</dd></div>
+            <div class="hand"><dt>조치</dt><dd>그리스 보충</dd></div>
+            <div class="auto"><dt>조치 후 결과</dt><dd>진동 2.1 mm/s로 감소 (예시)</dd></div>
+          </dl>
+        </div>
+        <ul class="kh-legend">
+          <li><i class="auto"></i><div><strong>센서가 남기는 값</strong><p>센서값과 추이는 플랫폼 이력에서 그대로 가져옵니다.</p></div></li>
+          <li><i class="hand"></i><div><strong>숙련자가 남기는 판단</strong><p>왜 그렇게 판단했고 무엇을 했는지 한두 줄로 적습니다.</p></div></li>
+          <li><i class="out"></i><div><strong>모이면 기준이 됩니다</strong><p>쌓인 기록을 설비별 판단 기준표와 대응 가이드로 정리합니다.</p></div></li>
+        </ul>
+      </div>
+    </section>
+
     <section id="how" class="difference section">
       <div class="section-heading difference-heading reveal"><h2>숙련자 1명, 핵심 설비 3~5대로 <br>시작합니다.</h2><p>데이터 수집 범위와 운영 일정은 대상 설비와 운전 조건을 확인한 뒤 협의합니다.</p></div>
       <div class="process-flow four reveal" aria-label="추진 4단계">
@@ -715,6 +894,33 @@ footer .copyright{grid-column:1}
         <article><span><svg class="pictogram" aria-hidden="true"><use href="#icon-sensor"/></svg></span><small class="process-step">STEP 02</small><h3>센서 설치 <br>데이터 수집</h3></article>
         <article><span><svg class="pictogram" aria-hidden="true"><use href="#icon-pen"/></svg></span><small class="process-step">STEP 03</small><h3>현장 판단·조치 <br>기록</h3></article>
         <article><span><svg class="pictogram" aria-hidden="true"><use href="#icon-share"/></svg></span><small class="process-step">STEP 04</small><h3>기준 정리 <br>담당자 공유</h3></article>
+      </div>
+    </section>
+
+
+    <section class="section soft kh-pilot">
+      <div class="section-heading reveal"><h2>작게 시작합니다.</h2><p>파일럿 구성(안) · 구성과 견적은 현장 확인 후 제안드립니다.</p></div>
+      <div class="kh-pilot-grid reveal">
+        <div class="kh-pilot-nums">
+          <div><b>1<small>명</small></b><span>숙련자</span></div>
+          <div><b>1<small>명</small></b><span>현장 담당자</span></div>
+          <div><b>3~5<small>대</small></b><span>핵심 설비</span></div>
+        </div>
+        <div class="kh-pilot-out"><small>파일럿이 끝나면 손에 남는 것</small>
+          <ul><li>설비별 판단 기준표 초안</li><li>이상 상황별 대응 가이드 초안</li><li>대표 사례 기록</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section kh-faq">
+      <div class="section-heading reveal"><h2>자주 묻는 질문</h2></div>
+      <div class="faq reveal">
+        <details><summary>숙련자의 기록 부담이 크지 않습니까?</summary><p>알람이 발생했거나 순찰 중 이상을 발견한 건에 한해 판단·이유·조치를 짧게 남깁니다. 평소 점검 방식은 유지합니다.</p></details>
+        <details><summary>가동 중인 설비에 설치할 수 있습니까?</summary><p>배터리형 무선 센서를 설비 표면, 판넬, 배관에 부착하는 방식입니다. 설비별 설치 위치와 운전 정지 필요 여부는 현장 확인 후 안내합니다.</p></details>
+        <details><summary>기준값은 누가 정합니까?</summary><p>설비별 정상 운전 데이터, 제조사 기준, 고객사 안전 절차를 바탕으로 숙련자와 보전 책임자가 검토·승인합니다.</p></details>
+        <details><summary>알림은 어떻게 받습니까?</summary><p>설정한 기준을 넘으면 문자(SMS)와 시스템 알람으로 알려 드립니다.</p></details>
+        <details><summary>기존 시스템과 연동할 수 있습니까?</summary><p>게이트웨이는 Modbus TCP·MQTT를 지원하며 API 연동 사례가 있습니다. 연동 범위는 현장 확인 후 제안합니다.</p></details>
+        <details><summary>센서 배터리는 얼마나 사용합니까?</summary><p>센서 종류와 전송 주기에 따라 다릅니다. 예를 들어 진동센서는 5분 주기 기준 약 8.7년으로 산정됩니다(제조사 기준).</p></details>
       </div>
     </section>
 
