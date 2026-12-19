@@ -2315,10 +2315,9 @@ const CASE_EXTRAS = {
       { t:'공기 온도와 상품 온도의 차이', d:'도어를 열 때마다 공기 온도는 순간적으로 오르지만 상품 온도는 천천히 변합니다. 공기 온도만 보면 오경보가 잦았습니다.' },
       { t:'매장마다 다른 대응', d:'설비 데이터가 매장·장비별로 흩어져 있어 본사가 매장 간 차이를 비교하고 같은 기준으로 대응하기 어려웠습니다.' }
     ],
-    layoutImg: '/images/case/walmart-store-sensor-layout',
-    layoutImgAlt: '매장 콜드체인 센서 배치도 — 입고·워크인·설비실·진열대 7종 측정점',
-    layoutImgW: 1752, layoutImgH: 897,
-    layoutHideList: true,
+    layoutImg: '/images/case/walmart-store-sensor-layout-v2',
+    layoutImgAlt: '매장 콜드체인 센서 배치도 — 입고·워크인·설비실·진열대 7개 측정점',
+    layoutImgW: 1755, layoutImgH: 896,
     layoutLead: '입고 구역에서 워크인 냉장·냉동고, 매장 진열대, 설비실까지 상품이 지나는 길을 따라 측정점을 배치했습니다.',
     layout: [
       { t:'진열대 공기 온도', d:'오픈 쇼케이스·도어형 냉장고의 토출·흡입 공기. 냉기 흐름과 성에·과적재 문제를 찾습니다.' },
