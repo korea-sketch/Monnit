@@ -2247,7 +2247,7 @@ const CASE_EXTRAS = {
       { name:'통합 대시보드', desc:'ANALYTICS' }
     ],
     archNote: '센서 데이터는 외부 인터넷과 분리된 사내 폐쇄망 서버에 수집·저장됩니다. 기준값을 벗어나면 문자(SMS)와 시스템 알람이 즉시 발송되고, 상위 시스템과는 Open API로 연동합니다.',
-    report: '/files/samsung-biologics-case-analysis-report-v2.pdf',
+    report: 'mail',
     reportTitle: '바이오의약품 생산설비 무선 IoT 통합 모니터링 적용 사례 분석',
     reportDesc: '왜 필요했는지부터 구성, 판정 기준, 운영 체계, 성과와 투자 효과, 도입 가이드까지 순서대로 정리한 35쪽 리포트입니다.',
     reportPoints: ['6개 모니터링 영역별 센서 배치와 판정 기준', '알람 체계와 GMP 데이터 무결성', '운영 사례와 투자 효과 산정 방법', '운영 지표 · 역할 분담 · 도입 가이드'],
@@ -2302,7 +2302,7 @@ const CASE_EXTRAS = {
       { name:'통합 대시보드', desc:'ANALYTICS · DCIM' }
     ],
     archNote: '게이트웨이가 센서 데이터를 암호화(MQTTS)해 플랫폼으로 보냅니다. 플랫폼은 서버·스토리지 자체 온도 기록과 시설 센서 데이터를 함께 보고, 기준값을 벗어나면 문자(SMS)와 시스템 알람을 랙 위치와 함께 즉시 발송합니다. 기존 DCIM·BMS와는 API로 연동합니다.',
-    report: '/files/microsoft-datacenter-case-analysis-report.pdf',
+    report: 'mail',
     reportPages: 36,
     reportTitle: '하이퍼스케일 데이터센터 무선 IoT 통합 모니터링 적용 사례 분석',
     reportDesc: '이 프로젝트의 센서 배치, 판정 기준, 운영 루프, 성과와 투자 효과를 자세히 정리한 36쪽 리포트입니다. 전산실 규모별 구성과 유사 현장 도입 체크리스트까지 담았습니다.',
@@ -2359,7 +2359,7 @@ const CASE_EXTRAS = {
       { name:'다매장 대시보드', desc:'ANALYTICS · HACCP' }
     ],
     archNote: '매장마다 설치한 게이트웨이가 센서 데이터를 암호화(MQTTS)해 플랫폼으로 보냅니다. 기준값을 벗어나면 문자(SMS)와 시스템 알람이 설비 위치와 함께 매장 담당자에게 즉시 발송되고, 온도 기록은 HACCP 양식으로 자동 저장됩니다. 재고·설비 관리 시스템과는 API로 연동합니다.',
-    report: '/files/walmart-retail-cold-chain-case-analysis-report.pdf',
+    report: 'mail',
     reportPages: 38,
     reportTitle: '리테일 매장 콜드체인 무선 IoT 모니터링 적용 사례 분석',
     reportDesc: '이 프로젝트의 매장 센서 배치, 판정 기준, 다매장 운영 체계, 성과와 투자 효과를 자세히 정리한 38쪽 리포트입니다. 매장 규모별 구성과 유사 매장 도입 체크리스트까지 담았습니다.',
@@ -2625,8 +2625,8 @@ function caseReportForm(id, c, x){
           <label><span>연락처 *</span><input type="tel" name="phone" placeholder="010-0000-0000" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
           <label><span>이메일 *</span><input type="email" name="email" placeholder="name@company.com" autocomplete="email" maxlength="100" required></label>
           <label class="cr-consent"><input type="checkbox" name="agree" required><span>자료 발송 및 문의 처리를 위한 개인정보 수집 · 이용에 동의합니다. (필수)</span></label>
-          <button type="submit" class="cr-submit" style="background:${c.accentText};color:#0B1426">리포트 PDF 받기 <span aria-hidden="true">↓</span></button>
-          <p class="cr-note">입력하신 정보는 자료 발송과 상담 목적으로만 사용됩니다. · <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
+          <button type="submit" class="cr-submit" style="background:${c.accentText};color:#0B1426">이메일로 리포트 받기 <span aria-hidden="true">→</span></button>
+          <p class="cr-note">다운로드 링크는 입력하신 이메일로 보내 드립니다. 실제 사용하시는 업무용 이메일을 적어 주세요. 입력하신 정보는 자료 발송과 상담 목적으로만 사용됩니다. · <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
         </form>
       </div>
     </section>`;
@@ -2641,8 +2641,15 @@ function bindCaseReportForm(id, c, x){
   const note = form.querySelector('.cr-note'), noteHTML = note.innerHTML;
   const warn = (m, el) => { note.textContent = m; note.style.color = '#FF8A80'; if (el) el.focus(); };
   const download = () => { const a = document.createElement('a'); a.href = PDF_URL; a.download = PDF_NAME; document.body.appendChild(a); a.click(); a.remove(); };
-  let opened = false;
+  let opened = false, MAILED = false;
   form.addEventListener('focusin', () => { if (opened) return; opened = true; try { (window.dataLayer = window.dataLayer || []).push({ event:'monnit_form_open', form_name:PAGE }); } catch(e){} });
+  /* 이메일 전용 게이트 (2026-12-19) — 링크는 입력한 이메일로만 간다. 아무 주소나 적으면 받을 수 없다.
+     서버(_docmap)에 등록되지 않은 자료(not_ready)만 예전처럼 바로 내려받는다. */
+  const mailGate = () => fetch(PW_MAIL_URL || '/api/fn/sendpw', { method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ token:PW_MAIL_TOKEN, title:String(x.reportTitle||'').replace(/<[^>]*>/g,''), email:g0('email'), company:g0('company'), name:g0('name'), phone:g0('phone'), mailOnly:true }) })
+    .then(r => r.json().catch(() => ({})).then(j => ({ status:r.status, j })))
+    .catch(() => ({ status:0, j:{} }));
+  const g0 = k => String(new FormData(form).get(k)||'').trim();
   form.addEventListener('submit', ev => {
     ev.preventDefault();
     const btn = form.querySelector('button[type=submit]'); if (btn.disabled) return;
@@ -2667,11 +2674,20 @@ function bindCaseReportForm(id, c, x){
     };
     const ML = window.MonnitLead;
     try { if (ML) ML.build('doc_request', PAGE, '사례 분석 리포트 — ' + g('company'), payload); else { payload['접점'] = PAGE; payload['유입 페이지'] = String(location.href).split('#')[0]; } } catch(e){}
-    const label = btn.innerHTML; btn.disabled = true; btn.textContent = '확인 중…'; btn.style.opacity = '.7';
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = '메일 보내는 중…'; btn.style.opacity = '.7';
+    const restore = () => { btn.disabled = false; btn.innerHTML = label; btn.style.opacity = ''; };
     const success = via => {
       try { if (ML) { if (via === 'browser') ML.setNotified(true); if (via === 'mail') ML.recordPending(payload); else ML.track('doc_request', { page:PAGE, interest:title }); } } catch(e){}
       try { (window.dataLayer = window.dataLayer || []).push({ event:'lead_submit', form_name:PAGE, lead_type:'doc_request' }); } catch(e){}
       const done = document.createElement('div'); done.className = 'cr-form cr-done'; done.setAttribute('role','status'); done.tabIndex = -1;
+      if (MAILED) {
+        done.innerHTML = '<h4>이메일로 리포트를 보냈습니다</h4><p></p><p class="cr-note" style="margin-top:10px"></p>';
+        const ps = done.querySelectorAll('p');
+        ps[0].textContent = g('company') + ' · ' + g('name') + ' 님, ' + g('email') + ' 로 다운로드 링크를 보내 드렸습니다. 링크는 3일 동안 열 수 있습니다.';
+        ps[1].textContent = '메일이 보이지 않으면 스팸함을 확인해 주세요. 주소를 잘못 적으셨다면 페이지를 새로고침한 뒤 다시 신청해 주세요.';
+        form.replaceWith(done); done.focus({ preventScroll:true });
+        return;
+      }
       done.innerHTML = '<h4>신청이 완료되었습니다</h4><p></p><a class="cr-submit" style="background:' + c.accentText + ';color:#0B1426" href="' + PDF_URL + '" download="' + PDF_NAME + '">리포트 PDF 다운로드 <span aria-hidden="true">↓</span></a>';
       done.querySelector('p').textContent = g('company') + ' · ' + g('name') + ' 님, 다운로드가 곧 시작됩니다. 시작되지 않으면 아래 버튼을 눌러 주세요. 남겨 주신 내용은 담당자가 확인한 뒤 연락드립니다.';
       form.replaceWith(done); done.focus({ preventScroll:true });
@@ -2697,9 +2713,17 @@ function bindCaseReportForm(id, c, x){
         .then(r => r.json().then(j => r.ok && !!j.success).catch(() => r.ok))
         .then(ok => { ok ? success('browser') : web3(); }).catch(web3);
     };
-    (ML && ML.submit ? Promise.resolve().then(() => { ML.setNotified(false); return ML.submit(payload); }).catch(() => false) : Promise.resolve(false))
+    const record = () => (ML && ML.submit ? Promise.resolve().then(() => { ML.setNotified(false); return ML.submit(payload); }).catch(() => false) : Promise.resolve(false))
       .then(served => { served ? success('server') : viaBrowser(); })
-      .finally(() => { if (document.body.contains(btn)) { btn.disabled = false; btn.innerHTML = label; btn.style.opacity = ''; } });
+      .finally(() => { if (document.body.contains(btn)) restore(); });
+    if (LOCAL) return record();
+    mailGate().then(({ status, j }) => {
+      if (j && j.ok && j.mailOnly) { MAILED = true; payload['자료 발송'] = '이메일 링크 발송(' + g('email') + ')'; return record(); }
+      if (status === 404 && j && j.error === 'not_ready') return record();   /* 서버에 없는 자료 — 예전 방식 */
+      restore();
+      if (j && j.error === 'bad_email') return warn((j.message || '이메일 주소를 확인해 주세요.') + (j.suggest ? ' (혹시 ' + j.suggest + ' 인가요?)' : ''), form.querySelector('[name=email]'));
+      warn((j && j.message) || '메일을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-2088-1454 로 연락 주세요.');
+    });
   });
 }
 
