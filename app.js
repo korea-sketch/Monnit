@@ -2247,7 +2247,7 @@ const CASE_EXTRAS = {
       { name:'통합 대시보드', desc:'ANALYTICS' }
     ],
     archNote: '센서 데이터는 외부 인터넷과 분리된 사내 폐쇄망 서버에 수집·저장됩니다. 기준값을 벗어나면 문자(SMS)와 시스템 알람이 즉시 발송되고, 상위 시스템과는 Open API로 연동합니다.',
-    report: '/files/samsung-biologics-case-analysis-report.pdf',
+    report: '/files/samsung-biologics-case-analysis-report-v2.pdf',
     reportTitle: '바이오의약품 생산설비 무선 IoT 통합 모니터링 적용 사례 분석',
     reportDesc: '왜 필요했는지부터 구성, 판정 기준, 운영 체계, 성과와 투자 효과, 도입 가이드까지 순서대로 정리한 35쪽 리포트입니다.',
     reportPoints: ['6개 모니터링 영역별 센서 배치와 판정 기준', '알람 체계와 GMP 데이터 무결성', '운영 사례와 투자 효과 산정 방법', '운영 지표 · 역할 분담 · 도입 가이드'],
