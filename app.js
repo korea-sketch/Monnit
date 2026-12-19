@@ -2249,8 +2249,9 @@ const CASE_EXTRAS = {
     archNote: '센서 데이터는 외부 인터넷과 분리된 사내 폐쇄망 서버에 수집·저장됩니다. 기준값을 벗어나면 문자(SMS)와 시스템 알람이 즉시 발송되고, 상위 시스템과는 Open API로 연동합니다.',
     report: '/files/samsung-biologics-case-analysis-report.pdf',
     reportTitle: '바이오의약품 생산설비 무선 IoT 통합 모니터링 적용 사례 분석',
-    reportDesc: '이 프로젝트의 구성, 도입 단계, 성과와 투자 효과를 자세히 정리한 40쪽 리포트입니다. 폐쇄망 서버 구성, 영역별 설계, 운영 체계와 유사 현장 체크리스트까지 담았습니다.',
-    reportPoints: ['모니터링 영역별 센서 구성 · 고장 모드 · 판정 기준', '알람 체계와 GMP 데이터 무결성', '투자 효과와 ROI 산정 방법', '운영 KPI와 도입 체크리스트']
+    reportDesc: '왜 필요했는지부터 구성, 판정 기준, 운영 체계, 성과와 투자 효과, 도입 가이드까지 순서대로 정리한 35쪽 리포트입니다.',
+    reportPoints: ['6개 모니터링 영역별 센서 배치와 판정 기준', '알람 체계와 GMP 데이터 무결성', '운영 사례와 투자 효과 산정 방법', '운영 지표 · 역할 분담 · 도입 가이드'],
+    reportPages: 35
   },
   'microsoft': {
     context: '하이퍼스케일 데이터센터는 서버 밀도가 높아질수록 냉각과 전력이 운영비의 큰 몫을 차지합니다. 같은 전산실 안에서도 랙 위치에 따라 열 부하가 달라, 공조기 기준 온도만으로는 서버가 실제로 빨아들이는 공기 상태를 알 수 없었습니다. 장비 자체 로그와 시설 데이터도 시스템마다 따로 있어, 장애가 어디서 시작됐는지 찾는 데 시간이 걸렸습니다.',
@@ -2462,7 +2463,7 @@ const CASE_EXTRAS_EN = {
     ],
     archNote: 'Sensor data is collected and stored on an on-premise server in a closed network, separated from the internet. When a threshold is crossed, SMS and system alarms go out at once, and higher-level systems connect through the Open API.',
     reportTitle: 'Wireless IoT Integrated Monitoring of Biopharmaceutical Production Equipment: Case Analysis',
-    reportDesc: 'A 40-page report detailing this project\'s configuration, closed-network server, area-by-area design, operating model, results and return on investment, with a checklist for similar sites.',
+    reportDesc: 'A 35-page report walking through why the project was needed, its configuration, judgement criteria, operating model, results, return on investment and an adoption guide.',
     reportPoints: ['Sensors by monitoring area, failure modes and criteria', 'Alarm design and GMP data integrity', 'Return on investment and how to calculate it', 'Operating KPIs and adoption checklist']
   },
   'microsoft': {
