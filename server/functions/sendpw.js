@@ -11,7 +11,7 @@
  *    BREVO_API_KEY : 안내 메일 발송 (없으면 메일만 건너뛰고 다운로드는 정상)
  *    DL_SECRET     : 링크 서명 키 (없으면 코드 기본값 사용 — 운영에서는 설정 권장)
  */
-const { lookup, secret, TTL_MS, norm, siteBase } = require('./_docmap');
+const { lookup, secret, TTL_MS, MAIL_TTL_MS, norm, siteBase } = require('./_docmap');
 const VALID = require('../../valid.js').MonnitValid;
 const { guard, ipOf } = require('./_guard');   /* 경쟁사 차단 (2026-09-16) */
 
@@ -184,13 +184,19 @@ exports.handler = async (event) => {
 
     const base = siteBase(event.headers && (event.headers.origin || event.headers.referer));
 
+    /* ── 이메일 전용 (2026-12-19) ─────────────────────────────────────
+       mailOnly 면 링크를 브라우저에 돌려주지 않고 입력한 이메일로만 보낸다.
+       아무 주소나 적으면 자료를 받을 수 없다. 메일함에서 열어야 하므로 유효시간은 3일. */
+    const mailOnly = d.mailOnly === true;
+    const ttl = mailOnly ? MAIL_TTL_MS : TTL_MS;
+
     /* ── 이 조회를 통과해야만 주소가 밖으로 나간다 ── */
     const items = [];
     for (const t of titles) {
       const hit = lookup(t);
       if (!hit) continue;                        /* 등록 안 된 제목은 건너뛴다 */
       const [file, dlname] = hit;
-      const exp = Date.now() + TTL_MS;
+      const exp = Date.now() + ttl;
       const u = '/api/fn/getdoc?f=' + encodeURIComponent(file) +
                 '&e=' + exp + '&s=' + sign(file, exp) + '&n=' + encodeURIComponent(dlname);
       items.push({ title: t, url: u, abs: base + u });
@@ -231,8 +237,23 @@ exports.handler = async (event) => {
       '문의: korea@monnit.com · 02-2088-1454\n\n' +
       '감사합니다.\nMonnit Korea 드림';
 
-    const body    = isConsult ? consultBody({ company, name: person, abs, slots }) : plainBody;
-    const subject = isConsult ? consultSubject(slots)
+    const head = (company ? company + '\n' : '') + (person ? person + ' 님께\n' : '');
+    const mailOnlyBody =
+      (head ? head + '\n' : '') +
+      '안녕하십니까. 모넷코리아입니다.\n' +
+      '요청하신 자료를 보내 드립니다.\n\n' +
+      '■ 자료     : ' + title + ' (PDF)\n' +
+      '■ 다운로드 : ' + abs + '\n' +
+      '■ 유효시간 : 메일 발송 후 3일 (만료 시 사이트에서 다시 신청해 주세요)\n\n' +
+      '귀사 현장에 맞춘 구성과 투자 효과 검토가 필요하시면 이 메일에 회신해 주십시오.\n\n' +
+      '감사합니다.\n모넷코리아 드림\n\n' +
+      '서울 서초구 효령로 380, 2층\n' +
+      'T. 02-2088-1454 | korea@monnit.com | monnit.co.kr';
+
+    const body    = mailOnly ? mailOnlyBody
+                  : isConsult ? consultBody({ company, name: person, abs, slots }) : plainBody;
+    const subject = mailOnly ? '[모넷코리아] 요청하신 자료를 보내 드립니다 — ' + title
+                  : isConsult ? consultSubject(slots)
                               : '[Monnit Korea] 제안서 다운로드 안내 — ' + title;
 
     let mailed = false;
@@ -256,6 +277,12 @@ exports.handler = async (event) => {
         mailed = (r.status === 201);
       }
     } catch (e) { /* 메일 실패가 다운로드를 막지 않는다 */ }
+
+    /* 이메일 전용은 주소를 절대 돌려주지 않는다. 메일이 안 나갔으면 실패로 알린다. */
+    if (mailOnly) {
+      if (!mailed) return reply(502, { ok: false, error: 'mail_failed', message: '메일을 보내지 못했습니다. 이메일 주소를 확인하시거나 02-2088-1454 로 연락 주세요.' });
+      return reply(200, { ok: true, mailed: true, mailOnly: true });
+    }
 
     /* url 은 예전 응답 그대로 둔다 — 기존 페이지들이 이 필드만 읽는다.
        urls 는 여러 건을 신청했을 때 나머지를 받아 가는 새 필드다. */

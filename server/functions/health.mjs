@@ -36,11 +36,28 @@ const PAGES = [
   /* 2026-12-10 — SCADA·HMI AI 예지보전 랜딩. 1MB 단일 HTML 이라 배포가 잘리면 폼·리드 스크립트가 조용히 사라진다. */
   { path: '/promo/scada/',     name: '프로모션 랜딩(SCADA AI 예지보전)',
     must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_scada'] },
+  { path: '/promo/fab-utility/', name: '프로모션 랜딩(팹 유틸리티 AI 예지보전)',
+    must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_fab_utility'] },
+  /* 2026-12-22 — 직링크 전용 단독 랜딩 4종(바이오·공장·보험·공조). /promo/knowhow 는 /factory/ 로 이동.
+     noindex 가 빠지면 홈에서 숨긴 페이지가 검색에 노출되므로 함께 확인한다. 리포트 PDF 경로가 빠져도 빨간불. */
+  { path: '/bio/',             name: '단독 랜딩(바이오 사례 리포트)',
+    must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_pharma', 'noindex', '/files/bio-cdmo-case-analysis-report.pdf'] },
+  { path: '/factory/',         name: '단독 랜딩(공장장 노하우 데이터 승계)',
+    must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_knowhow', 'noindex', '/files/knowhow-retention-sensor-proposal.pdf'] },
+  { path: '/insurance/',       name: '단독 랜딩(보험업 IoT 리포트)',
+    must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_insurance', 'noindex', '/files/insurance-iot-data-case-report.pdf'] },
+  { path: '/hvac/',            name: '단독 랜딩(HVAC 적용 사례 리포트)',
+    must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_hvac', 'noindex', '/files/hvac-case-analysis-report.pdf'] },
+  { path: '/files/bio-cdmo-case-analysis-report.pdf', name: '바이오 리포트 PDF', must: [], binary: true },
+  { path: '/files/knowhow-retention-sensor-proposal.pdf', name: '공장 제안서 PDF', must: [], binary: true },
+  { path: '/files/insurance-iot-data-case-report.pdf', name: '보험 리포트 PDF', must: [], binary: true },
+  { path: '/files/hvac-case-analysis-report.pdf', name: 'HVAC 리포트 PDF', must: [], binary: true },
   /* 2026-10-02 추가 — 긴급 경보 알리미 광고 랜딩 · 맞춤 제안서 */
   { path: '/promo/alarm/',     name: '광고 랜딩(긴급 경보 알리미)', must: ['taBuilderForm', 'monnit-send.js', 'GTM-T8H73VW'] },
   { path: '/proposal/',        name: '맞춤 제안서',          must: ['id="ppRoot"', 'id="ppCta"', 'GTM-T8H73VW'] },
-  /* 2026-11-16 — 맞견적(견적서 올리기). 올리기 칸·신청 폼·화면 스크립트 중 하나라도 빠지면 빨간불 */
-  { path: '/match/',           name: '맞견적(견적 비교)',    must: ['id="file"', 'id="inq"', '/js/match.js', 'GTM-T8H73VW'] },
+  /* 2026-12-17 — 바로견적(항목 선택 → 견적서 메일). 항목 목록·보내기 버튼·화면 스크립트·리드 스크립트 중 하나라도 빠지면 빨간불
+     (2026-11-16 맞견적 기준 id="file"·id="inq"·/js/match.js 는 새 페이지에 없어 늘 「깨짐」으로 잡혔다) */
+  { path: '/match/',           name: '바로견적',            must: ['id="itemList"', 'id="sendBtn"', '/js/match-quote.js', 'monnit-lead.js', 'GTM-T8H73VW'] },
   /* 2026-10-04 — 메일·제안서가 쓰는 이미지가 배포에서 빠져도 아무도 몰랐다(메일 로고 깨짐). 파일이 실제로 뜨는지 본다 */
   { path: '/assets/brand/monnit-korea-white-480.png', name: '메일 로고 이미지', must: [], binary: true },
   { path: '/email/images/case-fire.jpg',              name: '알리미 메일 이미지', must: [], binary: true },

@@ -139,6 +139,14 @@
 /promo-scada             /promo/scada/                    301
 /promotions/scada        /promo/scada/                    301
 /scada                   /promo/scada/                    301
+
+# 팹 유틸리티 AI 예지보전 제안서 랜딩 (2026-12-17)
+/promo/fab-utility       /promo/fab-utility/index.html   200
+/promo/fab-utility/      /promo/fab-utility/index.html   200
+/promo-fab-utility.html  /promo/fab-utility/              301!
+/promo-fab-utility       /promo/fab-utility/              301
+/promotions/fab-utility  /promo/fab-utility/              301
+/fab-utility             /promo/fab-utility/              301
 /remote-monitoring       /promo/remote/                   301
 
 # 맞견적(MatchQuote) — 타사 견적서를 같은 조건의 모넷 구성으로 바꿔 비교 (2026-11-16)
@@ -147,6 +155,52 @@
 /quote-match             /match/                          301
 /quote-compare           /match/                          301
 /compare                 /match/                          301
+
+# ── 직링크 전용 단독 랜딩 4종 (2026-12-22) ─────────────────────────────
+# 바이오(/bio) · 공장(/factory) · 보험(/insurance) · 공조(/hvac)
+# 홈·메뉴·푸터·/promotions·사이트맵·llms.txt 어디에도 링크 없음, 검색 색인 차단(페이지 메타 + _headers + site-rules.toml).
+# 접수·PDF·추적만 사이트 공용 기능(/api/lead, monnit-lead.js, GTM·GA4·메타 픽셀)에 연결.
+# 옛 주소는 301! (강제) — promo/knowhow/index.html 같은 파일이 남아 있어도 새 주소로 보냅니다. 쿼리(UTM)는 그대로 넘어갑니다.
+# ※ 반드시 아래 /promo/* 와일드카드보다 위에 있어야 합니다.
+/bio                         /bio/index.html           200
+/bio/                        /bio/index.html           200
+/promo/pharma                /bio/                     301!
+/promo/pharma/               /bio/                     301!
+/promo/pharma/index.html     /bio/                     301!
+/promo-pharma.html           /bio/                     301!
+/promo-pharma                /bio/                     301!
+/promotions/pharma           /bio/                     301!
+/pharma                      /bio/                     301!
+/factory                     /factory/index.html       200
+/factory/                    /factory/index.html       200
+/promo/knowhow               /factory/                 301!
+/promo/knowhow/              /factory/                 301!
+/promo/knowhow/index.html    /factory/                 301!
+/promo-knowhow.html          /factory/                 301!
+/promo-knowhow               /factory/                 301!
+/promotions/knowhow          /factory/                 301!
+/knowhow                     /factory/                 301!
+/insurance                   /insurance/index.html     200
+/insurance/                  /insurance/index.html     200
+/promo/insurance             /insurance/               301!
+/promo/insurance/            /insurance/               301!
+/promo/insurance/index.html  /insurance/               301!
+/promo-insurance.html        /insurance/               301!
+/promo-insurance             /insurance/               301!
+/promotions/insurance        /insurance/               301!
+/hvac                        /hvac/index.html          200
+/hvac/                       /hvac/index.html          200
+/promo/hvac                  /hvac/                    301!
+/promo/hvac/                 /hvac/                    301!
+/promo/hvac/index.html       /hvac/                    301!
+/promo-hvac.html             /hvac/                    301!
+/promo-hvac                  /hvac/                    301!
+/promotions/hvac             /hvac/                    301!
+
+# 웨비나 무료 참석권 (2026-12-15) — 직링크 전용 · 홈/메뉴/푸터/사이트맵 비노출 · 검색 색인 차단
+# ※ 반드시 아래 /promo/* 와일드카드보다 위에 있어야 합니다.
+/promo/webinar           /promo/webinar/index.html       200
+/promo/webinar/          /promo/webinar/index.html       200
 
 # 프로모션 랜딩: 깔끔한 URL(/promo/fire) → 범용 정적 페이지로 rewrite (주소는 그대로 유지)
 /promo/*  /promo.html?id=:splat  200

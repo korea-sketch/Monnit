@@ -41,7 +41,24 @@ const MAP = {
      광고로 데려온 방문자가 익명으로 가져가고 아무 기록도 남지 않았다.
      다른 제안서 20종과 같은 게이트(sendpw → getdoc)로 통일한다. */
   '무선센서 Modbus 연동 백서'
-      : ['modbus-integration-whitepaper.pdf', '무선센서_Modbus_연동_백서_MonnitKorea.pdf']
+      : ['modbus-integration-whitepaper.pdf', '무선센서_Modbus_연동_백서_MonnitKorea.pdf'],
+
+  /* ── 도입사례 상세(/case/*) 사례 분석 리포트 · 2026-12-19 ──
+     예전에는 /files/ 공개 주소로 바로 내려받게 했다. 아무 이메일이나 적어도 받아 가서
+     이메일로만 링크를 보내도록 바꿨다(sendpw mailOnly). 왼쪽 제목은 app.js CASE_EXTRAS
+     reportTitle 과 같아야 한다. 영문 제목도 같은 파일로 연결한다. */
+  '바이오의약품 생산설비 무선 IoT 통합 모니터링 적용 사례 분석'
+      : ['case-samsung-biologics.pdf',    '모넷코리아_바이오의약품_생산설비_사례분석_리포트.pdf'],
+  'Wireless IoT Integrated Monitoring of Biopharmaceutical Production Equipment: Case Analysis'
+      : ['case-samsung-biologics.pdf',    'MonnitKorea_Biopharma_Case_Analysis_Report.pdf'],
+  '하이퍼스케일 데이터센터 무선 IoT 통합 모니터링 적용 사례 분석'
+      : ['case-microsoft-datacenter.pdf', '모넷코리아_하이퍼스케일_데이터센터_사례분석_리포트.pdf'],
+  'Wireless IoT Integrated Monitoring of a Hyperscale Data Center: Case Analysis'
+      : ['case-microsoft-datacenter.pdf', 'MonnitKorea_Data_Center_Case_Analysis_Report.pdf'],
+  '리테일 매장 콜드체인 무선 IoT 모니터링 적용 사례 분석'
+      : ['case-walmart-retail.pdf',       '모넷코리아_리테일_콜드체인_사례분석_리포트.pdf'],
+  'Wireless IoT Monitoring of the Retail Store Cold Chain: Case Analysis'
+      : ['case-walmart-retail.pdf',       'MonnitKorea_Retail_Cold_Chain_Case_Analysis_Report.pdf']
 };
 
 /* 제목 표기 흔들림(가운뎃점·공백·대소문자) 흡수 */
@@ -66,6 +83,7 @@ exports.secret = () => process.env.DL_SECRET ||
     .update('monnit-dl-link').digest('hex');
 Object.defineProperty(exports, 'SECRET', { enumerable: true, get: exports.secret });
 exports.TTL_MS = 10 * 60 * 1000;   /* 링크 유효시간 10분 */
+exports.MAIL_TTL_MS = 3 * 24 * 60 * 60 * 1000;   /* 이메일 전용 링크 유효시간 3일 (2026-12-19) */
 
 /* 메일에 넣을 사이트 주소 — 요청 머리글(Origin·Referer)을 그대로 믿지 않는다 (2026-09-17)
    예전에는 Origin 을 그대로 썼다. 페이지에 박힌 토큰으로 누구나 함수를 부를 수 있으므로,

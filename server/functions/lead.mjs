@@ -10,6 +10,7 @@ import { sendAlarmReply } from './_alarmmail.mjs';
 import { sendSupportAck } from './_supportmail.mjs';   /* 모니 기술지원 접수 확인 메일 — 고객에게 (2026-10-20) */
 import { routeLead } from './_route.mjs';
 import { sendLeadAck } from './_leadack.mjs';   /* 그 밖의 모든 문의·프로모션 신청 — 고객 접수 확인 메일 (2026-12-10) */
+import { isQuickQuote, annotateQuickQuote, sendQuickQuote } from './_quickquote.mjs';   /* 바로견적(/match/) — 서버가 견적을 계산해 고객 메일로 (2026-12-16) */
 import { recordQuote, sendMallAck, pushQuote } from './_mall.mjs';   /* IoT몰·제품몰 견적 — 몰 원장 · 고객 접수 확인 메일 (2026-11-04) */   /* 담당자별 배분 — 일반 1015@ · 예약 msk8206@ (2026-10-13) */
 import _valid from '../../valid.js';
 import _guard from './_guard.js';   /* 경쟁사 차단 (2026-09-16) */
@@ -120,6 +121,23 @@ export default async (req) => {
       sid: (String(req.headers.get('cookie') || '').match(/(?:^|;\s*)mk_sid=([a-z0-9]{6,16})/i) || [])[1] || ''
     };
 
+    /* ── 바로견적 (2026-12-17) — 원장(ops)·먼데이에 무엇을 얼마에 요청했는지 남긴다.
+       화면이 보내는 값에는 「관심분야」·「문의 사항」이 없어 원장과 보드에 접점(quick_quote)만 남고
+       구성·금액이 비어 있었다. 견적은 서버가 계산한 값만 쓴다(화면에는 단가가 없다). */
+    if (isQuickQuote(lead, p)) {
+      const _q = annotateQuickQuote(p);
+      lead.interest = '바로견적';
+      if (!lead.asset) lead.asset = pick(p, ['건물용도']);
+      lead.memo = [
+        pick(p, ['모니터링구성']) ? '구성: ' + pick(p, ['모니터링구성']) : '',
+        ['현장수', '게이트웨이', '플랫폼', '설치'].map(k => pick(p, [k])).filter(Boolean).join(' · '),
+        _q ? `견적 금액: ${p['견적금액(견적가·VAT 별도)']} (VAT 포함 ${p['견적금액(VAT 포함)']})${_q.partial ? ' — 담당자 확인 항목 제외' : ''}` : '',
+        pick(p, ['희망예산']) ? '희망 예산: ' + pick(p, ['희망예산']) : '',
+        pick(p, ['추가할인상담']) ? '추가 할인 상담 요청' : ''
+      ].filter(Boolean).join('\n').slice(0, 1200);
+      if (_q) lead.quote = { supply: _q.supply, total: _q.total, sensors: _q.count, partial: !!_q.partial };
+    }
+
     /* ── 테스트 접수 분리 (2026-09-18) ────────────────────────────────
        자동 테스트가 만든 가짜 접수는 실제 문의와 섞이면 안 된다.
        다만 「원장에서 아예 빼는 것」과 「집계·보드에서 빼는 것」을 구분한다.
@@ -166,6 +184,9 @@ export default async (req) => {
       if (globalThis.__MNK_WAIT_UNTIL) globalThis.__MNK_WAIT_UNTIL(job2); else await job2;
     }
 
+    /* 바로견적 — 담당자 알림·먼데이에 견적 금액이 보이도록 먼저 계산해 덧붙인다 (2026-12-16) */
+    const _isQQ = isQuickQuote(lead, p);
+    if (_isQQ) annotateQuickQuote(p);
     const id = lead.ts + '|' + (lead.email || lead.phone || lead.company || '');
 
     /* 접수 한 건에 두 가지가 같이 일어난다. 하나가 실패해도 나머지는 진행한다.
@@ -222,7 +243,7 @@ export default async (req) => {
       if (rv && rv.kind === 'proposal' && !_wantMail) return { ok: true, via: 'ops', held: true };
       return notify(lead, p);
     });
-    let _leadAck = null;
+    let _leadAck = null, _qqMail = null;
     const [_notified, _board, _reply, _routed, _ack] = await Promise.allSettled([
       _notifyP,
       /* 기술지원 접수도 리드 원장(Lead CRM)에 함께 — 「리드 원장만 보면 모든 리드」 (2026-10-28). 기술지원 보드도 그대로 */
@@ -233,8 +254,10 @@ export default async (req) => {
       sendMallAck(lead, p),
       pushQuote(_mallRec),   /* 견적시스템에 「견적 대기」 견적서 자동 작성 */
       /* 접수 확인 메일 (2026-12-10) — 위 고객 메일(알리미·기술지원·몰·가이드·제안서)이 없는 접수에만 나간다. _leadack.mjs 참고 */
-      sendLeadAck(lead, p, { origin: _origin })
-    ]).then(a => { _leadAck = a[7]; return a; });
+      sendLeadAck(lead, p, { origin: _origin }),
+      /* 바로견적 견적서 메일 (2026-12-16) — 바로견적 접수에만. _quickquote.mjs 참고 */
+      _isQQ ? sendQuickQuote(lead, p, { origin: _origin }) : Promise.resolve(null)
+    ]).then(a => { _leadAck = a[7]; _qqMail = a[8]; return a; });
     try {
       const bv = (_board && _board.status === 'fulfilled') ? _board.value : null;
       if (_support) await append('ops', 'route-' + monthKey(safeTs(body.ts)), {
@@ -246,6 +269,12 @@ export default async (req) => {
       const av = (_ack && _ack.status === 'fulfilled') ? _ack.value : null;
       if (av && av.kind) await append('ops', 'automail-' + monthKey(safeTs(body.ts)), {
         ts: lead.ts, email: lead.email, product: 'support-ack:' + av.kind, sent: !!av.sent, note: av.skipped || av.error || ''
+      });
+    } catch (e) { /* 관측용 */ }
+    try {
+      const qv = (_qqMail && _qqMail.status === 'fulfilled') ? _qqMail.value : null;
+      if (qv) await append('ops', 'automail-' + monthKey(safeTs(body.ts)), {
+        ts: lead.ts, email: lead.email, product: 'quick-quote' + (qv.no ? ':' + qv.no : ''), sent: !!qv.sent, note: qv.skipped || qv.error || ''
       });
     } catch (e) { /* 관측용 */ }
     try {

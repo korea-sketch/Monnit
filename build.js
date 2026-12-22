@@ -40,7 +40,7 @@ const path = require('path');
   scan(FN);
   scan(path.join(__dirname, 'server', 'lib'));
   scan(path.join(__dirname, 'server', 'edge'));
-  const pages = ['index.html', 'promo-consulting.html', 'promo-modbus.html', 'promo-proposal.html', 'promo-alarm.html', 'promo-residence.html', 'promo-remote.html', 'promo-scada.html', 'promo.html', 'visit.html', 'promo/temperature/index.html'];
+  const pages = ['index.html', 'promo-consulting.html', 'promo-modbus.html', 'promo-proposal.html', 'promo-alarm.html', 'promo-residence.html', 'promo-remote.html', 'promo-scada.html', 'promo-fab-utility.html', 'bio/index.html', 'factory/index.html', 'insurance/index.html', 'hvac/index.html', 'promo.html', 'visit.html', 'promo/temperature/index.html', 'promo/webinar/index.html'];
   for (const pg of pages) {
     const f = path.join(__dirname, pg);
     if (!exists(f)) { missing.push('(페이지 없음) ' + pg); continue; }
@@ -558,7 +558,9 @@ function page({ slug, title, desc, h1, bodyHtml, jsonld, image }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
-${image ? `<meta property="og:image" content="${image}">` : ''}
+<meta property="og:image" content="${image || SITE + '/images/img-41.jpg'}">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:site_name" content="Monnit Korea">
 <meta name="robots" content="index,follow">
 ${jsonld ? '<script type="application/ld+json">' + JSON.stringify(jsonld) + '</script>' : ''}
@@ -997,6 +999,10 @@ const promoPages = [];   // sitemap 용
   fs.copyFileSync(source, path.join(targetDir, 'index.html'));
 })();
 
+/* /promo/webinar — 웨비나 무료 참석권 (2026-12-15).
+   직링크 전용 — 실제 파일(promo/webinar/index.html)을 직접 둡니다(사본 생성 없음).
+   홈·메뉴·푸터·/promotions·sitemap·llms.txt 어디에도 넣지 마세요. 색인 차단은 페이지 메타 + _headers + site-rules.toml. */
+
 /* /promo/modbus — Modbus 구성 제안 랜딩.
    2026-09-09 에는 광고 직링크 전용(noindex)이었으나, /promotions 목록에 올리면서
    색인 대상으로 바꿉니다. 실제 파일이 있어야 서버가 /promo/* 와일드카드보다
@@ -1030,6 +1036,22 @@ const promoPages = [];   // sitemap 용
   fs.mkdirSync(targetDir, { recursive: true });
   fs.copyFileSync(source, path.join(targetDir, 'index.html'));
 })();
+
+/* /promo/fab-utility — 팹 유틸리티 AI 예지보전 제안서 랜딩 (2026-12-17).
+   SCADA 랜딩과 같은 단독 광고 랜딩 — /promotions 목록·홈 배너에는 넣지 않음, 사이트맵·llms.txt 색인 대상.
+   원본은 promo-fab-utility.html, 이미지는 /images/promo-fab-utility/, 제안서 PDF 는 /files/fab-utility-ai-pdm-proposal.pdf. */
+(function buildFabUtilityPromoAlias() {
+  const source = path.join(__dirname, 'promo-fab-utility.html');
+  if (!fs.existsSync(source)) return;
+  const targetDir = path.join(__dirname, 'promo', 'fab-utility');
+  fs.mkdirSync(targetDir, { recursive: true });
+  fs.copyFileSync(source, path.join(targetDir, 'index.html'));
+})();
+
+/* 직링크 전용 단독 랜딩 4종 (2026-12-22) — /bio · /factory · /insurance · /hvac.
+   실제 파일(bio/index.html 등)을 직접 둡니다(사본 생성 없음). 접수·PDF·추적만 공용 기능에 연결.
+   홈·메뉴·푸터·/promotions·sitemap·llms.txt 어디에도 넣지 마세요. 색인 차단은 페이지 메타 + _headers + site-rules.toml.
+   /promo/knowhow(옛 공장장 노하우 랜딩)는 /factory/ 로 301! — promo-knowhow.html·promo/knowhow/ 는 지웠습니다(사본 생성도 중단). */
 
 (function buildAlarmPromoAlias() {
   const source = path.join(__dirname, 'promo-alarm.html');
@@ -1518,7 +1540,7 @@ const PRIVATE_RULES = (function () {
   const DIRS = ['server', 'cloudflare', 'netlify', '.netlify', 'tools', 'scripts', 'ui', 'source', 'functions', 'node_modules', 'data/proposal',
     /* 데스크톱 앱이 작업 결과를 저장하는 폴더 — 저장소에 섞여 올라가도 공개되지 않게 (2026-09-17 실서버에서 패치 파일이 열렸다) */
     'Claude outputs', 'claude-outputs', 'outputs'];
-  const KEEP = new Set(['robots.txt', 'llms.txt', 'llms-full.txt', 'humans.txt', 'sitemap.xml', 'manifest.json']);
+  const KEEP = new Set(['robots.txt', 'llms.txt', 'llms-full.txt', 'humans.txt', 'sitemap.xml', 'rss.xml', 'manifest.json']);
   const PRIVATE_EXT = /\.(md|sh|toml|csv|lock|log|env|patch|diff|zip|pem|key)$/i;
   /* editor.html — CMS 편집기. 관제 로그인 뒤 /ops/editor 로만 열립니다(2026-09-18).
      파일을 직접 주소로 열면 브라우저 안의 비밀번호 검사밖에 없어 무방비였습니다. */
@@ -1618,6 +1640,7 @@ const urls = [
   { loc: SITE + '/promo/modbus', pri: '0.9' },
   { loc: SITE + '/promo/remote/', pri: '0.9' },
   { loc: SITE + '/promo/scada/', pri: '0.9' },
+  { loc: SITE + '/promo/fab-utility/', pri: '0.9' },
   { loc: SITE + '/privacy.html', pri: '0.3' },
   ...generated.map(g => ({ loc: g.loc, pri: '0.8' })),
   ...promoPages                                        // /promotions/{slug} 상세
@@ -1638,6 +1661,7 @@ llms += `\n## 무료 서비스·신청\n`
   + `- [맞춤 제안서 (무료)](${SITE}/proposal): 산업과 가장 고민되는 문제를 고르면 Monnit 글로벌 운영 데이터와 산업별 플레이북으로 현장 맞춤 제안서(PDF)를 메일로 보냅니다. 산업: 제조·제약바이오·식품·빌딩FM·주거호텔·병원요양복지·학교교육·공공·소상공인·에너지·건설·물류콜드체인·데이터센터\n`
   + `- [건물 원격 통합 관제](${SITE}/promo/remote/): 제어반·기계실·EPS실·수변전실에 배터리형 무선 센서를 붙여 여러 건물의 과열·화재·누수·정전·진동 이상을 실시간 감지하고 문자메시지·이메일·대시보드로 담당자에게 알림. 배선 공사 없이 설치, 940MHz 무선, 게이트웨이 1대당 센서 250개, 정전 시 2~3일 작동, 무료 현장 진단\n`
   + `- [SCADA·HMI AI 예지보전](${SITE}/promo/scada/): 기존 SCADA·HMI·PLC는 그대로 두고 무선 진동·온도 센서 데이터를 별도 경로(읽기 전용)로 더해 설비 이상 징후를 조기에 확인하는 AI 예지보전 구성. 클라우드형·내부망 구축형 선택, 6단계 데이터 구축(수집·변환·태그 매핑·시계열 저장·AI 분석 환경). 우리 현장 연동 가능 여부 무료 검토\n`
+  + `- [팹 유틸리티 AI 예지보전](${SITE}/promo/fab-utility/): 반도체 팹 유틸리티의 배기팬·터보 냉동기·냉각탑 감속기·PCW 펌프·CDA 압축기·외조기 필터에 무선 센서를 붙여 SCADA가 수집하지 않는 진동·온도·전류·차압을 확보하고, 사내망 서버에서 AI로 이상 탐지·원인 진단·교체 시점을 판단하는 예지보전 구성. 배선 공사·공정 중단 없이 설치, 파일럿부터 단계적 확대. 18쪽 제안서 무료 다운로드\n`
   + `- [긴급 경보 알리미](${SITE}/promo/alarm): 화재·침수·정전·설비 이상을 담당자 휴대폰으로 즉시 알리는 월 구독형 서비스(배선 공사 없이 설치)\n`
   + `- [회전설비 AI 예지보전 1개월 무료 체험](${SITE}/promo/consulting): 모터·펌프·팬·컴프레서에 무선 진동·온도 센서를 무상 설치해 한 달간 실제 데이터로 검증\n`
   + `- [진행 중인 프로모션](${SITE}/promotions)\n`
@@ -1725,7 +1749,7 @@ fs.writeFileSync(path.join(__dirname, 'llms-full.txt'), full);
 
 console.log(`[build] 완료 — 정적 페이지 ${generated.length}개, robots.txt, sitemap.xml(${urls.length} URL), llms.txt, llms-full.txt`);
 console.log('[build] 데이터: APPS', APPS.length, '| PRODUCTS', PRODUCTS.length, '| CASES', Object.keys(CASE_DATA).length, '| PROMOS', PROMOS.length, '| 상세', Object.keys(APP_DETAILS).length);
-})().then(stripHtmlComments).then(verifyRoutes).then(slashCanonical).catch(e => { console.error('[build] 실패:', e); process.exit(1); });
+})().then(stripHtmlComments).then(verifyRoutes).then(slashCanonical).then(buildRss).catch(e => { console.error('[build] 실패:', e); process.exit(1); });
 
 /* ═══ HTML 주석 제거 — 방문자에게 내부 구조·작업 메모가 보이지 않게 ═══
    빌드가 페이지를 모두 생성한 "후" .then() 으로 실행됩니다.
@@ -1851,4 +1875,48 @@ function slashCanonical(){
     if (s !== o) fs.writeFileSync(RD, s);
   } catch (e) {}
   console.log('[build] 대표 주소 슬래시 정리: HTML ' + changed + '/' + files + '개 · sitemap 갱신 · 리다이렉트 목적지 ' + rd + '개');
+}
+
+/* ---------- rss.xml (2026-12-22) ----------
+   프로모션·고객 사례·블로그 등 새 소식을 RSS 2.0 으로 냅니다(네이버 서치어드바이저 RSS 제출·피드 리더·AI 크롤러용).
+   목록은 방금 만든 sitemap.xml 에서 뽑으므로, 사이트맵에 없는 직링크 전용 랜딩(/bio·/factory·/insurance·/hvac·웨비나 등)은
+   자동으로 빠집니다. 페이지에 noindex 가 있으면 한 번 더 걸러 냅니다.
+   메인 빌드 → slashCanonical(사이트맵 주소 정리) 다음에 실행됩니다(맨 아래 .then 체인). */
+function buildRss() {
+  const ROOT = __dirname;
+  const FEED = /^\/(promo\/[^/]+|promotions\/[^/]+|case\/[^/]+|stories|blog|whitepaper|newsletter)\/?$/;
+  const x = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const unesc = s => String(s || '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+  let locs = [];
+  try { locs = (fs.readFileSync(path.join(ROOT, 'sitemap.xml'), 'utf8').match(/<loc>[^<]+<\/loc>/g) || []).map(l => l.slice(5, -6)); } catch (e) { return; }
+  const now = new Date().toUTCString();
+  const items = [];
+  locs.forEach(loc => {
+    const p = loc.replace(SITE, '');
+    if (!FEED.test(p)) return;
+    const cands = [path.join(ROOT, p, 'index.html'), path.join(ROOT, p.replace(/\/$/, '') + '.html')];
+    const f = cands.find(c => fs.existsSync(c)); if (!f) return;
+    const h = fs.readFileSync(f, 'utf8');
+    if (/<meta name="robots" content="[^"]*noindex/i.test(h)) return;
+    const t = (h.match(/<title>([\s\S]*?)<\/title>/) || [])[1];
+    const d = (h.match(/<meta name="description" content="([^"]*)"/) || [])[1];
+    if (!t) return;
+    const cat = /^\/case\//.test(p) ? '고객 사례' : /^\/promo/.test(p) ? '프로모션' : '소식';
+    items.push(`  <item>\n    <title>${x(unesc(t).trim())}</title>\n    <link>${x(loc)}</link>\n    <guid isPermaLink="true">${x(loc)}</guid>\n    <category>${cat}</category>\n    <description>${x(unesc(d || '').trim())}</description>\n    <pubDate>${now}</pubDate>\n  </item>\n`);
+  });
+  const rss = '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">\n<channel>\n'
+    + '  <title>Monnit Korea — 무선 IoT 모니터링 소식</title>\n'
+    + `  <link>${SITE}/</link>\n`
+    + `  <atom:link href="${SITE}/rss.xml" rel="self" type="application/rss+xml"/>\n`
+    + '  <description>모넷코리아(Monnit Korea)의 프로모션, 고객 사례, 블로그·백서 소식.</description>\n'
+    + '  <language>ko-KR</language>\n'
+    + `  <lastBuildDate>${now}</lastBuildDate>\n`
+    + items.join('') + '</channel>\n</rss>\n';
+  fs.writeFileSync(path.join(ROOT, 'rss.xml'), rss);
+  /* robots.txt 에도 피드 위치를 적어 둡니다(사이트맵 줄 아래) */
+  try {
+    const RB = path.join(ROOT, 'robots.txt'); let r = fs.readFileSync(RB, 'utf8');
+    if (!/rss\.xml/.test(r)) { r = r.replace(/(Sitemap: [^\n]*sitemap\.xml\n)/, '$1Sitemap: ' + SITE + '/rss.xml\n');   /* 구글·네이버 모두 RSS 2.0 을 사이트맵으로 받습니다 */ fs.writeFileSync(RB, r); }
+  } catch (e) {}
+  console.log('[build] rss.xml 생성 — 항목 ' + items.length + '개 (직링크 전용·noindex 제외)');
 }

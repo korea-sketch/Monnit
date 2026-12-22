@@ -1,0 +1,211 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+<channel>
+  <title>Monnit Korea — 무선 IoT 모니터링 소식</title>
+  <link>https://monnit.co.kr/</link>
+  <atom:link href="https://monnit.co.kr/rss.xml" rel="self" type="application/rss+xml"/>
+  <description>모넷코리아(Monnit Korea)의 프로모션, 고객 사례, 블로그·백서 소식.</description>
+  <language>ko-KR</language>
+  <lastBuildDate>Tue, 22 Dec 2026 06:16:17 GMT</lastBuildDate>
+  <item>
+    <title>회전설비 AI 예지보전 1개월 무료 체험 | 모넷코리아</title>
+    <link>https://monnit.co.kr/promo/consulting/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promo/consulting/</guid>
+    <category>프로모션</category>
+    <description>모터·펌프·팬·컴프레서 등 회전설비에 무선 진동·온도 센서를 무상 설치하고 한 달간 실제 데이터로 검증하세요. 무료 검증, 사전 구매 조건 없음, 조건 없는 반납. 문의 02-2088-1454.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>객실 물 넘침·배관 파열 알람 — 레지던스 호텔 전용 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promo/residence/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promo/residence/</guid>
+    <category>프로모션</category>
+    <description>객실에 주방이 있는 레지던스 호텔 전용. 싱크·세탁기 범람, 피트(PS) 배관 파열을 물이 바닥에 닿는 순간 담당자 휴대폰으로 알립니다. 무선·무배선 설치. ※ 누수 위치를 찾아주는 누수탐지 서비스가 아닙니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>긴급 경보 알리미 — 화재·침수·정전·설비 이상 즉시 알림 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promo/alarm/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promo/alarm/</guid>
+    <category>프로모션</category>
+    <description>화재·침수·정전·설비 이상이 발생하면 담당자 휴대폰으로 즉시 알립니다. 배선 공사 없이 약 15분 설치, 월 3만 원 구독제·설치비 무료(서울·경기·인천 외 지역은 1곳 월 4만 원). 필요한 알리미만 골라 시작하세요.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>Modbus 구성 제안 — 계측부터 시작하는 AI · 자동화 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promo/modbus/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promo/modbus/</guid>
+    <category>프로모션</category>
+    <description>AI와 자동화는 우리 설비에서 나온 데이터 위에서만 돌아갑니다. PLC·BMS·SCADA를 그대로 두고 무선센서를 Modbus로 붙이는 산업별 구성 제안 4종 — 센서 수량과 점유 레지스터 주소까지 43페이지로 정리했습니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>건물 원격 통합 관제 — 배선 공사 없는 무선 IoT 설비 감시 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promo/remote/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promo/remote/</guid>
+    <category>프로모션</category>
+    <description>제어반·기계실·EPS실·수변전실에 무선 센서를 붙여 여러 건물의 과열·화재·누수·정전을 실시간 감지하고 담당자 휴대폰으로 즉시 알립니다. 배선 공사 없이 설치, 게이트웨이 1대당 센서 250개, 정전 시 2~3일 자립 운전.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>SCADA·HMI AI 예지보전 — 기존 시스템에 무선 진동센서 연동 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promo/scada/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promo/scada/</guid>
+    <category>프로모션</category>
+    <description>기존 SCADA·HMI를 그대로 두고 모넷코리아 무선 진동센서를 연동해 AI 예지보전을 시작하세요. 시스템 교체 없이, 배선 공사 최소화, 핵심 설비부터 단계적으로.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>팹 유틸리티 AI 예지보전 — SCADA가 못 보는 설비 상태를 무선 센서로 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promo/fab-utility/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promo/fab-utility/</guid>
+    <category>프로모션</category>
+    <description>기존 SCADA는 그대로 두고 배기팬·냉동기·펌프·CDA 등 팹 유틸리티 회전 설비에 무선 센서를 붙여 진동·온도·전류를 수집하고, AI로 고장 전에 정비 시점을 판단합니다. 사내망 구축, 배선 공사·공정 중단 없이. 제안서 무료 다운로드.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>Samsung Biologics 도입 사례 — 의료 · 바이오 무선 IoT 모니터링 | Monnit Korea</title>
+    <link>https://monnit.co.kr/case/samsung-biologics/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/case/samsung-biologics/</guid>
+    <category>고객 사례</category>
+    <description>Samsung Biologics(의료 · 바이오)의 Monnit 산업용 무선 IoT 모니터링 도입 사례. 송도 캠퍼스 바이오리액터 라인의 클린룸·콜드체인·연구실을 단일 플랫폼으로 통합 가시화. 실시간 데이터로 사고를 예방하고 설비·에너지 운영 효율을 높인 성과를 소개합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>ExxonMobil 도입 사례 — 에너지 무선 IoT 모니터링 | Monnit Korea</title>
+    <link>https://monnit.co.kr/case/exxonmobil/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/case/exxonmobil/</guid>
+    <category>고객 사례</category>
+    <description>ExxonMobil(에너지)의 Monnit 산업용 무선 IoT 모니터링 도입 사례. 다수 정유 시설의 펌프·압축기·탱크·배관을 원격 통합 감시하는 산업용 IoT 인프라. 실시간 데이터로 사고를 예방하고 설비·에너지 운영 효율을 높인 성과를 소개합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>Walmart 도입 사례 — 유통 · 소비재 무선 IoT 모니터링 | Monnit Korea</title>
+    <link>https://monnit.co.kr/case/walmart/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/case/walmart/</guid>
+    <category>고객 사례</category>
+    <description>Walmart(유통 · 소비재)의 Monnit 산업용 무선 IoT 모니터링 도입 사례. 4,600개 이상 매장의 냉장·냉동·HACCP·에너지·시설을 단일 플랫폼으로 자동화. 실시간 데이터로 사고를 예방하고 설비·에너지 운영 효율을 높인 성과를 소개합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>Microsoft 도입 사례 — IT · 데이터센터 무선 IoT 모니터링 | Monnit Korea</title>
+    <link>https://monnit.co.kr/case/microsoft/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/case/microsoft/</guid>
+    <category>고객 사례</category>
+    <description>Microsoft(IT · 데이터센터)의 Monnit 산업용 무선 IoT 모니터링 도입 사례. 글로벌 Azure 데이터센터의 랙·HVAC·누수·전력을 단일 가시성 플랫폼으로. 실시간 데이터로 사고를 예방하고 설비·에너지 운영 효율을 높인 성과를 소개합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>Hyundai Motors 도입 사례 — 자동차 · 운송 무선 IoT 모니터링 | Monnit Korea</title>
+    <link>https://monnit.co.kr/case/hyundai-motors/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/case/hyundai-motors/</guid>
+    <category>고객 사례</category>
+    <description>Hyundai Motors(자동차 · 운송)의 Monnit 산업용 무선 IoT 모니터링 도입 사례. 울산·앨라배마·체코 글로벌 공장의 도장·용접·조립 라인을 통합 모니터링. 실시간 데이터로 사고를 예방하고 설비·에너지 운영 효율을 높인 성과를 소개합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>CBRE 도입 사례 — 건설 · 부동산 무선 IoT 모니터링 | Monnit Korea</title>
+    <link>https://monnit.co.kr/case/cbre/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/case/cbre/</guid>
+    <category>고객 사례</category>
+    <description>CBRE(건설 · 부동산)의 Monnit 산업용 무선 IoT 모니터링 도입 사례. 전세계 100,000+ 상업용 빌딩의 점유율·에너지·HVAC·시설을 단일 운영 플랫폼으로. 실시간 데이터로 사고를 예방하고 설비·에너지 운영 효율을 높인 성과를 소개합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>US Army 도입 사례 — 국방 · 방위 무선 IoT 모니터링 | Monnit Korea</title>
+    <link>https://monnit.co.kr/case/us-army/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/case/us-army/</guid>
+    <category>고객 사례</category>
+    <description>US Army(국방 · 방위)의 Monnit 산업용 무선 IoT 모니터링 도입 사례. 전방·후방 기지의 전략 자산·탄약고·동력설비·연료 저장 시설을 단일 보안 플랫폼으로 원격 감시. 실시간 데이터로 사고를 예방하고 설비·에너지 운영 효율을 높인 성과를 소개합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>GS EPS 도입 사례 — 발전 · 전력 무선 IoT 모니터링 | Monnit Korea</title>
+    <link>https://monnit.co.kr/case/gs-eps/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/case/gs-eps/</guid>
+    <category>고객 사례</category>
+    <description>GS EPS(발전 · 전력)의 Monnit 산업용 무선 IoT 모니터링 도입 사례. 복합화력 발전소의 가스·증기 터빈, 보일러, 변압기, 연료 설비를 단일 플랫폼으로 예지보전. 실시간 데이터로 사고를 예방하고 설비·에너지 운영 효율을 높인 성과를 소개합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>Monnit 도입 사례 — 글로벌 기업 IoT 모니터링 성공 사례</title>
+    <link>https://monnit.co.kr/stories/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/stories/</guid>
+    <category>소식</category>
+    <description>Samsung Biologics, ExxonMobil, Walmart, Microsoft, 현대자동차 등 글로벌 기업의 Monnit 산업용 IoT 도입 사례와 성과.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>블로그·기술 백서 — Monnit Korea 인사이트</title>
+    <link>https://monnit.co.kr/blog/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/blog/</guid>
+    <category>소식</category>
+    <description>무선 IoT 현장 적용 노하우, 예지보전 인사이트, 신제품 소식과 산업별 기술 백서.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>산업별 제안서 16종 — Monnit Korea</title>
+    <link>https://monnit.co.kr/whitepaper/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/whitepaper/</guid>
+    <category>소식</category>
+    <description>데이터센터·공장 예지보전·콜드체인·바이오 등 16개 산업별 제안서. 각 16페이지 분량으로 과제 정의, 시스템 구성도, 존별 센서 배치, 투자 대비 효과, 도입 절차를 담았습니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>Inside the IoT 뉴스레터 — Monnit Korea</title>
+    <link>https://monnit.co.kr/newsletter/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/newsletter/</guid>
+    <category>소식</category>
+    <description>월 1회 발행. 원격 모니터링·예지보전 트렌드, ALTA 신제품, 수상 소식, 현장 적용 사례를 한국어로 정리해 이메일로 전해드립니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>물류센터 화재 사전예방 알리미 — 0.1초 화재 감지 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promotions/fire/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promotions/fire/</guid>
+    <category>프로모션</category>
+    <description>물류센터·창고 화재 징후를 0.1초 안에 감지해 담당자 휴대폰으로 즉시 알립니다. 배선 공사 없이 15분 설치, 배터리 최대 10년. 무료 현장 진단 신청.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>무선 불꽃감지기 출시 특가 — 화재 징조 즉시 대처 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promotions/flame/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promotions/flame/</guid>
+    <category>프로모션</category>
+    <description>초정밀 무선 불꽃감지기 출시 특가 프로모션. 불꽃 파장을 직접 감지해 연기가 퍼지기 전에 알립니다. 무선이라 기존 설비를 건드리지 않고 설치합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>실시간 침수 알리미 — 누수·침수 사전 감지 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promotions/water/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promotions/water/</guid>
+    <category>프로모션</category>
+    <description>전기실·기계실·서버실의 누수와 침수를 사전 감지해 피해를 최소화합니다. 물이 닿는 즉시 SMS·이메일 알림, 무선 설치로 공사 부담이 없습니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>실시간 정전 알리미 — 정전·차단기 트립 즉시 통보 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promotions/elect/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promotions/elect/</guid>
+    <category>프로모션</category>
+    <description>정전과 차단기 트립을 실시간 모니터링해 즉시 알립니다. 무인 시간대 정전으로 인한 냉동·냉장 손실, 설비 정지 피해를 막습니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>스마트 교회 알리미 — 24시간 무인 시간대 감시 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promotions/church/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promotions/church/</guid>
+    <category>프로모션</category>
+    <description>주중 무인 시간대의 화재·누수·동파·정전을 24시간 감시해 담당 집사님 휴대폰으로 바로 알립니다. 배선 공사 없이 설치, 배터리로 수년간 동작합니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+  <item>
+    <title>산사태 사전예방 — 토양 수분·경사 변위 계측 | Monnit Korea</title>
+    <link>https://monnit.co.kr/promotions/soil/</link>
+    <guid isPermaLink="true">https://monnit.co.kr/promotions/soil/</guid>
+    <category>프로모션</category>
+    <description>사면·절개지의 토양 수분과 경사 변위를 무선으로 계측해 산사태 징후를 사전에 포착합니다. 전원·통신이 없는 현장에도 설치할 수 있습니다.</description>
+    <pubDate>Tue, 22 Dec 2026 06:16:17 GMT</pubDate>
+  </item>
+</channel>
+</rss>

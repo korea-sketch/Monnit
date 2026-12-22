@@ -62,6 +62,63 @@
 /promo/scada/*
   Cache-Control: no-cache, must-revalidate
 
+# 팹 유틸리티 AI 예지보전 제안서 랜딩 (2026-12-17)
+/promo/fab-utility
+  Cache-Control: no-cache, must-revalidate
+/promo/fab-utility/*
+  Cache-Control: no-cache, must-revalidate
+
+# 직링크 전용 단독 랜딩 4종 (2026-12-22) — 바이오·공장·보험·공조. 홈·메뉴·사이트맵 비노출, 검색 색인 차단, 항상 최신본
+# (공유 미리보기·광고 심사 크롤러는 X-Robots-Tag 와 무관하게 페이지·이미지를 읽습니다)
+/bio
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/bio/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/factory
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/factory/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/insurance
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/insurance/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/hvac
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/hvac/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/images/bio/*
+  X-Robots-Tag: noindex
+/images/insurance/*
+  X-Robots-Tag: noindex
+/images/promo-hvac/*
+  X-Robots-Tag: noindex
+/images/promo-knowhow/*
+  X-Robots-Tag: noindex
+/images/bio-og.jpg
+  X-Robots-Tag: noindex
+/images/insurance-og.jpg
+  X-Robots-Tag: noindex
+/images/promo-hvac.jpg
+  X-Robots-Tag: noindex
+/images/promo-knowhow.jpg
+  X-Robots-Tag: noindex
+/files/bio-cdmo-case-analysis-report.pdf
+  X-Robots-Tag: noindex
+/files/knowhow-retention-sensor-proposal.pdf
+  X-Robots-Tag: noindex
+/files/insurance-iot-data-case-report.pdf
+  X-Robots-Tag: noindex
+/files/hvac-case-analysis-report.pdf
+  X-Robots-Tag: noindex
+
 # 광고 전용 랜딩 — 소재를 자주 고치므로 항상 최신본이 나가야 합니다
 /promo-proposal.html
   Cache-Control: no-cache, must-revalidate
@@ -84,6 +141,11 @@
 # Content-Type 을 명시해 XML 로 확실히 전달하고, 캐시로 낡은 사본이 남지 않게 합니다.
 /sitemap.xml
   Content-Type: application/xml; charset=utf-8
+  Cache-Control: public, max-age=0, must-revalidate
+
+# RSS 피드 (2026-12-22) — build.js 가 sitemap 에서 뽑아 만듭니다. 직링크 전용 랜딩은 들어가지 않습니다.
+/rss.xml
+  Content-Type: application/rss+xml; charset=utf-8
   Cache-Control: public, max-age=0, must-revalidate
 
 # ===== 캐싱 =====
@@ -140,6 +202,16 @@
   X-Robots-Tag: noindex, nofollow
 /promotions/flame-reservation/*
   X-Robots-Tag: noindex, nofollow
+
+# 웨비나 무료 참석권 (2026-12-15) — 직링크 전용. 쿠폰 코드가 있어 색인·캐시 사본·이미지 검색까지 막고, 항상 최신본
+/promo/webinar
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/promo/webinar/*
+  X-Robots-Tag: noindex, nofollow, noarchive, nosnippet, noimageindex
+  Cache-Control: no-cache, must-revalidate
+/images/promo-webinar/*
+  X-Robots-Tag: noindex
 
 # 설치 사례(The Field Review) 히어로 배너 — 교체 시 파일명을 바꿔 캐시를 무효화하세요
 /images/field-review/*

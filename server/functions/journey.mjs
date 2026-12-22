@@ -91,7 +91,7 @@ function matchQuote(lead, idx) {
 
 /* ── 방문 기록 해석 ── */
 const KEY_EV = /^(mall_|res_|chat_|match_|proposal_chat_open|home_banner_click|promo)/;   /* match_ = 맞견적(/match) 2026-11-16 */
-const KEY_PV = /^\/(mall\/(cart|quote|product|resources|industry)|contact|promo\/|whitepaper|proposal|stories|match)/;
+const KEY_PV = /^\/(mall\/(cart|quote|product|resources|industry)|contact|promo\/|bio\/|factory\/|insurance\/|hvac\/|whitepaper|proposal|stories|match)/;   /* 단독 랜딩 4종 2026-12-22 */
 function isKey(r) {
   if (r.t === 'ev') return KEY_EV.test(r.n || '');
   if (r.t === 'pv') return KEY_PV.test(r.p || '');
@@ -100,7 +100,7 @@ function isKey(r) {
 }
 function keyLabel(r) {
   if (r.t === 'ev') {
-    const N = { mall_add: '몰 담기', mall_quote: '몰 견적 요청', mall_res_open: '자료 신청 창', mall_res_send: '자료 신청', mall_resq: '자료 견적에 담기', mall_ind: '업종 구성 담기', mall_search: '몰 검색', mall_promo: '프로모션 클릭', mall_compare: '제품 비교', match_parse: '맞견적 견적서 입력', match_convert: '맞견적 비교 보기', match_save: '맞견적 정식 견적 요청', home_banner_click: '홈 배너 클릭', proposal_chat_open: '모니 열기' };
+    const N = { mall_add: '몰 담기', mall_quote: '몰 견적 요청', mall_res_open: '자료 신청 창', mall_res_send: '자료 신청', mall_resq: '자료 견적에 담기', mall_ind: '업종 구성 담기', mall_search: '몰 검색', mall_promo: '프로모션 클릭', mall_compare: '제품 비교', match_parse: '맞견적 견적서 입력', match_convert: '맞견적 비교 보기', match_save: '맞견적 정식 견적 요청', match_start: '바로견적 시작', match_quote: '바로견적 견적서 요청', match_cta: '바로견적 버튼', home_banner_click: '홈 배너 클릭', proposal_chat_open: '모니 열기' };
     return (N[r.n] || r.n) + (r.l ? ' · ' + r.l : '');
   }
   if (r.t === 'click') return r.to === 'tel' ? '전화 걸기' : r.to === 'mail' ? '메일 보내기' : '클릭 · ' + (r.l || r.to);

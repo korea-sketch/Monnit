@@ -1,0 +1,851 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>제약공장 설비 무선 IoT 통합 모니터링 사례 분석 리포트 — 삼성바이오로직스 송도 | Monnit Korea</title>
+  <meta name="description" content="삼성바이오로직스 송도 캠퍼스 바이오리액터 라인에 구축한 무선 IoT 통합 모니터링 사례. 점검·기록 시간 90%, 설비 이상 대응 시간 65% 단축, 환경 데이터 추적성 100%. 폐쇄망 서버 구성·영역별 설계·GMP 데이터 무결성·ROI 산정을 담은 39쪽 리포트 무료 다운로드." />
+  <meta name="keywords" content="제약공장 모니터링, 바이오의약품 생산설비, GMP 데이터 무결성, 클린룸 누수 감지, 공조기 진동 모니터링, 예지보전, 폐쇄망 IoT, 무선 센서, 삼성바이오로직스 사례, 모넷코리아">
+  <meta name="author" content="주식회사 모넷코리아">
+  <meta name="theme-color" content="#050b18" />
+  <meta name="format-detection" content="telephone=no">
+  <!-- 직링크 전용 단독 랜딩 (2026-12-22): 홈·메뉴·/promotions·사이트맵·llms.txt 비노출, 검색 색인 차단 -->
+  <meta name="robots" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="googlebot" content="noindex, nofollow, noarchive, nosnippet, noimageindex" />
+  <meta name="Yeti" content="noindex, nofollow" />
+  <link rel="canonical" href="https://monnit.co.kr/bio/">
+  <link rel="preload" as="image" href="/images/bio/hero-vials.webp" type="image/webp" fetchpriority="high" media="(min-width: 681px)">
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="Monnit Korea">
+  <meta property="og:title" content="제약공장 설비 점검, 이제 데이터가 합니다 | Monnit Korea">
+  <meta property="og:description" content="삼성바이오로직스 송도 캠퍼스 무선 IoT 통합 모니터링 사례 분석 리포트 39p. 점검·기록 시간 −90%, 이상 대응 시간 −65%. 무료 다운로드.">
+  <meta property="og:url" content="https://monnit.co.kr/bio/">
+  <meta property="og:image" content="https://monnit.co.kr/images/bio-og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="제약공장 설비 점검, 이제 데이터가 합니다 — 모넷코리아 사례 분석 리포트">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="제약공장 설비 점검, 이제 데이터가 합니다 | Monnit Korea">
+  <meta name="twitter:description" content="삼성바이오로직스 송도 캠퍼스 무선 IoT 통합 모니터링 사례 분석 리포트 39p. 점검·기록 시간 −90%, 이상 대응 시간 −65%. 무료 다운로드.">
+  <meta name="twitter:image" content="https://monnit.co.kr/images/bio-og.jpg">
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://monnit.co.kr/bio/#page", "url": "https://monnit.co.kr/bio/", "name": "제약공장 설비 무선 IoT 통합 모니터링 사례 분석 리포트 — 삼성바이오로직스 송도 | Monnit Korea", "description": "삼성바이오로직스 송도 캠퍼스 바이오리액터 라인에 구축한 무선 IoT 통합 모니터링 사례. 점검·기록 시간 90%, 설비 이상 대응 시간 65% 단축, 환경 데이터 추적성 100%. 폐쇄망 서버 구성·영역별 설계·GMP 데이터 무결성·ROI 산정을 담은 39쪽 리포트 무료 다운로드.", "inLanguage": "ko-KR", "isPartOf": {"@type": "WebSite", "@id": "https://monnit.co.kr/#website", "name": "Monnit Korea", "url": "https://monnit.co.kr/"}, "breadcrumb": {"@id": "https://monnit.co.kr/bio/#crumb"}, "primaryImageOfPage": "https://monnit.co.kr/images/bio-og.jpg", "publisher": {"@id": "https://monnit.co.kr/#org"}, "datePublished": "2026-12-18", "dateModified": "2026-12-18"}, {"@type": "BreadcrumbList", "@id": "https://monnit.co.kr/bio/#crumb", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "홈", "item": "https://monnit.co.kr/"}, {"@type": "ListItem", "position": 2, "name": "제약공장 사례 분석 리포트", "item": "https://monnit.co.kr/bio/"}]}, {"@type": "Organization", "@id": "https://monnit.co.kr/#org", "name": "Monnit Korea", "alternateName": "모넷코리아", "legalName": "주식회사 모넷코리아", "url": "https://monnit.co.kr/", "logo": "https://monnit.co.kr/logo.png", "telephone": "+82-2-2088-1454", "address": {"@type": "PostalAddress", "streetAddress": "효령로 380, 2층", "addressLocality": "서초구", "addressRegion": "서울특별시", "addressCountry": "KR"}}, {"@type": "DigitalDocument", "@id": "https://monnit.co.kr/bio/#report", "name": "바이오의약품 생산설비 무선 IoT 통합 모니터링 적용 사례 분석", "description": "삼성바이오로직스 송도 캠퍼스 적용 사례의 폐쇄망 서버 구성, 6개 모니터링 영역 설계, 고장 모드·판정 기준, 알람 체계, GMP 데이터 무결성 대응, 투자 효과와 ROI 산정 방법, 운영 KPI, 도입 가이드를 정리한 39쪽 PDF", "inLanguage": "ko-KR", "encodingFormat": "application/pdf", "numberOfPages": 33, "publisher": {"@id": "https://monnit.co.kr/#org"}, "isAccessibleForFree": true}, {"@type": "FAQPage", "@id": "https://monnit.co.kr/bio/#faq", "mainEntity": [{"@type": "Question", "name": "외부 인터넷이 없는 폐쇄망에서도 운영할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 사내 폐쇄망 서버에 플랫폼을 구축해 수집 · 저장 · 조회를 사내망 안에서 처리합니다. 문자(SMS) 발송 경로는 고객사 보안 정책에 맞춰 구성합니다."}}, {"@type": "Question", "name": "가동 중인 라인에 설치해도 생산에 영향이 없나요?", "acceptedAnswer": {"@type": "Answer", "text": "센서는 설비 표면이나 분전반 전선에 부착하는 방식이라 배선 공사와 설비 정지가 필요 없습니다. 클린룸 작업은 고객사 출입 · 청정 관리 절차에 따라 진행합니다."}}, {"@type": "Question", "name": "GMP 감사에 데이터를 쓸 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "측정값이 시간 정보와 함께 원본 그대로 저장되고, 기간 · 설비별로 내보낼 수 있습니다. 시스템의 GMP 적합성 판단과 밸리데이션은 고객사 품질 체계에서 수행합니다."}}, {"@type": "Question", "name": "기존 BMS나 SCADA와 함께 쓸 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "Open API로 상위 시스템과 데이터를 주고받을 수 있습니다. 기존 시스템을 대체하지 않고 감시 범위를 넓히는 방식으로 함께 운영합니다."}}, {"@type": "Question", "name": "진동 분석 전문가가 없어도 운영할 수 있나요?", "acceptedAnswer": {"@type": "Answer", "text": "회전체 상태를 ISO 20816-3 구간과 색상으로 보여 주고 2단계 알람으로 알리므로, 현장 담당자가 같은 기준으로 판단할 수 있습니다. 기준값 설정은 모넷코리아가 함께합니다."}}, {"@type": "Question", "name": "처음부터 전체 구역에 설치해야 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "아닙니다. 정지 손실이 큰 설비와 점검 부담이 큰 구역부터 시작해 효과를 확인하고, 센서 추가 등록으로 범위를 넓히는 것을 권합니다."}}]}]}</script>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" media="print" onload="this.media='all'" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+  <noscript><link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css"></noscript>
+  <script>window.MONNIT_CONSENT_CONFIG={gtmId:'GTM-T8H73VW',ga4Id:'G-49THHRYKR4',clarityId:'xikw9t2skq',privacyUrl:'/privacy.html',mobileBanner:true};</script>
+  <script src="/js/monnit-consent.js?v=113" defer></script>
+  <script src="/valid.js?v=2" defer></script>
+  <script src="/js/monnit-lead.js?v=6" defer></script>
+  <script src="/js/monnit-track.js?v=2" defer></script>
+<script>document.documentElement.classList.add('motion-ready');</script>
+<style>
+:root{--orange:#FF844D;--blue:#3182f6;--blue-d:#1768d6;--sky:#65a8ff;--navy:#050b18;--navy2:#0a1730;--ink:#191f28;--muted:#6b7684;--line:#e5e8eb;--soft:#f4f7fb;--shadow:0 24px 80px rgba(25,31,40,.10)}
+*{box-sizing:border-box}
+button,small,svg text{font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}input,textarea,select{font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:#fff;font-family:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;line-height:1.65;letter-spacing:-.025em;word-break:keep-all}
+a{color:inherit;text-decoration:none}img{max-width:100%}
+.section{padding:140px max(28px,calc((100vw - 1180px)/2))}
+.eyebrow{margin:0 0 22px;color:var(--blue);font-size:13px;font-weight:800;letter-spacing:.14em}
+.section h2{margin:0;font-size:clamp(38px,4.4vw,62px);line-height:1.2;letter-spacing:-.055em}
+.section-heading{max-width:860px;margin-bottom:64px}
+.section-heading>p:last-child{max-width:740px;margin:24px 0 0;color:var(--muted);font-size:19px}
+.button{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:0 26px;border:0;border-radius:16px;font:inherit;font-weight:750;cursor:pointer;transition:.25s ease}
+.button.primary{color:#fff;background:var(--blue);box-shadow:0 12px 28px rgba(49,130,246,.3)}
+.button:hover{transform:translateY(-2px)}
+.motion-ready .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.7,.2,1)}
+.motion-ready .reveal.visible{opacity:1;transform:none}
+
+/* Header: 첫 화면(어두움)에서는 투명·흰 로고, 스크롤하면 흰 배경·컬러 로고 */
+.site-header{position:fixed;z-index:30;top:0;left:0;right:0;height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 max(28px,calc((100vw - 1180px)/2));background:transparent;border-bottom:1px solid transparent;transition:background .35s,border-color .35s,box-shadow .35s}
+.brand{position:relative;display:block;width:150px;height:24px}
+.brand img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:left center;transition:opacity .35s}
+.brand .logo-color{opacity:0}
+.header-cta{padding:10px 18px;color:#fff;background:var(--blue);border-radius:12px;font-size:14px;font-weight:700}
+.site-header.is-light{background:rgba(255,255,255,.82);border-bottom-color:rgba(229,232,235,.7);backdrop-filter:blur(18px)}
+.site-header.is-light .logo-white{opacity:0}.site-header.is-light .logo-color{opacity:1}
+
+/* Hero — 첫 화면만 짙은 네이비 */
+.hero-scroll{position:relative;height:140vh;background:var(--navy)}
+.hero:before{content:"";position:absolute;z-index:0;left:-10%;top:10%;width:60%;height:80%;background:radial-gradient(ellipse at 30% 50%,rgba(28,84,170,.18),transparent 65%);pointer-events:none}
+.hero{position:sticky;top:0;height:100vh;min-height:680px;display:flex;align-items:center;padding-top:72px;padding-bottom:40px;overflow:hidden;color:#fff;background:var(--navy)}
+.hero-art{position:absolute;z-index:0;top:0;right:0;bottom:0;width:min(54vw,780px);pointer-events:none;will-change:transform,opacity,filter}
+.hero-art picture{display:block;width:100%;height:100%}.hero-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:72% 50%;opacity:.95;filter:saturate(.9) brightness(.92);-webkit-mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.04) 8%,rgba(0,0,0,.14) 16%,rgba(0,0,0,.3) 24%,rgba(0,0,0,.5) 33%,rgba(0,0,0,.7) 42%,rgba(0,0,0,.86) 52%,rgba(0,0,0,.96) 62%,#000 72%),linear-gradient(180deg,transparent 0%,rgba(0,0,0,.45) 7%,rgba(0,0,0,.85) 14%,#000 22%,#000 74%,rgba(0,0,0,.8) 84%,rgba(0,0,0,.35) 93%,transparent 100%);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent 0%,rgba(0,0,0,.04) 8%,rgba(0,0,0,.14) 16%,rgba(0,0,0,.3) 24%,rgba(0,0,0,.5) 33%,rgba(0,0,0,.7) 42%,rgba(0,0,0,.86) 52%,rgba(0,0,0,.96) 62%,#000 72%),linear-gradient(180deg,transparent 0%,rgba(0,0,0,.45) 7%,rgba(0,0,0,.85) 14%,#000 22%,#000 74%,rgba(0,0,0,.8) 84%,rgba(0,0,0,.35) 93%,transparent 100%);mask-composite:intersect}
+.hero-art:before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(5,11,24,.55) 0%,rgba(5,11,24,.28) 30%,rgba(5,11,24,.08) 60%,rgba(5,11,24,.18) 100%),linear-gradient(180deg,rgba(10,23,48,.25),rgba(10,23,48,.05) 40%,rgba(5,11,24,.35))}
+.hero-art:after{content:"";position:absolute;z-index:1;left:10%;top:25%;width:55%;height:50%;background:radial-gradient(circle,rgba(49,130,246,.14),transparent 70%);filter:blur(50px);mix-blend-mode:screen}
+.hero-copy{position:relative;z-index:2;max-width:900px}
+.hero .eyebrow{color:var(--sky)}
+.hero h1{margin:0;font-size:clamp(45px,5.15vw,76px);line-height:1.17;letter-spacing:-.055em;font-weight:700}
+.hero h1 .accent-line,.hero h1 .accent-line .split-char{color:var(--sky)}
+.split-parent{display:inline-block;white-space:normal}
+.split-char{display:inline-block;white-space:pre;will-change:transform,opacity,filter;transform-origin:50% 100%}
+.lead{max-width:640px;margin:28px 0 0;color:#b6c2d3;font-size:20px;line-height:1.75}
+.hero-actions{display:flex;align-items:center;gap:26px;margin-top:36px}
+.hero-pop-cta{gap:14px;min-height:62px;padding:0 13px 0 25px;border-radius:999px;opacity:0;animation:heroCtaPop .72s cubic-bezier(.34,1.56,.64,1) .78s both}
+.hero-pop-cta .cta-arrow{display:grid;place-items:center;width:38px;height:38px;color:var(--blue-d);background:#fff;border-radius:50%;font-size:19px;line-height:1;transition:transform .25s ease}
+.hero-pop-cta:hover .cta-arrow{transform:translateX(3px) rotate(-8deg)}
+.text-link{color:#c7d2e0;font-weight:700;opacity:0;animation:heroCtaUp .7s cubic-bezier(.16,1,.3,1) .98s both}
+.text-link:hover{color:#fff}
+@keyframes heroCtaPop{0%{opacity:0;transform:scale(.3) rotate(-10deg)}60%{opacity:1}100%{opacity:1;transform:none}}
+@keyframes heroCtaUp{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:none}}
+.hero .lead{animation:heroCtaUp .9s cubic-bezier(.16,1,.3,1) .55s both}
+.hero-points{animation:heroCtaUp .8s cubic-bezier(.16,1,.3,1) 1.15s both}
+/* 페이지가 다 그려진 뒤(.is-go)에 첫 화면 등장 모션을 시작합니다. */
+.motion-ready .hero:not(.is-go) .lead,.motion-ready .hero:not(.is-go) .hero-pop-cta,.motion-ready .hero:not(.is-go) .text-link,.motion-ready .hero:not(.is-go) .hero-points,.motion-ready .hero:not(.is-go) .chip{animation-play-state:paused}
+.hero-points{display:flex;flex-wrap:wrap;gap:22px;margin:30px 0 0;padding:0;list-style:none;color:#93a1b5;font-size:14px}
+.hero-points li:before{content:"✓";margin-right:7px;color:var(--sky);font-weight:800}
+.hero-chips{position:absolute;z-index:2;right:max(28px,calc((100vw - 1180px)/2));bottom:12vh;display:flex;flex-direction:column;gap:12px}
+.chip{display:flex;align-items:center;gap:12px;min-width:220px;padding:14px 18px;color:#dbe6f5;background:rgba(10,23,48,.62);border:1px solid rgba(101,168,255,.22);border-radius:16px;backdrop-filter:blur(10px);font-size:13px;opacity:0;animation:heroCtaUp .8s cubic-bezier(.16,1,.3,1) both}
+.chip:nth-child(1){animation-delay:1.1s}.chip:nth-child(2){animation-delay:1.25s}.chip:nth-child(3){animation-delay:1.4s}
+.chip b{margin-left:auto;color:#fff;font-size:15px}
+.chip i{width:8px;height:8px;border-radius:50%;background:#36c37e;box-shadow:0 0 0 5px rgba(54,195,126,.15)}
+.chip.warn i{background:var(--orange);box-shadow:0 0 0 5px rgba(255,132,77,.18)}
+.scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);color:#6f7f96;font-size:11px;font-weight:600;letter-spacing:.16em}
+
+/* 요약 — 히어로 위로 덮이며 올라오는 흰 카드 */
+.summary{position:relative;z-index:3;margin-top:-40vh;background:#fff;border-radius:36px 36px 0 0;box-shadow:0 -30px 90px rgba(5,11,24,.25)}
+.metric-row{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.metric-row article{padding:30px 28px;background:var(--soft);border:1px solid #e9eef4;border-radius:22px}
+.metric-row article{transition:border-color .35s ease,box-shadow .45s ease,background .35s ease,transform .45s cubic-bezier(.16,1,.3,1)}
+.metric-row article:hover{background:#fff;border-color:#9fcaff;box-shadow:0 0 0 4px rgba(49,130,246,.10),0 0 28px rgba(49,130,246,.28),0 18px 40px rgba(49,130,246,.14);transform:translateY(-3px)}
+@media(prefers-reduced-motion:reduce){.metric-row article{transition:none}.metric-row article:hover{transform:none}}
+.metric-row span{color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.01em}
+.metric-row strong{display:block;margin-top:26px;font-size:34px;line-height:1.2;letter-spacing:-.05em}
+.metric-row p{margin:10px 0 0;color:var(--muted);font-size:15px}
+.scope{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:26px;padding:22px 26px;background:#f7fbff;border:1px solid #d6e8ff;border-radius:18px;color:#4e5968;font-size:15px}
+.scope b{margin-right:6px;color:var(--blue-d)}
+.scope .arr{color:#9fcaff}
+
+/* SCADA 데이터 공백 */
+.gap{background:var(--soft)}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:22px;transition:grid-template-columns .7s cubic-bezier(.16,1,.3,1)}
+.compare .col{transition:opacity .5s ease,filter .5s ease,transform .6s cubic-bezier(.16,1,.3,1),box-shadow .5s ease,border-color .5s ease,background .5s ease}
+.compare .col li{transition:transform .5s cubic-bezier(.16,1,.3,1),color .4s ease}
+.compare .col.added li:after{transition:transform .4s ease,box-shadow .4s ease}
+.compare.is-after{grid-template-columns:.8fr 1.2fr}
+.compare.is-after .col:not(.added){opacity:.6;filter:saturate(.4);transform:scale(.97)}
+.compare.is-after .col.added{background:#f2f8ff;border-color:#9fcaff;box-shadow:0 26px 60px rgba(49,130,246,.18);transform:translateY(-6px)}
+.compare.is-after .col.added li{color:#191f28;transform:translateX(6px)}
+.compare.is-after .col.added li:nth-child(2){transition-delay:.06s}.compare.is-after .col.added li:nth-child(3){transition-delay:.12s}.compare.is-after .col.added li:nth-child(4){transition-delay:.18s}
+.compare.is-after .col.added li:after{transform:scale(1.5);box-shadow:none;text-shadow:0 0 8px rgba(49,130,246,.6)}
+.compare.is-after .col.added .verdict{background:var(--blue);color:#fff}
+.compare .verdict{transition:background .5s ease,color .5s ease}
+@media(max-width:680px){.compare.is-after{grid-template-columns:1fr}.compare.is-after .col:not(.added){transform:none}}
+  .text-link{display:block;padding:12px 0}.header-cta{min-height:40px;display:inline-flex;align-items:center}.form-note a{display:inline-block;padding:8px 2px}.consent{min-height:44px;align-items:center}
+@media(prefers-reduced-motion:reduce){.compare,.compare .col,.compare .col li{transition:none}}
+.col{padding:36px;background:#fff;border:1px solid var(--line);border-radius:24px}
+.col.added{border-color:#bfdbff;background:#f7fbff;box-shadow:0 18px 46px rgba(63,105,153,.10)}
+.col small{color:#6b7684;font-size:13px;font-weight:600;letter-spacing:.01em}
+.col h3{margin:4px 0 22px;font-size:23px}
+.col ul{margin:0;padding:0;list-style:none}
+.col li{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-top:1px solid #eef1f4;color:#4e5968}
+.col li:after{content:"●";color:#d9dfe5;font-size:8px;line-height:2.4}
+.col.added li:after{color:var(--blue)}
+.verdict{margin:22px 0 0;padding:14px 16px;border-radius:12px;background:#f2f4f6;color:#4e5968;font-weight:700;font-size:15px}
+.col.added .verdict{background:#e8f3ff;color:var(--blue-d)}
+.note{margin-top:22px;color:var(--muted);font-size:15px}
+
+/* 자주 묻는 질문 */
+.faq{background:#fff}
+.faq-list{display:grid;gap:12px;max-width:900px}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:18px;transition:border-color .25s,box-shadow .25s}
+.faq details[open]{border-color:#bfdbff;box-shadow:0 12px 30px rgba(49,130,246,.08)}
+.faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 26px;font-size:18px;font-weight:700;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";flex:none;display:grid;place-items:center;width:28px;height:28px;color:var(--blue);background:#eef5ff;border-radius:50%;font-weight:700;transition:transform .25s}
+.faq details[open] summary:after{transform:rotate(45deg)}
+.faq summary:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:18px}
+.faq details p{margin:0;padding:0 26px 24px;color:#4e5968;font-size:16px;line-height:1.75}
+@media(max-width:680px){.faq summary{padding:18px 20px;font-size:16px}.faq details p{padding:0 20px 20px;font-size:15px}}
+
+/* 엔지니어 퀴즈 */
+.quiz{background:#fff}
+.quiz-inner{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.quiz h2{font-size:clamp(34px,3.5vw,50px)}
+.quiz .q-line{background:linear-gradient(transparent 72%,rgba(49,130,246,.22) 72%)}
+.hz-panel{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:36px}
+.hz-panel>div{padding:22px;border:1px solid var(--line);border-radius:18px;background:#f7f9fb}
+.hz-panel small{display:block;color:#6b7684;font-size:12px;font-weight:700}
+.hz-panel strong{display:block;margin:6px 0 4px;font-size:32px;letter-spacing:-.04em;transition:color .3s}
+.hz-panel em{color:#6b7684;font-size:16px;font-style:normal}
+.hz-panel .ok{color:#20a96b;font-size:13px;font-weight:700}
+.amp-state{color:var(--blue);font-size:13px;font-weight:700}
+.hz-panel.down .amp{color:var(--blue-d)}.hz-panel.up .amp{color:var(--orange)}
+.hz-panel.up .amp-state{color:var(--orange)}
+.quiz-a{display:grid;gap:16px}
+.answer{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;align-items:center;width:100%;padding:26px 28px;text-align:left;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 24px rgba(50,82,118,.06);cursor:pointer;transition:transform .3s,box-shadow .3s,border-color .3s}
+.answer:hover,.answer:focus-visible{outline:none;transform:translateX(5px);box-shadow:0 14px 32px rgba(50,82,118,.12)}
+.answer .pill{grid-row:1/3;padding:8px 14px;color:#fff;background:var(--blue);border-radius:999px;font-size:15px;font-weight:800}
+.answer.up .pill{background:var(--orange);box-shadow:0 4px 10px rgba(255,132,77,.35)}
+.answer .ask{font-size:20px;font-weight:750}
+.answer strong{grid-column:2;max-height:0;overflow:hidden;opacity:0;font-size:20px;transition:max-height .45s cubic-bezier(.16,1,.3,1),opacity .35s,margin .35s}
+.answer .tip{grid-column:2;color:#6b7684;font-size:13px}
+.answer.is-open{border-color:var(--blue);box-shadow:0 0 0 2px var(--blue),0 16px 36px rgba(49,130,246,.14)}
+.answer.up.is-open{border-color:var(--orange);box-shadow:0 0 0 2px var(--orange),0 16px 36px rgba(255,132,77,.18)}
+.answer.is-open .ask{color:#6b7684;font-size:14px}
+.answer.is-open strong{max-height:60px;opacity:1}
+.answer.is-open .tip{display:none}
+.quiz-note{display:flex;gap:12px;margin:6px 0 0;color:#4e5968;font-size:15px}
+.quiz-note span{display:grid;place-items:center;flex:0 0 auto;width:26px;height:26px;color:var(--blue);border:2px solid var(--blue);border-radius:50%;font-size:12px;font-weight:800}
+@media(max-width:980px){.quiz-inner{grid-template-columns:1fr;gap:40px}}
+@media(max-width:680px){.hz-panel strong{font-size:26px}.answer{padding:22px}.answer .ask,.answer strong{font-size:17px}}
+
+/* P-F 곡선 */
+.late-accent{color:var(--orange)}
+.pf{display:grid;grid-template-columns:1.35fr .65fr;gap:28px;align-items:stretch}
+.pf-chart{position:relative;padding:28px 24px 18px;background:#fff;border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow)}
+.pf-chart svg{display:block;width:100%;height:auto;overflow:visible}
+.pf-curve{fill:none;stroke:var(--blue);stroke-width:4;stroke-linecap:round;stroke-dasharray:900;stroke-dashoffset:900;transition:stroke-dashoffset 2.2s cubic-bezier(.4,0,.2,1)}
+.pf-chart.visible .pf-curve{stroke-dashoffset:0}
+.pf-pt{opacity:0;transform:scale(.4);transform-box:fill-box;transform-origin:center;transition:opacity .5s,transform .5s cubic-bezier(.34,1.56,.64,1)}
+.pf-chart.visible .pf-pt{opacity:1;transform:none}
+.pf-chart.visible .pf-pt.p2{transition-delay:.7s}.pf-chart.visible .pf-pt.p3{transition-delay:1.3s}.pf-chart.visible .pf-pt.p4{transition-delay:1.9s}
+.pf-label{font-size:13px;font-weight:700;fill:#191f28}.pf-sub{font-size:11px;fill:#8b95a1}
+.pf-side{display:grid;gap:16px}
+.pf-side article{padding:28px;border-radius:22px;background:#f7fbff;border:1px solid #d6e8ff}
+.pf-side article.late{background:#fff8f4;border-color:#ffd3bf}
+.pf-side small{color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.01em}
+.pf-side .late small{display:inline-block;padding:4px 12px;color:var(--orange);background:#fff5f0;border:1.5px solid #ffa77f;border-radius:999px;box-shadow:0 3px 8px rgba(255,132,77,.18)}
+.pf-side h3{margin:8px 0 8px;font-size:21px}
+.pf-side p{margin:0;color:#4e5968;font-size:15px}
+
+/* 대상 설비 */
+.equip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.equip{position:relative;padding:30px;background:#fff;border:1px solid var(--line);border-radius:22px;transition:transform .3s,box-shadow .3s,border-color .3s}
+.equip:hover{transform:translateY(-4px);border-color:#bfdbff;box-shadow:0 20px 48px rgba(49,130,246,.12)}
+.equip-top{display:flex;align-items:center;justify-content:space-between}
+.equip-icon{display:grid;place-items:center;width:54px;height:54px;color:var(--blue);background:#f1f7ff;border:1px solid #d8eaff;border-radius:16px}
+.pictogram{display:block;width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.equip .no{color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.01em}
+.equip h3{margin:22px 0 12px;font-size:21px;line-height:1.4}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{padding:5px 10px;color:var(--blue-d);background:#e8f3ff;border-radius:8px;font-size:12px;font-weight:700}
+.equip p{margin:16px 0 0;color:#4e5968;font-size:15px}
+.equip p b{display:block;margin-bottom:2px;color:#6b7684;font-size:12px;font-weight:700}
+@media(hover:hover) and (pointer:fine) and (min-width:681px){
+  .equip-grid{align-items:start}
+  .equip{cursor:pointer}
+  .equip:after{content:"+";position:absolute;right:26px;bottom:26px;display:grid;place-items:center;width:30px;height:30px;color:var(--blue);background:#f1f7ff;border:1px solid #d8eaff;border-radius:50%;font-size:18px;font-weight:600;line-height:1;transition:transform .4s cubic-bezier(.16,1,.3,1),background .3s,color .3s}
+  .equip p{max-height:0;margin-top:0;opacity:0;overflow:hidden;transition:max-height .5s cubic-bezier(.16,1,.3,1),opacity .35s ease,margin-top .4s ease}
+  .equip.is-open{border-color:#9fcaff;box-shadow:0 20px 48px rgba(49,130,246,.14)}
+  .equip.is-open p{max-height:140px;margin-top:16px;opacity:1}
+  .equip.is-open:after{transform:rotate(45deg);color:#fff;background:var(--blue);border-color:var(--blue)}
+  .equip:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+}
+.sub-note{margin-top:22px;color:var(--muted);font-size:15px}
+
+/* 구성 */
+.arch{background:var(--soft)}
+.flow{display:grid;grid-template-columns:1fr 46px 1fr 46px 1fr 46px 1fr;align-items:stretch}
+.node{padding:26px 24px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 25px rgba(25,31,40,.04)}
+.node.server{color:#fff;background:#101828;border-color:#101828;position:relative;overflow:hidden}
+.node.server:after{content:"";position:absolute;left:50%;bottom:-80px;width:200px;height:140px;transform:translateX(-50%);background:var(--blue);border-radius:50%;filter:blur(55px);opacity:.4}
+.node small{color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.01em}
+.node.server small{color:var(--sky)}
+.node strong{display:block;margin:10px 0 6px;font-size:20px}
+.node span{color:#6b7684;font-size:14px}
+.node.server span{color:#aab5c3;position:relative;z-index:1}
+.connector{position:relative;align-self:center;height:2px;margin:0 6px;background:#b8d8ff}
+.connector:after{content:"";position:absolute;right:-2px;top:-4px;border-left:7px solid var(--blue);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.connector i{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--blue);animation:move 1.8s linear infinite}
+.connector.wireless{background:repeating-linear-gradient(90deg,#b8d8ff 0 6px,transparent 6px 12px)}
+@keyframes move{from{left:0}to{left:85%}}
+.arch-panel{padding:40px;background:#fff;border:1px solid #e3ebf5;border-radius:28px;box-shadow:0 18px 46px rgba(63,105,153,.08)}
+.panel-title{margin:0 0 20px;color:#4e5968;font-size:15px;font-weight:800}
+.sensor-band{margin:36px -40px -40px;padding:26px 40px 28px;background:#f8fafd;border-top:1px solid #edf1f6;border-radius:0 0 28px 28px}
+.panel-title.sub{margin-bottom:14px;font-size:14px;color:#6b7684}
+.arch-panel .node{background:#f7f9fb;box-shadow:none}
+.arch-panel .node.server{background:#101828}
+.sensor-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:46px;row-gap:10px}
+.sensor{display:grid;grid-template-columns:32px 1fr;column-gap:12px;align-items:start;padding:14px 16px;background:#fff;border:1px solid #e9eef5;border-radius:14px}
+.sensor-icon{grid-row:1/3;display:grid;place-items:center;width:32px;height:32px;color:var(--blue);background:#eef5ff;border-radius:10px}
+.sensor-icon .pictogram{width:18px;height:18px}
+.sensor h4{margin:0;font-size:14px;line-height:1.4}
+.sensor p{margin:2px 0 0;color:#6b7684;font-size:12.5px;line-height:1.5}
+.panel-caption{margin:14px 0 0;color:#9aa4b0;font-size:13px}
+.arch-notes{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:22px;padding:8px;background:#101828;border-radius:24px}
+.arch-notes article{display:flex;gap:18px;padding:28px 30px}
+.arch-notes article+article{border-left:1px solid #2a3443}
+.shield{display:grid;place-items:center;flex:0 0 auto;width:40px;height:45px;color:#101828;background:var(--sky);clip-path:polygon(50% 0,93% 16%,86% 70%,50% 100%,14% 70%,7% 16%);font-size:13px;font-weight:800}
+.arch-notes h3{margin:0 0 6px;color:#fff;font-size:18px}
+.arch-notes p{margin:0;color:#aab5c3;font-size:14px}
+@media(max-width:980px){.sensor-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px}}
+@media(max-width:680px){.arch-panel{padding:24px 18px;border-radius:22px}.sensor-band{margin:28px -18px -24px;padding:22px 18px 24px;border-radius:0 0 22px 22px}.sensor-grid{grid-template-columns:1fr}.arch-notes{grid-template-columns:1fr}.arch-notes article+article{border-left:0;border-top:1px solid #2a3443}}
+
+/* AI 단계 + 알림 */
+.steps{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.steps:before{content:"";position:absolute;left:8%;right:8%;top:30px;height:2px;background:#cfe3ff}
+.steps article{position:relative;z-index:1;text-align:center}
+.steps article>span{display:grid;place-items:center;width:60px;height:60px;margin:0 auto;color:var(--blue);background:#fff;border:2px solid #b9d9ff;border-radius:50%;box-shadow:0 9px 26px rgba(49,130,246,.14);font-size:15px;font-weight:800}
+.steps h3{margin:18px 0 6px;font-size:19px}
+.steps p{margin:0 auto;max-width:230px;color:var(--muted);font-size:14px}
+.alerts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:70px}
+.alert{padding:30px;border-radius:22px;border:1px solid var(--line);background:#fff}
+.alert .lv{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;font-size:13px;font-weight:800}
+.alert .lv:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.alert.c .lv{color:#1768d6;background:#e8f3ff}.alert.w .lv{color:var(--orange);background:#fff5f0;border:1.5px solid #ffa77f;box-shadow:0 3px 8px rgba(255,132,77,.18)}.alert.d .lv{color:#d92d20;background:#ffeceb}
+.alert.d .lv:before{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.alert h3{margin:18px 0 8px;font-size:21px}
+.alert p{margin:0;color:#4e5968;font-size:15px}
+.alert p+p{margin-top:6px;color:#6b7684;font-size:14px}
+.pilot-note{margin-top:22px;padding:22px 26px;border-radius:18px;background:#f7f9fb;color:#4e5968;font-size:15px}
+.pilot-note b{color:var(--ink)}
+
+/* 로드맵·기대효과 */
+.roadmap{background:var(--soft)}
+.road{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.road article{padding:32px;background:#fff;border-radius:22px;box-shadow:0 8px 32px rgba(25,31,40,.04)}
+.road small{color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.01em}
+.road h3{margin:8px 0 16px;font-size:23px}
+.road ul{margin:0;padding:0;list-style:none}
+.road li{padding:7px 0;color:#4e5968;font-size:15px}
+.road li:before{content:"✓";margin-right:8px;color:var(--blue);font-weight:800}
+.benefits{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:60px}
+.benefits article{display:flex;flex-direction:column;min-height:230px;padding:30px;background:#fff;border-radius:22px;box-shadow:0 8px 32px rgba(25,31,40,.04)}
+.benefits span{color:var(--blue);font-size:13px;font-weight:600;letter-spacing:.01em}
+.benefits h3{margin:auto 0 8px;font-size:21px;line-height:1.4}
+.benefits p{margin:0;color:var(--muted);font-size:14px}
+
+/* 다운로드 신청 */
+.contact{padding-top:90px}
+.contact-inner{padding:90px 70px 80px;color:#fff;text-align:center;background:linear-gradient(145deg,#2478e8,#145ec0);border-radius:36px;box-shadow:0 30px 80px rgba(49,130,246,.25)}
+.contact .eyebrow{color:#cfe3ff}
+.contact h2{font-size:clamp(40px,4.6vw,64px)}
+.contact-inner>p.desc{max-width:680px;margin:22px auto 0;color:#e3efff;font-size:19px}
+.doc-card{display:flex;align-items:center;gap:18px;max-width:840px;margin:36px auto 0;padding:18px 22px;text-align:left;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:18px}
+.doc-icon{display:grid;place-items:center;flex:0 0 auto;width:48px;height:58px;color:#145ec0;background:#fff;border-radius:6px 14px 6px 6px;font-size:11px;font-weight:900}
+.doc-card strong{display:block;font-size:17px}
+.doc-card span{color:#cfe3ff;font-size:14px}
+.inquiry-form{max-width:840px;margin:22px auto 0;padding:38px;text-align:left;color:var(--ink);background:#fff;border-radius:26px;box-shadow:0 24px 60px rgba(10,55,120,.2)}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.form-grid label{display:flex;flex-direction:column;gap:9px}
+.form-grid label>span{font-size:14px;font-weight:750}
+.form-grid label>span em{color:#d92d20;font-style:normal}
+.form-grid .full{grid-column:1/-1}
+.form-grid input,.form-grid textarea{width:100%;padding:15px 16px;color:var(--ink);font:inherit;font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;font-size:16px;background:#f7f9fb;border:1px solid #e5e8eb;border-radius:12px;outline:none;transition:border-color .2s,box-shadow .2s}
+.form-grid textarea{resize:vertical;min-height:130px}
+.form-grid input:focus,.form-grid textarea:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(49,130,246,.12)}
+.consent{display:flex;align-items:center;gap:10px;margin-top:22px;color:#6b7684;font-size:13px}
+.consent input{width:18px;height:18px;accent-color:var(--blue)}
+.submit-button{width:100%;margin-top:24px}
+.form-note{margin:16px 0 0;color:#6b7684;text-align:center;font-size:13px}
+.form-note a{text-decoration:underline;white-space:nowrap}
+.inquiry-done{text-align:center}
+.inquiry-done h3{margin:0 0 10px;font-size:24px}
+.inquiry-done p{margin:0;color:#4e5968}
+.inquiry-done .button{margin-top:24px;gap:10px}
+
+footer{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:55px max(28px,calc((100vw - 1180px)/2));color:#6b7684;border-top:1px solid var(--line);font-size:13px}
+footer p{margin:0}footer .copyright{grid-column:1/-1}
+footer img{width:130px;height:auto}
+
+@media(max-width:980px){
+  .section{padding:110px 28px}
+  .metric-row,.benefits{grid-template-columns:repeat(2,1fr)}
+  .pf{grid-template-columns:1fr}
+  .equip-grid{grid-template-columns:repeat(2,1fr)}
+  .flow{grid-template-columns:1fr 46px 1fr;row-gap:18px}.flow .connector:nth-of-type(4){display:none}
+  .steps{grid-template-columns:repeat(2,1fr);row-gap:36px}.steps:before{display:none}
+  .hero-chips{display:none}
+  .hero-art{width:80vw;opacity:.7}
+}
+@media(max-width:680px){
+  .site-header{height:62px;padding:0 20px}.brand{width:120px;height:19px}.header-cta{padding:8px 13px;font-size:13px}
+  .section{padding:84px 20px}
+  .hero{padding-top:62px}.hero h1{font-size:32px;line-height:1.25;letter-spacing:-.045em}
+  .section h2,.quiz h2,.contact h2{font-size:26px;line-height:1.32;letter-spacing:-.04em}
+  .section-heading{margin-bottom:36px}.section-heading>p:last-child{margin-top:16px;font-size:15px;line-height:1.7}.contact-inner>p.desc{font-size:15px}
+  .lead{font-size:16px;line-height:1.7;margin-top:20px}
+  .col h3,.equip h3{font-size:19px}.col{padding:26px 22px}
+  .hero-actions{flex-direction:column;align-items:stretch;gap:16px}.text-link{text-align:center}
+  .hero-points{flex-direction:column;gap:6px}
+  .hero-art{width:100vw;opacity:.45}
+  .summary{margin-top:-30vh;border-radius:26px 26px 0 0}
+  .metric-row{grid-template-columns:1fr 1fr;gap:12px}.metric-row article{padding:22px 18px}.metric-row strong{margin-top:14px;font-size:24px}.metric-row p{font-size:13px}
+  .benefits,.compare,.equip-grid,.road,.alerts,.arch-notes{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr}
+  .connector{width:2px;height:36px;margin:0 auto}.flow .connector:nth-of-type(4){display:block}
+  .connector:after{right:-4px;top:auto;bottom:-2px;border-left:5px solid transparent;border-right:5px solid transparent;border-top:7px solid var(--blue);border-bottom:0}
+  .connector i{left:-3px!important;animation:movev 1.8s linear infinite}
+  @keyframes movev{from{top:0}to{top:80%}}
+  .steps{grid-template-columns:1fr}
+  .contact-inner{padding:60px 22px;border-radius:26px}
+  .inquiry-form{padding:24px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}
+  .doc-card{align-items:flex-start}
+  footer{grid-template-columns:1fr;padding:40px 20px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.motion-ready .reveal{opacity:1;transform:none;transition:none}.connector i,.alert.d .lv:before{animation:none}.pf-curve{stroke-dashoffset:0;transition:none}.pf-pt{opacity:1;transform:none}}
+/* ── 공통 랜딩 스타일 (노하우 랜딩에서 이어받음) ── */
+.hero-art svg{position:relative;z-index:0;display:block;width:100%;height:100%}
+.hero-art .wave-line{fill:none;stroke:var(--sky);stroke-width:3;stroke-linejoin:round;opacity:.75}
+.hero-art .wave-line.dim{stroke:#2a5bb0;stroke-width:2;opacity:.45}
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.stat-row article{padding:32px 30px;background:#fff;border:1px solid var(--line);border-radius:22px}
+.stat-row strong{display:block;color:var(--blue);font-size:44px;line-height:1.15;letter-spacing:-.05em}
+.stat-row strong.warm{color:var(--orange)}
+.stat-row h3{margin:16px 0 8px;font-size:20px;line-height:1.4}
+.stat-row p{margin:0;color:var(--muted);font-size:15px}
+.source{margin:20px 0 0;color:#8b95a1;font-size:13px}
+.equip h3 q{quotes:"“" "”"}
+.pf-axis{stroke:#d5dce4;stroke-width:1.5}
+.pf-th{stroke-width:1.5;stroke-dasharray:8 7}
+.pf-th.amber{stroke:#f2b544}.pf-th.red{stroke:#e5484d}
+.pf-label.amber{fill:#b7791f}.pf-label.red{fill:#d92d20}
+.pf-caption{margin:10px 4px 0;color:#8b95a1;font-size:13px}
+.timeline{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.timeline article{padding:26px 24px;background:#fff;border:1px solid var(--line);border-radius:20px}
+.timeline article.key{color:#fff;background:#101828;border-color:#101828}
+.timeline small{color:var(--blue);font-size:13px;font-weight:700}
+.timeline article.key small{color:var(--sky)}
+.timeline h3{margin:10px 0 6px;font-size:20px}
+.timeline p{margin:0;color:#6b7684;font-size:14px}
+.timeline article.key p{color:#aab5c3}
+@media(max-width:980px){.timeline{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.stat-row,.timeline{grid-template-columns:1fr}.stat-row strong{font-size:34px}.hero-art svg circle{display:none}.hero .hero-art{opacity:.3}}
+/* ── 바이오 단독 랜딩(/bio) 전용 (2026-12-21) ── */
+.hero-art{width:min(60vw,900px)}
+.summary .eyebrow,.section .eyebrow{color:var(--blue)}
+.stat-row.roi article strong{font-size:40px}
+.timeline.toc{grid-template-columns:repeat(4,1fr)}
+.timeline.toc h3{font-size:18px}
+.roadmap .section-heading>p:last-child{color:#4e5968;font-style:normal;border-left:3px solid var(--blue);padding-left:16px}
+@media(max-width:980px){.stat-row.roi{grid-template-columns:repeat(2,1fr)}.timeline.toc{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:680px){.stat-row.roi,.timeline.toc{grid-template-columns:1fr}}
+.brand:after{content:"";position:absolute;inset:-12px -8px}
+</style>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <a class="brand" href="/" aria-label="모넷코리아 홈페이지로 이동">
+      <img class="logo-white" src="/images/bio/monnit-kr-logo-white.png" alt="MONNIT KR" width="762" height="118">
+      <img class="logo-color" src="/images/bio/monnit-kr-logo.png" alt="" width="580" height="90" aria-hidden="true">
+    </a>
+    <a class="header-cta" href="#download">리포트 받기</a>
+  </header>
+
+  <main id="top">
+    <div class="hero-scroll">
+      <section class="hero section">
+        <div class="hero-art" aria-hidden="true">
+          <picture><source srcset="/images/bio/hero-vials.webp" type="image/webp"><img src="/images/bio/hero-vials.jpg" alt="" width="1470" height="942" fetchpriority="high"></picture>
+        </div>
+        <div class="hero-copy">
+          <div id="hero-split-heading">
+            <h1>제약공장 설비 점검,<br><span class="accent-line">이제 데이터가 합니다.</span></h1>
+          </div>
+          <p class="lead">삼성바이오로직스 송도 캠퍼스 바이오리액터 라인에 구축한 무선 IoT 통합 모니터링을 39쪽 사례 분석 리포트로 정리했습니다. 점검·기록 시간 90%, 설비 이상 대응 시간 65%를 줄인 구성과 운영 방법을 확인하세요.</p>
+          <div class="hero-actions">
+            <a class="button primary hero-pop-cta" href="#download"><span>사례 분석 리포트 무료 받기</span><span class="cta-arrow" aria-hidden="true">→</span></a>
+            <a class="text-link" href="#contents">리포트 내용 보기</a>
+          </div>
+          <ul class="hero-points" aria-label="핵심 내용">
+            <li>폐쇄망 서버 구축</li><li>배관·방폭 공사 없이</li><li>GMP 데이터 추적성 100%</li>
+          </ul>
+        </div>
+        <div class="hero-chips" aria-hidden="true">
+          <div class="chip"><i></i>공조기 송풍기 진동<b>ISO 구간 B</b></div>
+          <div class="chip warn"><i></i>순환 펌프 상 불평형<b>주의</b></div>
+          <div class="chip"><i></i>폐쇄망 서버 수신<b>정상</b></div>
+        </div>
+        <span class="scroll-cue" aria-hidden="true">SCROLL</span>
+      </section>
+    </div>
+
+    <!-- 01 요약 -->
+    <section class="summary section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">CASE · SAMSUNG BIOLOGICS SONGDO</p>
+        <h2>바이오리액터 라인의 지원 설비,<br>하나의 화면에서 관제합니다.</h2>
+        <p>기계실 · 공조실 · 연구실 · 밀폐공간의 6개 모니터링 영역에 다수의 무선 센서를 설치하고, 사내 폐쇄망 서버에서 통합 관제합니다.</p>
+      </div>
+      <div class="metric-row reveal">
+        <article><span>점검 · 기록</span><strong>−90%</strong><p>수동 점검·기록 시간</p></article>
+        <article><span>대응</span><strong>−65%</strong><p>설비 이상 대응 시간</p></article>
+        <article><span>추적성</span><strong>100%</strong><p>환경 데이터 자동 기록</p></article>
+        <article><span>통합</span><strong>6개 영역</strong><p>다수 센서 · 단일 플랫폼</p></article>
+      </div>
+      <div class="scope reveal"><b>적용 범위</b>기계실 <span class="arr">·</span> 공조실 <span class="arr">·</span> 연구실·클린룸 <span class="arr">·</span> 밀폐공간 <span class="arr">→</span> 사내 폐쇄망 서버 통합 관제</div>
+    </section>
+
+    <!-- 02 기존 방식 vs 데이터 방식 -->
+    <section class="gap section" id="gap">
+      <div class="section-heading reveal">
+        <h2>설비 한 대의 정지가<br>배치 전체를 멈춥니다.</h2>
+        <p>바이오의약품은 공정 조건이 품질을 좌우합니다. 공조기 · 펌프 · 배관 같은 지원 설비의 이상은 곧 배치와 감사의 문제가 됩니다. 문제는 순회 점검으로는 점검과 점검 사이를 볼 수 없다는 것입니다.</p>
+      </div>
+      <div class="compare reveal" id="compare">
+        <div class="col">
+          <small>기존 방식</small><h3>순회 점검과 점검표</h3>
+          <ul><li>정해진 주기의 순회 점검</li><li>점검 사이 · 야간 · 휴일의 공백</li><li>수기 기록, 감사 때 문서 대조</li><li>고장이 난 뒤에 대응</li></ul>
+          <p class="verdict">문제가 생긴 뒤에 압니다</p>
+        </div>
+        <div class="col added">
+          <small>이 프로젝트의 방식 → 무선 IoT 통합 감시</small><h3>24시간 데이터 감시</h3>
+          <ul><li>설비 상태를 연속 측정</li><li>기준값 이탈 즉시 문자(SMS) · 시스템 알람</li><li>측정값 자동 기록, 감사 추적 확보</li><li>진동 · 전류 추세로 고장 전 징후 확인</li></ul>
+          <p class="verdict">문제가 커지기 전에 압니다</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 6개 영역 -->
+    <section class="arch section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">6 MONITORING AREAS</p>
+        <h2>생산을 멈출 수 있는 위험 6가지,<br>영역마다 따로 감시합니다.</h2>
+        <p>영역마다 대상 설비, 설치 위치, 판정 기준, 알람 수신자를 정의했습니다. 카드를 누르면 감시 방식을 볼 수 있습니다.</p>
+      </div>
+      <div class="equip-grid">
+        <article class="equip reveal"><div class="equip-top"><span class="equip-icon"><svg class="pictogram" viewBox="0 0 24 24"><path d="M3 12h3l2-5 3 10 3-8 2 3h5"/></svg></span><span class="no">01 · 회전체 이상진단</span></div><h3>공조기 · 모터 · 펌프의<br>고장 전 징후</h3><div class="tags"><span>진동</span><span>ISO 20816-3</span></div><p><b>감시 방식</b>베어링 하우징 인접부의 진동을 상시 측정해 ISO 구간 C 주의, D 경보로 판정</p></article>
+        <article class="equip reveal"><div class="equip-top"><span class="equip-icon"><svg class="pictogram" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></span><span class="no">02 · 약품·누수 감지</span></div><h3>클린룸 · 약품 구역의<br>누수와 누액</h3><div class="tags"><span>누수·누액</span></div><p><b>감시 방식</b>바닥 최저점과 배관 이음부 아래에 설치해 감지 즉시 경보</p></article>
+        <article class="equip reveal"><div class="equip-top"><span class="equip-icon"><svg class="pictogram" viewBox="0 0 24 24"><path d="M2 12h6l2-4 4 8 2-4h6"/></svg></span><span class="no">03 · 배관 수격작용</span></div><h3>밸브 개폐 때마다<br>배관을 때리는 충격</h3><div class="tags"><span>순간 충격</span></div><p><b>감시 방식</b>밸브·엘보 인접 배관의 충격 크기와 반복 빈도로 손상 원인을 추적</p></article>
+        <article class="equip reveal"><div class="equip-top"><span class="equip-icon"><svg class="pictogram" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="no">04 · 설비 전류</span></div><h3>모터 과부하와<br>상 불평형</h3><div class="tags"><span>상별 전류</span><span>전력량</span></div><p><b>감시 방식</b>분전반 전선에 클램프로 장착해 과부하 · R·S·T 상 불평형 · 결상 의심을 판정</p></article>
+        <article class="equip reveal"><div class="equip-top"><span class="equip-icon"><svg class="pictogram" viewBox="0 0 24 24"><path d="M10 14V5a2 2 0 1 1 4 0v9a4 4 0 1 1-4 0z"/></svg></span><span class="no">05 · 배관 온도</span></div><h3>공정 유틸리티의<br>온도 이탈</h3><div class="tags"><span>배관 온도</span></div><p><b>감시 방식</b>보온재 안쪽 배관 표면에 밀착해 설정 범위 근접 주의, 이탈 경보</p></article>
+        <article class="equip reveal"><div class="equip-top"><span class="equip-icon"><svg class="pictogram" viewBox="0 0 24 24"><path d="M12 2v6"/><path d="M8 6l4-4 4 4"/><circle cx="12" cy="15" r="6"/></svg></span><span class="no">06 · 밀폐공간 가스</span></div><h3>피트 · 탱크 주변의<br>유해가스</h3><div class="tags"><span>유해가스 농도</span></div><p><b>감시 방식</b>가스 비중을 고려한 높이에 설치해 출입 전 안전을 확인</p></article>
+      </div>
+    </section>
+
+    <!-- 04 구성 -->
+    <section class="section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">ON-PREMISE ARCHITECTURE</p>
+        <h2>생산 데이터는<br>공장 밖으로 나가지 않습니다.</h2>
+        <p>통합 관제 플랫폼을 외부 인터넷과 분리된 사내 폐쇄망 서버에 구축했습니다. 수집 · 판정 · 저장 · 조회가 모두 사내망 안에서 이뤄집니다.</p>
+      </div>
+      <div class="arch-panel reveal">
+        <p class="panel-title">시스템 구성</p>
+        <div class="flow">
+          <div class="node"><small>FIELD</small><strong>무선 센서</strong><span>6개 영역 · 영역별 다수 센서</span></div>
+          <div class="connector wireless"><i></i></div>
+          <div class="node"><small>CONNECT</small><strong>무선 게이트웨이</strong><span>구역별 배치 · 암호화 전송</span></div>
+          <div class="connector"><i></i></div>
+          <div class="node server"><small>ON-PREMISE</small><strong>폐쇄망 서버</strong><span>통합 관제 플랫폼 · 데이터 내부 보관</span></div>
+          <div class="connector"><i></i></div>
+          <div class="node"><small>OUTPUT</small><strong>알림 · 연동</strong><span>문자(SMS) · 시스템 알람 · Open API</span></div>
+        </div>
+      </div>
+      <div class="arch-notes reveal">
+        <article><span class="shield">01</span><div><h3>가동 중 설치</h3><p>배터리 구동 무선 센서를 설비 표면 · 배관 · 분전반에 부착해, 배관 · 방폭 구간 공사와 생산 중단 없이 설치했습니다.</p></div></article>
+        <article><span class="shield">02</span><div><h3>사내 보안 체계 편입</h3><p>계정 · 권한 · 접속 기록 · 백업을 사내 IT 정책에 맞춰 관리합니다. 외부 회선 상태와 관계없이 운영됩니다.</p></div></article>
+      </div>
+    </section>
+
+    <!-- 05 ROI -->
+    <section class="roadmap section">
+      <div class="section-heading reveal">
+        <p class="eyebrow">RETURN ON INVESTMENT</p>
+        <h2>투자 효과는<br>여섯 곳에서 나왔습니다.</h2>
+        <p>“여러 설비 솔루션을 무선으로 단일 플랫폼에 통합 가시화하면서, 구축 비용과 ROI 측면에서 분명한 성과를 확인했습니다.” — Samsung Biologics</p>
+      </div>
+      <div class="stat-row roi reveal">
+        <article><strong>무선</strong><h3>구축비 절감</h3><p>배관 · 방폭 구간 배선 공사와 생산 일정 조율이 필요 없었습니다.</p></article>
+        <article><strong>−90%</strong><h3>점검 인건비 절감</h3><p>순회 점검 · 수기 기록 시간을 정비와 개선 업무로 돌렸습니다.</p></article>
+        <article><strong>6개 영역</strong><h3>시스템 운영비 통합</h3><p>설비별 감시 시스템을 하나로 묶어 따로 운영하지 않습니다.</p></article>
+        <article><strong class="warm">−65%</strong><h3>손실 회피</h3><p>대응이 빨라진 만큼 정지가 배치 손실로 번질 위험이 줄었습니다.</p></article>
+        <article><strong>100%</strong><h3>감사 대응 비용 절감</h3><p>기록을 모으고 대조하던 문서 작업이 데이터 조회로 바뀌었습니다.</p></article>
+        <article><strong>AI</strong><h3>추가 투자 없이 확장</h3><p>쌓인 진동 데이터로 별도 수집 사업 없이 AI 예지보전으로 넘어갑니다.</p></article>
+      </div>
+      <p class="pilot-note reveal"><b>귀사 조건으로 계산하기</b> — 리포트에는 점검 시간 · 이상 발생 건수 · 건당 손실 · 감사 대응 시간을 넣어 연간 효과와 투자 회수 기간을 계산하는 ROI 산정표가 들어 있습니다.</p>
+    </section>
+
+    <!-- 06 리포트 목차 -->
+    <section class="section" id="contents">
+      <div class="section-heading reveal">
+        <p class="eyebrow">WHAT'S INSIDE · 39 PAGES</p>
+        <h2>39쪽 리포트에<br>담긴 내용</h2>
+        <p>구성과 성과뿐 아니라, 같은 구조를 다른 제약 · 바이오 · 정밀 제조 현장에 적용할 때 필요한 설계 기준과 운영 방법을 담았습니다.</p>
+      </div>
+      <div class="timeline toc reveal">
+        <article><small>01</small><h3>산업 배경</h3><p>지원 설비 이상이 품질 문제로 번지는 4단계</p></article>
+        <article><small>02 · 03</small><h3>과제와 구축 방식</h3><p>왜 무선인가 · 도입을 늦추는 요인과 대응</p></article>
+        <article class="key"><small>04</small><h3>폐쇄망 서버 · 영역별 설계</h3><p>구성도, 서버 운영 항목, 6개 영역 상세</p></article>
+        <article><small>05</small><h3>고장 모드 · 판정 기준</h3><p>9개 고장 모드, ISO 20816-3, 2단계 기준값, 설치 기준</p></article>
+        <article><small>06</small><h3>알람 · GMP 무결성</h3><p>알람 체계, ALCOA+ 대응, 관제 화면과 리포트</p></article>
+        <article class="key"><small>07</small><h3>성과 · ROI 산정</h3><p>성과 메커니즘, 투자 효과 6가지, ROI 계산표</p></article>
+        <article><small>08</small><h3>운영 체계</h3><p>운영 KPI, 역할 분담(RACI), 유지관리 · 리스크</p></article>
+        <article><small>09 · 10</small><h3>로드맵 · 도입 가이드</h3><p>확장 단계, 역할별 시사점, 체크리스트, FAQ</p></article>
+      </div>
+    </section>
+
+    <!-- 자주 묻는 질문 -->
+    <section class="faq section" id="faq" aria-labelledby="faq-title">
+      <div class="section-heading reveal">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+      </div>
+      <div class="faq-list">
+        <details class="reveal"><summary>외부 인터넷이 없는 폐쇄망에서도 운영할 수 있나요?</summary><p>네. 사내 폐쇄망 서버에 플랫폼을 구축해 수집 · 저장 · 조회를 사내망 안에서 처리합니다. 문자(SMS) 발송 경로는 고객사 보안 정책에 맞춰 구성합니다.</p></details>
+        <details class="reveal"><summary>가동 중인 라인에 설치해도 생산에 영향이 없나요?</summary><p>센서는 설비 표면이나 분전반 전선에 부착하는 방식이라 배선 공사와 설비 정지가 필요 없습니다. 클린룸 작업은 고객사 출입 · 청정 관리 절차에 따라 진행합니다.</p></details>
+        <details class="reveal"><summary>GMP 감사에 데이터를 쓸 수 있나요?</summary><p>측정값이 시간 정보와 함께 원본 그대로 저장되고, 기간 · 설비별로 내보낼 수 있습니다. 시스템의 GMP 적합성 판단과 밸리데이션은 고객사 품질 체계에서 수행합니다.</p></details>
+        <details class="reveal"><summary>기존 BMS나 SCADA와 함께 쓸 수 있나요?</summary><p>Open API로 상위 시스템과 데이터를 주고받을 수 있습니다. 기존 시스템을 대체하지 않고 감시 범위를 넓히는 방식으로 함께 운영합니다.</p></details>
+        <details class="reveal"><summary>진동 분석 전문가가 없어도 운영할 수 있나요?</summary><p>회전체 상태를 ISO 20816-3 구간과 색상으로 보여 주고 2단계 알람으로 알리므로, 현장 담당자가 같은 기준으로 판단할 수 있습니다. 기준값 설정은 모넷코리아가 함께합니다.</p></details>
+        <details class="reveal"><summary>처음부터 전체 구역에 설치해야 하나요?</summary><p>아닙니다. 정지 손실이 큰 설비와 점검 부담이 큰 구역부터 시작해 효과를 확인하고, 센서 추가 등록으로 범위를 넓히는 것을 권합니다.</p></details>
+      </div>
+    </section>
+
+    <!-- 리포트 다운로드 -->
+    <section class="contact section" id="download">
+      <div class="contact-inner reveal">
+        <h2>사례 분석 리포트를<br>무료로 받아보세요.</h2>
+        <p class="desc">아래 정보를 남겨 주시면 바로 다운로드할 수 있습니다. 관심 설비나 현장 조건을 적어 주시면 귀사에 맞춘 적용 범위도 안내해 드립니다.</p>
+        <div class="doc-card"><span class="doc-icon">PDF</span><div><strong>바이오의약품 생산설비 무선 IoT 통합 모니터링 적용 사례 분석</strong><span>39p PDF · 폐쇄망 구성 · 영역별 설계 · 고장 모드 · 알람 체계 · GMP 데이터 무결성 · ROI 산정 · 운영 KPI · FAQ</span></div></div>
+        <form class="inquiry-form" id="inquiry-form" novalidate>
+          <div class="form-grid">
+            <label><span>회사명 <em>*</em></span><input type="text" name="company" placeholder="회사명을 입력해 주세요" autocomplete="organization" maxlength="80" required></label>
+            <label><span>담당자명 <em>*</em></span><input type="text" name="name" placeholder="담당자명을 입력해 주세요" autocomplete="name" maxlength="40" required></label>
+            <label><span>연락처 <em>*</em></span><input type="tel" name="phone" placeholder="010-0000-0000" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
+            <label><span>이메일 <em>*</em></span><input type="email" name="email" placeholder="name@company.com" autocomplete="email" inputmode="email" maxlength="100" required></label>
+            <label class="full"><span>문의 내용 (선택)</span><textarea name="message" rows="4" placeholder="관심 설비(공조기 · 펌프 · 클린룸 누수 등)나 현장 조건(폐쇄망 · 방폭 구간 등)을 알려 주시면 적용 범위를 안내해 드립니다." maxlength="2000"></textarea></label>
+          </div>
+          <label class="consent"><input type="checkbox" name="agree" required><span>자료 발송 및 문의 처리를 위한 개인정보 수집 · 이용에 동의합니다. (필수)</span></label>
+          <button class="button primary submit-button" type="submit">리포트 다운로드 받기</button>
+          <p class="form-note">입력하신 정보는 자료 발송과 상담 목적으로만 사용됩니다. 전화 문의 <a href="tel:+82220881454">02-2088-1454</a> · <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="/" aria-label="모넷코리아 홈페이지로 이동"><img src="/images/bio/monnit-kr-logo.png" alt="MONNIT KR" width="580" height="90"></a>
+    <p>주식회사 모넷코리아 · 02-2088-1454</p>
+    <p class="copyright">서울 서초구 효령로 380, 2층 · © MONNIT KOREA. All rights reserved.</p>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+/* 히어로 제목 글자 등장 + 마우스 반응 (팹 유틸리티 랜딩과 같은 동작). GSAP 이 없으면 제목은 그대로 보입니다. */
+(function () {
+  const h1 = document.querySelector('#hero-split-heading h1');
+  const hero = document.querySelector('.hero');
+  const starters = [];
+  const fontsReady = document.fonts ? document.fonts.ready : Promise.resolve();
+  Promise.race([fontsReady, new Promise((r) => setTimeout(r, 1200))])
+    .then(() => requestAnimationFrame(() => requestAnimationFrame(() => { hero && hero.classList.add('is-go'); starters.forEach((fn) => fn()); })));
+  if (!h1 || !window.gsap) return;
+  const LINES = [
+    { text: '제약공장 설비 점검,', cls: '', startDelay: 0 },
+    { text: '이제 데이터가 합니다.', cls: 'accent-line', startDelay: 0.18 }
+  ];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  h1.setAttribute('aria-label', LINES.map((l) => l.text).join(' '));
+  h1.textContent = '';
+  LINES.forEach((line, li) => {
+    if (li) h1.appendChild(document.createElement('br'));
+    const parent = document.createElement('span');
+    parent.className = ('split-parent ' + line.cls).trim();
+    parent.setAttribute('aria-hidden', 'true');
+    line.text.split(' ').forEach((word, wi) => {
+      if (wi) parent.appendChild(document.createTextNode(' '));
+      const w = document.createElement('span');
+      w.style.cssText = 'display:inline-block;white-space:nowrap';
+      Array.from(word).forEach((ch) => { const s = document.createElement('span'); s.className = 'split-char'; s.textContent = ch; w.appendChild(s); });
+      parent.appendChild(w);
+    });
+    h1.appendChild(parent);
+    const pieces = Array.from(parent.querySelectorAll('.split-char'));
+    if (reduce) return;
+    let ready = false;
+    gsap.set(pieces, { opacity: 0, y: 44, filter: 'blur(7px)' });
+    starters.push(() => gsap.to(pieces, { opacity: 1, y: 0, filter: 'blur(0px)', duration: 1.05, delay: line.startDelay, stagger: 0.042, ease: 'power3.out', onComplete: () => { gsap.set(pieces, { clearProps: 'filter,opacity' }); ready = true; } }));
+    parent.addEventListener('pointermove', (e) => {
+      if (!ready || e.pointerType === 'touch') return;
+      pieces.forEach((p) => { const b = p.getBoundingClientRect(); const d = Math.abs(e.clientX - (b.left + b.width / 2)); gsap.to(p, { y: -9 * Math.exp(-(d * d) / (2 * 75 * 75)), duration: 0.22, ease: 'power2.out', overwrite: 'auto' }); });
+    });
+    parent.addEventListener('pointerleave', () => { if (ready) gsap.to(pieces, { y: 0, duration: 0.45, ease: 'power3.out', overwrite: 'auto' }); });
+  });
+})();
+
+/* 스크롤 전환: 히어로가 흐려지며 물러나고, 흰 요약 카드가 위로 덮입니다. */
+if (window.gsap && window.ScrollTrigger) {
+  gsap.registerPlugin(ScrollTrigger);
+  gsap.matchMedia().add('(min-width: 681px) and (prefers-reduced-motion: no-preference)', () => {
+    const HERO_PARTS = '.hero-copy,.hero-chips,.scroll-cue,.hero-art';
+    const resetHero = () => gsap.set(HERO_PARTS, { clearProps: 'opacity,filter,transform,willChange' });
+    const tl = gsap.timeline({ scrollTrigger: { trigger: '.hero-scroll', start: 'top top', end: 'bottom bottom', scrub: true, invalidateOnRefresh: true,
+      onEnter: () => gsap.set('.hero-copy,.hero-art', { willChange: 'filter,transform,opacity' }),
+      onLeaveBack: resetHero,
+      onUpdate: (self) => { if (self.progress <= 0.001) resetHero(); } } });
+    tl.fromTo('.hero-copy', { opacity: 1, filter: 'blur(0px)', scale: 1, y: 0 }, { opacity: 0.08, filter: 'blur(18px)', scale: 0.955, y: -40, ease: 'none' }, 0)
+      .fromTo('.hero-chips,.scroll-cue', { opacity: 1, y: 0 }, { opacity: 0, y: -30, ease: 'none' }, 0)
+      .fromTo('.hero-art', { y: 0, scale: 1, opacity: 1, filter: 'blur(0px)' }, { y: 120, scale: 1.08, opacity: 0.25, filter: 'blur(5px)', ease: 'none' }, 0)
+      .fromTo('.summary', { y: 130 }, { y: 0, ease: 'none' }, 0.38);
+    document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
+    window.addEventListener('scroll', () => { if (window.scrollY <= 2) resetHero(); }, { passive: true });
+    return () => { tl.scrollTrigger && tl.scrollTrigger.kill(); tl.kill(); resetHero(); };
+  });
+}
+
+/* 문서 vs 판단 비교: 마우스를 올리면 판단 카드가 넓어지고, 터치 화면에서는 화면에 들어올 때 한 번 전환됩니다. */
+(function () {
+  const cmp = document.getElementById('compare');
+  if (!cmp) return;
+  const hover = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (hover) {
+    cmp.addEventListener('mouseenter', () => cmp.classList.add('is-after'));
+    cmp.addEventListener('mouseleave', () => cmp.classList.remove('is-after'));
+  } else {
+    const obs = new IntersectionObserver((es) => {
+      es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > 0.45) { setTimeout(() => cmp.classList.add('is-after'), 500); obs.disconnect(); } });
+    }, { threshold: [0.45] });
+    obs.observe(cmp);
+    cmp.addEventListener('click', () => cmp.classList.toggle('is-after'));
+  }
+})();
+
+/* 감각 카드: PC에서는 눌러야 측정 신호 설명이 펼쳐집니다. 모바일은 처음부터 모두 보입니다. */
+(function () {
+  if (!matchMedia('(hover: hover) and (pointer: fine) and (min-width: 681px)').matches) return;
+  document.querySelectorAll('.equip').forEach((card) => {
+    card.setAttribute('role', 'button'); card.tabIndex = 0; card.setAttribute('aria-expanded', 'false');
+    const toggle = () => { const open = card.classList.toggle('is-open'); card.setAttribute('aria-expanded', String(open)); };
+    card.addEventListener('click', toggle);
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  });
+})();
+
+/* 등장 모션 */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+}, { threshold: 0.12, rootMargin: '0px 0px -40px' });
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+/* 헤더: 어두운 첫 화면을 지나면 흰 배경 + 컬러 로고 */
+const header = document.getElementById('site-header');
+const heroScroll = document.querySelector('.hero-scroll');
+const syncHeader = () => {
+  const limit = heroScroll.offsetTop + heroScroll.offsetHeight - window.innerHeight * 1.05;
+  header.classList.toggle('is-light', window.scrollY > Math.max(limit, 40));
+};
+window.addEventListener('scroll', syncHeader, { passive: true }); syncHeader();
+
+/* 페이지 안 이동은 주소 # 를 바꾸지 않고 스크롤만 (page_view 중복 방지) */
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest && ev.target.closest('a[href^="#"]'); if (!a) return;
+  const el = document.getElementById(a.getAttribute('href').slice(1)); if (!el) return;
+  ev.preventDefault();
+  el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+});
+
+/* ── 리포트 다운로드 신청 ─────────────────────────────
+   팹 유틸리티 랜딩과 같은 접수 경로를 씁니다. 유형은 doc_request(제안서 PDF 신청).
+     1순위 MonnitLead.submit → /api/lead
+     2순위 StaticForms → Web3Forms
+     3순위 메일 앱
+   접수가 끝나면 PDF 다운로드가 바로 시작되고, 다시 받을 수 있는 버튼을 보여 줍니다. */
+const form = document.getElementById('inquiry-form');
+if (form) {
+  const PAGE = 'promo_pharma', INTEREST = '바이오·제약 생산설비 통합 모니터링 (제약공장 사례 분석 리포트)';
+  const PDF_URL = '/files/bio-cdmo-case-analysis-report.pdf';
+  const PDF_NAME = 'Monnit-Korea_Pharma-Plant-Case-Analysis.pdf';
+  const CONTACT_EMAIL = 'korea@monnit.com';
+  const LOCAL = /^(localhost|127\.0\.0\.1|::1|0\.0\.0\.0|.*\.local)$/.test(location.hostname) || location.protocol === 'file:';
+  const STATICFORMS_KEY = LOCAL ? '' : 'sf_e026c9ef91b8eaeba9d1d472';
+  const WEB3FORMS_KEY = LOCAL ? '' : 'e4d5cb03-1b25-425c-a47d-f04e4a05e7e2';
+  const note = form.querySelector('.form-note');
+  const noteHTML = note.innerHTML;
+  let opened = false;
+  form.addEventListener('focusin', () => {
+    if (opened) return; opened = true;
+    try { (window.dataLayer = window.dataLayer || []).push({ event: 'monnit_form_open', form_name: PAGE }); } catch (e) {}
+  });
+  const warn = (msg, el) => { note.textContent = msg; note.style.color = '#d92d20'; if (el) el.focus(); };
+  const download = () => { const a = document.createElement('a'); a.href = PDF_URL; a.download = PDF_NAME; document.body.appendChild(a); a.click(); a.remove(); };
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const btn = form.querySelector('button[type=submit]');
+    if (btn.disabled) return;
+    const data = new FormData(form);
+    const g = (k) => String(data.get(k) || '').trim();
+    const labels = { company: '회사명을', name: '담당자명을', phone: '연락처를', email: '이메일을' };
+    for (const k of Object.keys(labels)) { if (!g(k)) return warn(labels[k] + ' 입력해 주세요.', form.querySelector('[name=' + k + ']')); }
+    const VAL = window.MonnitValid;
+    const telR = VAL && VAL.phone ? VAL.phone(g('phone')) : null;
+    const telOk = telR ? !!telR.ok : /^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(g('phone').replace(/\s/g, ''));
+    const mailR = VAL && VAL.email ? VAL.email(g('email')) : null;
+    const mailOk = mailR ? !!mailR.ok : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g('email'));
+    if (!telOk) return warn('연락처를 확인해 주세요.' + (telR && telR.message ? ' (' + telR.message + ')' : ''), form.querySelector('[name=phone]'));
+    if (!mailOk) return warn('이메일 형식을 확인해 주세요.' + (mailR && mailR.message ? ' (' + mailR.message + ')' : ''), form.querySelector('[name=email]'));
+    if (!data.get('agree')) return warn('개인정보 수집 · 이용에 동의해 주세요.', form.querySelector('[name=agree]'));
+    note.innerHTML = noteHTML; note.style.color = '';
+
+    const payload = {
+      _subject: '[제약공장 사례 리포트 신청] ' + g('company') + ' / ' + g('name'),
+      '신청 프로모션': '제약공장 무선 IoT 사례 분석 리포트',
+      '관심분야': INTEREST,
+      '회사명': g('company'), '담당자명': g('name'), '전화번호': g('phone'), '이메일': g('email'),
+      '문의 사항': g('message') || '(없음 — 사례 분석 리포트 다운로드)',
+      '개인정보 수집·이용 동의(필수)': '동의', '동의 일시': new Date().toLocaleString('ko-KR'),
+      '접수 경로': '단독 랜딩(/bio)'
+    };
+    const ML = window.MonnitLead;
+    try { if (ML) ML.build('doc_request', PAGE, '제약공장 사례 리포트 — ' + g('company'), payload); else { payload['접점'] = PAGE; payload['유입 페이지'] = String(location.href).split('#')[0]; } } catch (x) {}
+
+    const label = btn.textContent;
+    btn.disabled = true; btn.textContent = '확인 중…'; btn.style.opacity = '.7';
+    const success = (via) => {
+      try { if (ML) { if (via === 'browser') ML.setNotified(true); if (via === 'mail') ML.recordPending(payload); else ML.track('doc_request', { page: PAGE, interest: INTEREST }); } } catch (x) {}
+      try { (window.dataLayer = window.dataLayer || []).push({ event: 'lead_submit', form_name: PAGE, lead_type: 'doc_request' }); } catch (x) {}
+      const done = document.createElement('div');
+      done.className = 'inquiry-form inquiry-done';
+      done.setAttribute('role', 'status'); done.tabIndex = -1;
+      done.innerHTML = '<h3>신청이 완료되었습니다</h3><p></p><a class="button primary" href="' + PDF_URL + '" download="' + PDF_NAME + '">리포트 PDF 다운로드 <span aria-hidden="true">↓</span></a>';
+      done.querySelector('p').textContent = g('company') + ' · ' + g('name') + ' 님, 다운로드가 곧 시작됩니다. 시작되지 않으면 아래 버튼을 눌러 주세요. 남겨 주신 내용은 담당자가 확인한 뒤 연락드립니다.';
+      form.replaceWith(done);
+      done.focus({ preventScroll: true }); done.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      setTimeout(download, 500);
+    };
+    const mailApp = () => {
+      if (LOCAL) return success('local');
+      const body = ['회사명: ' + g('company'), '담당자명: ' + g('name'), '연락처: ' + g('phone'), '이메일: ' + g('email'), '', '문의 내용:', g('message'), '', '출처: ' + (payload['출처'] || ''), '유입 페이지: ' + (payload['유입 페이지'] || String(location.href).split('#')[0])].join('\n');
+      location.href = 'mailto:' + CONTACT_EMAIL + '?subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(body);
+      success('mail');
+    };
+    const web3 = () => {
+      if (!WEB3FORMS_KEY) return mailApp();
+      const fd = { access_key: WEB3FORMS_KEY, subject: payload._subject, from_name: 'Monnit Korea 웹사이트', email: g('email'), replyto: g('email'), botcheck: false };
+      Object.keys(payload).forEach((k) => { if (k !== '_subject') fd[k] = payload[k]; });
+      fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(fd) })
+        .then((r) => r.json()).then((j) => { (j && (j.success === true || j.success === 'true')) ? success('browser') : mailApp(); }).catch(mailApp);
+    };
+    const viaBrowser = () => {
+      if (!STATICFORMS_KEY) return web3();
+      fetch('https://api.staticforms.dev/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify(Object.assign({ apiKey: STATICFORMS_KEY, subject: payload._subject, email: g('email'), replyTo: '@', honeypot: '' }, payload)) })
+        .then((r) => r.json().then((j) => r.ok && !!j.success).catch(() => r.ok))
+        .then((ok) => { ok ? success('browser') : web3(); }).catch(web3);
+    };
+    (ML && ML.submit ? Promise.resolve().then(() => { ML.setNotified(false); return ML.submit(payload); }).catch(() => false) : Promise.resolve(false))
+      .then((served) => { served ? success('server') : viaBrowser(); })
+      .finally(() => { btn.disabled = false; btn.textContent = label; btn.style.opacity = ''; });
+  });
+}
+
+/* CTA·전화 클릭 → GTM(dataLayer) · 사이트 이동 기록. 광고 최적화용 보조 신호 */
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest && ev.target.closest('a,button'); if (!a) return;
+  let kind = '';
+  if (a.matches('.hero-pop-cta')) kind = 'hero_cta';
+  else if (a.matches('.header-cta')) kind = 'header_cta';
+  else if (a.matches('a[href^="tel:"]')) kind = 'phone';
+  else if (a.matches('.text-link')) kind = 'how';
+  else if (a.closest('.inquiry-done') && a.matches('[download]')) kind = 'pdf_redownload';
+  else if (a.matches('.brand,.footer-home')) kind = 'home';
+  if (!kind) return;
+  try { (window.dataLayer = window.dataLayer || []).push({ event: 'pharma_cta_click', cta: kind, form_name: 'promo_pharma' }); } catch (e) {}
+  try { window.MonnitTrack && window.MonnitTrack.event('pharma_cta', { cta: kind }); } catch (e) {}
+}, true);
+
+/* FAQ 펼침 → 관심 질문 기록 */
+document.querySelectorAll('.faq details').forEach((d) => d.addEventListener('toggle', () => {
+  if (!d.open) return;
+  const q = d.querySelector('summary').textContent.trim().slice(0, 60);
+  try { (window.dataLayer = window.dataLayer || []).push({ event: 'pharma_faq_open', faq: q, form_name: 'promo_pharma' }); } catch (e) {}
+  try { window.MonnitTrack && window.MonnitTrack.event('pharma_faq', { l: q }); } catch (e) {}
+}));
+</script>
+</body>
+</html>

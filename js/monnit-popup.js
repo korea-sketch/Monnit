@@ -1,5 +1,7 @@
-/*! Monnit Korea — 사이트 공통 팝업 v3 · 건물 주요 설비 통합 관제 솔루션 프로모션 (2026-11-02)
+/*! Monnit Korea — 사이트 공통 팝업 v3 · 바로견적 (2026-12-17)
  *
+ *  2026-12-17 내용 교체: 「건물 주요 설비 통합 관제 솔루션」(/promo/remote/) → 「바로견적」(/match/).
+ *    이전 판은 source/remote-monitoring/monnit-popup.v5-remote-promo-backup.js 에 보관.
  *  2026-11-02 내용 교체: 맞춤형 제안서(로봇) → 진행 중인 프로모션 「건물 주요 설비 통합 관제 솔루션」(/promo/remote/).
  *    이전 판은 source/remote-monitoring/monnit-popup.v4-proposal-backup.js 에 보관. 다시 쓰려면 그 파일로 되돌리면 된다.
  *    켜기·끄기·노출 규칙·기록 방식은 그대로다.
@@ -26,14 +28,14 @@
 
   var DEFAULTS = {
     on: true,
-    id: 'remote-promo-2026-11-02',   /* 새 팝업으로 바꾸면 id 도 바꾼다 — 「오늘 그만 보기」가 새 팝업에는 적용되지 않게 */
-    href: '/promo/remote/?utm_source=monnit.co.kr&utm_medium=popup&utm_campaign=remote_promo'
+    id: 'quick-quote-2026-12-17',   /* 새 팝업으로 바꾸면 id 도 바꾼다 — 「오늘 그만 보기」가 새 팝업에는 적용되지 않게 */
+    href: '/match/?utm_source=monnit.co.kr&utm_medium=popup&utm_campaign=match'
   };
   /* 띄우지 않을 경로
      · /proposal — 팝업이 보내는 곳 · /visit · /contact — 접수 중인 화면
      · /promo/* · promo-*.html — 광고 전용 랜딩 (광고비를 들여 데려온 방문자를 다른 제안으로 돌리지 않는다)
      · 관리·메일·교회 QR·개인정보 화면 */
-  var EXCLUDE = /^\/(proposal|ops|editor|visit|contact|church|email|privacy|404|promo(?=\/|-|\.html|$))(\/|-|\.html|$)/;
+  var EXCLUDE = /^\/(proposal|match|ops|editor|visit|contact|church|email|privacy|404|promo(?=\/|-|\.html|$))(\/|-|\.html|$)/;
 
   var loc = w.location;
   if (EXCLUDE.test(loc.pathname)) return;
@@ -48,7 +50,7 @@
   function seenThisTab(id) { try { return ss && ss.getItem('mk_pop_seen_' + id) === '1'; } catch (e) { return false; } }
 
   var IMG = '/images/popup/';
-  var IMG_THUMB = '/images/promo-remote.webp?v=1';
+  var IMG_THUMB = '/images/promo-quickquote.webp?v=1';
 
   /* 로봇 좌표는 원본(400×248) 기준 % — 카드 폭에 맞춰 같이 커지고 작아진다 */
   function css() {
@@ -105,13 +107,13 @@
     root.innerHTML =
       '<div class="mkpr" tabindex="-1">' +
         '<a class="mkpr-card" href="' + esc(href) + '" data-a="go" data-track-off>' +
-          '<span class="mkpr-img"><img src="' + IMG_THUMB + '" alt="여러 건물의 주요 설비를 원격으로 통합 관제" width="1200" height="675" decoding="async"><span class="mkpr-badge"><i aria-hidden="true"></i>진행 중인 프로모션</span></span>' +
+          '<span class="mkpr-img"><img src="' + IMG_THUMB + '" alt="필요한 센서를 고르면 견적서가 이메일로 도착하는 바로견적" width="1200" height="675" decoding="async"><span class="mkpr-badge"><i aria-hidden="true"></i>1분 바로견적</span></span>' +
           '<span class="mkpr-in">' +
-            '<span class="mkpr-eb">배선 공사 필요 없는 무선 IoT 솔루션</span>' +
-            '<strong class="mkpr-t" id="mkpr-title">건물 주요 설비 통합 관제 솔루션</strong>' +
-            '<span class="mkpr-p" style="display:block">제어반·기계실·EPS실·수변전실의 과열·화재·누수·정전을 실시간 감지해 담당자 휴대폰으로 즉시 알립니다.</span>' +
-            '<span class="mkpr-chips"><span>무료 현장 진단</span><span>배선 공사 0</span><span>정전 시 2~3일 작동</span></span>' +
-            '<span class="mkpr-cta">자세히 보기<i aria-hidden="true">→</i></span>' +
+            '<span class="mkpr-eb">상담 기다릴 필요 없이, 직접 구성하는 견적</span>' +
+            '<strong class="mkpr-t" id="mkpr-title">필요한 항목만 고르면 견적서가 바로 도착합니다</strong>' +
+            '<span class="mkpr-p" style="display:block">관심 있는 모니터링을 고르면 맞는 센서를 추천해 드립니다. 수량만 정하면 견적서를 이메일로 보내 드립니다.</span>' +
+            '<span class="mkpr-chips"><span>센서 39종</span><span>추천 구성 자동</span><span>이메일로 즉시 발송</span></span>' +
+            '<span class="mkpr-cta">바로견적 시작하기<i aria-hidden="true">→</i></span>' +
           '</span>' +
         '</a>' +
         '<button type="button" class="mkpr-x" data-a="close" data-track-off aria-label="닫기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
@@ -174,6 +176,8 @@
     var c = {}; var k;
     for (k in DEFAULTS) c[k] = DEFAULTS[k];
     if (remote && typeof remote === 'object') for (k in remote) if (remote[k] != null && remote[k] !== '') c[k] = remote[k];
+    /* 서버 설정은 켜기·끄기만 쓴다 — 예전 팝업의 주소·id 가 남아 있어도 새 팝업을 덮지 않게 (2026-12-17) */
+    c.id = DEFAULTS.id; c.href = DEFAULTS.href;
     if (!c.on || hiddenToday(c.id) || seenThisTab(c.id)) return;
     if (EXCLUDE.test(w.location.pathname)) return;
     /* 이미 다른 모달(상담 폼·라이트박스 등)이 열려 있으면 조금 뒤에 다시 본다 */

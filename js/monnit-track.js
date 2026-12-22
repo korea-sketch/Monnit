@@ -53,7 +53,7 @@
   }
 
   /* 최초 유입 출처 — monnit-lead.js 와 같은 규칙(세션 최초 값 보존) */
-  var PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'gclid', 'fbclid', 'naver_ad', 'kakao_ad', 'promo', 'from'];
+  var PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid', 'naver_ad', 'kakao_ad', 'promo', 'from'];
   function capture() {
     try {
       var p = new URLSearchParams(loc.search), out = [];

@@ -100,7 +100,7 @@ function ensureProposalChat(){
   if (window.MKPropChat || window.__propChatLoading) return;
   window.__propChatLoading = true;
   var s = document.createElement('script');
-  s.src = '/js/proposal-chat.js?v=33'; s.async = true;
+  s.src = '/js/proposal-chat.js?v=34'; s.async = true;
   s.onload = function(){ window.__propChatLoading = false; if (window.MKPropChat) window.MKPropChat.bind(); };
   s.onerror = function(){ window.__propChatLoading = false; console.warn('[proposal-chat] load failed'); };
   document.head.appendChild(s);
@@ -1027,7 +1027,15 @@ function mapCases(rows){
       quote: o.quote||'', cite: o.cite||'',
       hero: (o.hero||'').trim(),
       photos: parsePhotos(o.photos),
-      featured: /^(true|1|y|yes|예|네|대표|featured)$/i.test(String(o.featured||'').trim())
+      featured: /^(true|1|y|yes|예|네|대표|featured)$/i.test(String(o.featured||'').trim()),
+      /* 2026-12-18 확장 섹션(선택 열) — 비어 있으면 CASE_EXTRAS 기본값 사용 */
+      context: o.context||'',
+      contextPoints: splitItems(o.context_points).map(it => { const f = splitFields(it); return { t:f[0]||'', d:f[1]||'' }; }),
+      evidence: splitItems(o.evidence).map(it => { const f = splitFields(it); return { n:f[0]||'', t:f[1]||'', d:f[2]||'', s:f[3]||'' }; }),
+      roi: splitItems(o.roi).map(it => { const f = splitFields(it); return { n:f[0]||'', t:f[1]||'', d:f[2]||'', s:f[3]||'' }; }),
+      steps: splitItems(o.steps).map(it => { const f = splitFields(it); return { t:f[0]||'', d:f[1]||'' }; }),
+      report: (o.report||'').trim(), reportTitle: o.report_title||'', reportDesc: o.report_desc||'',
+      reportPoints: splitItems(o.report_points)
     };
     // 영문(EN) 등록 — *_en 열이 있을 때만
     regTitle(o.title, o.title_en || o.titleen);
@@ -1639,6 +1647,204 @@ function goToContactWith(topic) {
     setTimeout(() => { msg.focus(); msg.setSelectionRange(msg.value.length, msg.value.length); }, 60);
   }
 }
+/* ========== 2026-12-15 문의 연결 — 도입사례·어플리케이션 맨 아래에서 바로 문의/맞춤 제안서로 ==========
+   관련 어플리케이션을 문의서에 자동으로 담아 넘깁니다. 고객은 회사명·담당자·연락처만 입력하면 됩니다. */
+const INQ_KW = [   /* 사례 산업·제목으로 관련 어플리케이션을 고를 때 쓰는 단어표 (CUSTOMER_TO_APPS 에 없는 사례용) */
+  [/에너지|발전|수처리|정유|오일|가스|플랜트|유틸리티/, ['energy','uc-plant-maint','leak','facility']],
+  [/데이터센터|전산|서버|IDC|IT/, ['datacenter','hvac','leak','facility']],
+  [/물류|창고|유통|리테일|마트|콜드/, ['cold-chain','logistics','refrig','leak']],
+  [/식품|외식|급식|레스토랑/, ['food','refrig','cold-chain','temp']],
+  [/바이오|제약|의약|백신|연구|실험/, ['vaccine','lab','pharma-cold','temp']],
+  [/병원|의료|요양|복지/, ['hospital','vaccine','temp','facility']],
+  [/제조|생산|공장|자동차|반도체/, ['manufact','uc-plant-maint','facility','leak']],
+  [/국방|군|공공|관공서/, ['facility','leak','energy','temp']],
+  [/빌딩|건물|부동산|오피스|상업|FM|시설/, ['facility','hvac','leak','uc-commercial-building']],
+  [/호텔|숙박/, ['hospitality','leak','hvac','facility']],
+  [/학교|교육|대학/, ['uc-schools-churches','uc-school-cafeteria','air','leak']],
+  [/농|축산|온실|양식/, ['greenhouse','livestock','uc-aquaculture','temp']],
+  [/건설|현장/, ['construct','temp','leak','facility']]
+];
+const inqTxt = x => String(x || '').replace(/<[^>]+>/g, '');
+function inqAppsForCase(c){
+  const direct = (typeof CUSTOMER_TO_APPS !== 'undefined' && CUSTOMER_TO_APPS[c.name]) || [];
+  let ids = direct.slice();
+  if (!ids.length) {
+    const parts = [c.industry, c.name, c.title, c.tagline].map(inqTxt);
+    for (const hay of parts) { if (ids.length) break; for (const [re, list] of INQ_KW) { if (re.test(hay)) { ids = list.slice(); break; } } }
+  }
+  return ids.filter(id => APPS.find(a => a.id === id)).slice(0, 4);
+}
+/* 어플리케이션 → 상담 폼 「가장 고민되는 주제」 칩 */
+function inqConcernFor(appIds){
+  const map = [
+    [/leak|uc-mold/, 'leak'], [/cold|refrig|vaccine|pharma|food|grocery|uc-restaurant|uc-convenience|uc-school-cafeteria|uc-perishable/, 'cold'],
+    [/manufact|energy|plant-maint|uc-manufacturing|solar/, 'equip'], [/air|nicu/, 'air'], [/datacenter|hvac|temp|lab|greenhouse|grow/, 'temp'],
+    [/facility|smartcity|commercial|hospitality|hotel|apartment|vacant|financial/, 'control']
+  ];
+  for (const id of appIds) for (const [re, c] of map) if (re.test(id)) return c;
+  return '';
+}
+/* 사례 산업 → 상담 폼 「산업군」 */
+function inqIndustryFor(text){
+  const t = String(text || '');
+  const map = [[/국방|공공|관공서|군/, '공공기관'], [/학교|교육|대학/, '학교·교육기관'], [/물류|창고|유통|콜드|리테일|마트/, '물류'],
+    [/에너지|발전|수처리|정유|오일|가스|인프라|데이터센터|통신/, '인프라'], [/건설/, '건설'], [/농|축산|양식|온실/, '농축산'],
+    [/빌딩|건물|부동산|상업|오피스|호텔|숙박|FM/, '부동산'], [/제조|생산|공장|자동차|바이오|제약|반도체|식품/, '공장'], [/소상공인|매장|자영업/, '소상공인·자영업']];
+  for (const [re, v] of map) if (re.test(t)) return v;
+  return '';
+}
+function inqChipsHtml(ids, pressed){
+  return ids.map(id => { const a = APPS.find(x => x.id === id); if (!a) return '';
+    return `<button type="button" class="inq-chip" data-app="${a.id}" aria-pressed="${pressed ? 'true' : 'false'}"><i aria-hidden="true"></i>${a.name}</button>`; }).join('');
+}
+/* 상담 폼으로 이동 — 관련 어플리케이션·산업군·문의 항목·(제안서 모드면) 고민 주제를 미리 채웁니다 */
+let _inqLine = '';
+function inqLine(label, ids){
+  const names = ids.map(id => (APPS.find(a => a.id === id) || {}).name).filter(Boolean);
+  return `[${label}] 관련 문의` + (names.length ? ` — 관심 어플리케이션: ${names.join(', ')}` : '');
+}
+function goToContactCtx(ctx){
+  navigate('contact');
+  const form = document.querySelector('#view-contact .form-card'); if (!form) return;
+  let box = document.getElementById('ctCtx');
+  if (!box) { box = document.createElement('div'); box.id = 'ctCtx'; box.className = 'ct-ctx'; form.insertBefore(box, form.firstChild); }
+  box.innerHTML = `
+    <div class="ct-ctx-h"><span>문의 대상</span><b>${ctx.label}</b><button type="button" class="ct-ctx-x" aria-label="문의 대상 지우기">×</button></div>
+    ${ctx.apps.length ? `<div class="ct-ctx-sub">관심 어플리케이션 (자동 선택됨)</div><div class="inq-apps">${inqChipsHtml(ctx.apps, true)}</div>` : ''}`;
+  const msg = document.getElementById('ctMsg');
+  const sync = () => {
+    const ids = [].map.call(box.querySelectorAll('.inq-chip[aria-pressed="true"]'), b => b.dataset.app);
+    const line = inqLine(ctx.label, ids);
+    if (!msg) return;
+    if (_inqLine && msg.value.indexOf(_inqLine) === 0) msg.value = line + msg.value.slice(_inqLine.length);
+    else if (!msg.value.trim() || /^\[[^\]]+\] 관련 문의/.test(msg.value)) msg.value = line + '\n\n';
+    else msg.value = line + '\n\n' + msg.value;
+    _inqLine = line;
+    if (ctPropMode() === 'proposal') inqPickConcern(ids);
+  };
+  box.querySelectorAll('.inq-chip').forEach(b => b.addEventListener('click', () => { b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')); sync(); }));
+  box.querySelector('.ct-ctx-x').addEventListener('click', () => {
+    if (msg && _inqLine && msg.value.indexOf(_inqLine) === 0) msg.value = msg.value.slice(_inqLine.length).replace(/^\n+/, '');
+    _inqLine = ''; box.remove();
+  });
+  if (msg && _inqLine && msg.value.indexOf(_inqLine) !== 0) _inqLine = '';
+  sync();
+  /* 산업군·문의 항목 */
+  const ind = document.getElementById('ctIndustry'), iq = document.getElementById('ctInquiry');
+  const indV = inqIndustryFor(ctx.industry);
+  if (ind && indV && !ind.value) ind.value = indV;
+  if (iq && !iq.value) iq.value = '도입';
+  /* 상담만 / 맞춤 제안서도 받기 */
+  const r = document.querySelector(`input[name="ctMode"][value="${ctx.mode === 'proposal' ? 'proposal' : 'consult'}"]`);
+  if (r && !r.checked) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+  if (ctx.mode === 'proposal') inqPickConcern(ctx.apps);
+  /* 비어 있는 첫 칸으로 바로 이동 */
+  setTimeout(() => {
+    const first = ['ctCompany','ctName','ctEmail','ctPhone'].map(i => document.getElementById(i)).find(e => e && !e.value.trim());
+    form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 350);
+  }, 80);
+}
+function inqPickConcern(ids){
+  const c = inqConcernFor(ids); if (!c) return;
+  const box = document.getElementById('ctPropChips'); if (!box) return;
+  box.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.c === c)));
+}
+/* 사례별 하단 문의 제목 — 관련 어플리케이션의 의미를 짧게 */
+const INQ_CASE_TITLE = {
+  'samsung-biologics': ['백신·제약 보관 온도', '시설'],
+  'exxonmobil':        ['설비 이상·누수 감시', '현장'],
+  'walmart':           ['냉장·콜드체인 온도', '매장'],
+  'microsoft':         ['서버룸 온도·누수', '전산실'],
+  'hyundai-motors':    ['생산라인·물류창고 감시', '공장'],
+  'cbre':              ['공조·누수 통합 관리', '건물'],
+  'us-army':           ['무인 시설 원격 감시', '시설'],
+  'gs-eps':            ['발전 설비 예지보전', '발전소']
+};
+const INQ_APP_THEME = { vaccine:'백신 보관', lab:'실험실 환경', 'pharma-cold':'제약 콜드체인', hospital:'병원 시설', manufact:'설비 예지보전',
+  energy:'에너지 설비', leak:'누수 감시', facility:'시설 관제', 'cold-chain':'콜드체인', food:'식품 위생', refrig:'냉장 설비',
+  datacenter:'서버룸 환경', hvac:'공조 관리', logistics:'물류창고', hospitality:'숙박 시설', 'uc-plant-maint':'플랜트 예지보전',
+  temp:'온도 관리', air:'실내 공기질', greenhouse:'온실 환경', livestock:'축사 환경', construct:'건설 현장', 'uc-commercial-building':'빌딩 관리' };
+function inqCaseTitle(id, apps){
+  let [theme, place] = INQ_CASE_TITLE[id] || [];
+  if (!theme) {
+    const t = apps.map(a => INQ_APP_THEME[a]).filter(Boolean).slice(0, 2);
+    theme = t.length ? t.join('·') : '현장 맞춤 IoT 모니터링'; place = '현장';
+  }
+  return `<em>${theme}</em>, 우리 ${place}에도`;
+}
+function inqSlot(id, viewId, afterId){
+  let el = document.getElementById(id); if (el) return el;
+  const view = document.getElementById(viewId); if (!view) return null;
+  el = document.createElement('section'); el.id = id;
+  const after = afterId && document.getElementById(afterId);
+  if (after && after.parentNode === view) after.insertAdjacentElement('afterend', el); else view.appendChild(el);
+  return el;
+}
+/* ========== 2026-12-15 하단 문의 영역 — 도입사례 상세 · What we do(사업 영역) ==========
+   · 제목은 사례마다 관련 어플리케이션의 의미를 담은 짧은 문구
+   · 「바로 문의하기」: 산업군·문의 항목·관련 어플리케이션을 미리 채운 상담 폼으로 이동 (다시 고를 필요 없음)
+   · 「관련 제안서 받기」: 산업별 제안서 화면에서 해당 제안서를 미리 선택해 둔 상태로 이동 (다시 고를 필요 없음) */
+const INQ_CASE_WP = {   /* 사례 → 산업별 제안서 제목 */
+  'samsung-biologics':'바이오 · 제약 유틸리티 모니터링', 'exxonmobil':'공장 설비 예지보전', 'walmart':'리테일 · 매장 · 외식 온도 관리',
+  'microsoft':'데이터센터 · IDC 모니터링', 'hyundai-motors':'공장 설비 예지보전', 'cbre':'스마트 FM · 시설관리',
+  'us-army':'공공 · 국방 시설 안전관리', 'gs-eps':'UPS · ESS · 전력 설비 모니터링'
+};
+const INQ_WP_KW = [   /* 시트로 추가된 사례용 — 산업명·제목 단어 → 제안서 */
+  [/바이오|제약|의약|백신|연구|실험|병원|의료/, '바이오 · 제약 유틸리티 모니터링'], [/데이터센터|전산|서버|IDC/, '데이터센터 · IDC 모니터링'],
+  [/수처리|정유|오일|가스|플랜트|제조|생산|공장|자동차|반도체/, '공장 설비 예지보전'], [/발전|전력|에너지|ESS|UPS|변전/, 'UPS · ESS · 전력 설비 모니터링'],
+  [/건설|토목|현장/, '건설 · 토목 구조물 모니터링'], [/국방|군|공공|관공서/, '공공 · 국방 시설 안전관리'], [/호텔|리조트|숙박/, '호텔 · 리조트 시설 모니터링'],
+  [/학교|교육|대학|교회/, '학교 · 교회 · 공공시설 모니터링'], [/물류|창고|콜드/, '콜드체인 · 물류 온도 관리'], [/유통|리테일|마트|매장|식품|외식/, '리테일 · 매장 · 외식 온도 관리'],
+  [/요양|실버|시니어/, '실버타운 · 시니어 안전'], [/농|골프|토양/, '농업 · 골프장 토양 수분'], [/소방|화재/, '무선 화재경보 · 소방 안전'],
+  [/빌딩|건물|부동산|오피스|상업|FM|시설/, '스마트 FM · 시설관리']
+];
+function inqWpIndexFor(id, text){
+  let title = INQ_CASE_WP[id];
+  /* 산업명 → 사례명 → 제목 순서로 찾는다 (제목의 부수적인 단어보다 산업명이 정확) */
+  const parts = Array.isArray(text) ? text : [text];
+  for (const t of parts) { if (title) break; for (const [re, w] of INQ_WP_KW) if (re.test(String(t || ''))) { title = w; break; } }
+  if (!title) return -1;
+  return WHITEPAPERS.findIndex(w => (w.title || '') === title);
+}
+/* 산업별 제안서 화면 — 해당 제안서를 고른 상태로 열고, 상담 폼에 이미 적은 연락처가 있으면 옮겨 적는다 */
+function goToWhitepaperPicked(idx){
+  navigate('whitepaper');
+  setTimeout(() => {
+    const pairs = [['ctCompany','wpCompany'],['ctName','wpName'],['ctEmail','wpEmail'],['ctPhone','wpPhone']];
+    pairs.forEach(([a, b]) => { const x = document.getElementById(a), y = document.getElementById(b); if (x && y && x.value.trim() && !y.value.trim()) y.value = x.value.trim(); });
+    if (idx >= 0) { pickWhitepaper(idx); }
+    else { const band = document.querySelector('#view-whitepaper .band'); if (band) band.scrollIntoView({ behavior:'smooth', block:'center' }); }
+    const first = ['wpCompany','wpName','wpEmail','wpPhone'].map(i => document.getElementById(i)).find(e => e && !e.value.trim());
+    if (first) setTimeout(() => first.focus({ preventScroll: true }), 500);
+  }, 120);
+}
+function inqCtaHtml(o){
+  const wp = o.wpIdx >= 0 ? WHITEPAPERS[o.wpIdx] : null;
+  return `<div class="wrap">
+      <div>
+        <span class="cta-kicker" aria-hidden="true"></span>
+        <h2>${o.title}</h2>
+        <p>${o.lead}</p>
+      </div>
+      <div class="cta-acts">
+        <button type="button" class="app-cta-btn" data-cta="consult">바로 문의하기</button>
+        <button type="button" class="app-cta-btn cta-ghost" data-cta="wp">${wp ? '관련 제안서 받기' : '산업별 제안서 보기'}</button>
+        ${wp ? `<small class="cta-wp">「${esc(wp.title)}」 제안서가 선택된 채로 열립니다</small>` : ''}
+      </div>
+    </div>`;
+}
+function renderInqCta(slot, o){
+  if (!slot) return;
+  slot.className = 'app-cta cta-inquiry'; slot.setAttribute('aria-label', '문의하기');
+  slot.innerHTML = inqCtaHtml(o);
+  slot.querySelectorAll('[data-cta]').forEach(b => b.addEventListener('click', e => {
+    e.preventDefault(); e.stopPropagation();
+    const k = b.dataset.cta;
+    try { (window.dataLayer = window.dataLayer || []).push({ event: 'inquiry_cta_click', inq_mode: k, inq_source: o.source }); } catch(x){}
+    if (k === 'wp') goToWhitepaperPicked(o.wpIdx);
+    else goToContactCtx({ source: o.source, label: o.label, apps: o.apps, mode: 'consult', industry: o.industry });
+  }));
+}
 function goToAppsCat(catId) {
   if (catId && typeof appsState !== 'undefined') {
     appsState.category = catId; appsState.search = ''; appsState.sort = 'default'; appsState.page = 1;
@@ -2012,6 +2218,514 @@ const CASE_HERO_POS = {
   'cbre': 'center 38%',
   'hyundai-motors': 'center 50%'
 };
+/* ========== 2026-12-18 도입사례 확장 섹션 ==========
+   산업 배경 · 연구 근거 · 도입 과정 · 전문 분석 리포트(PDF 신청)
+   시트(Cases 탭)에 아래 열이 있으면 그 값을, 없으면 이 기본값을 씁니다.
+     context / context_points(t::d||) / evidence(수치::제목::설명::출처||) / steps(t::d||)
+     report(PDF 주소) / report_title / report_desc / report_points(a||b) */
+const CASE_EXTRAS = {
+  'samsung-biologics': {
+    roi: [
+      { n:'무선', t:'구축비 절감', d:'배관·방폭 구간의 배선·배관 공사 없이 센서 부착과 게이트웨이 설치만으로 구축했습니다. 가동 중인 라인의 생산 일정과 공사 일정을 조율할 필요도 없었습니다.', s:'유선 대비 공사비·공사 기간 부담 해소' },
+      { n:'−90%', t:'점검 인건비 절감', d:'순회 점검과 수기 기록을 센서 자동 수집으로 바꿨습니다. 점검·기록에 쓰던 시간을 정비와 개선 업무로 돌릴 수 있게 되었습니다.', s:'수동 점검·기록 시간 기준' },
+      { n:'−65%', t:'손실 회피', d:'기준값을 벗어나면 문자(SMS)와 시스템 알람이 설비·위치 정보와 함께 즉시 발송됩니다. 대응이 빨라진 만큼 설비 정지가 배치 손실로 번질 위험이 줄었습니다.', s:'설비 이상 대응 시간 기준' },
+      { n:'100%', t:'감사 대응 비용 절감', d:'모든 측정값이 시간 정보와 함께 자동 저장됩니다. GMP 감사 때 기록을 모으고 대조하던 문서 작업이 데이터 조회로 바뀌었습니다.', s:'환경 데이터 추적성 기준' },
+      { n:'6개 영역', t:'시스템 운영비 통합', d:'6개 모니터링 영역에 설치한 다수의 센서를 하나의 플랫폼으로 통합했습니다. 화면, 알람 규칙, 데이터 저장소를 따로 운영하지 않습니다.', s:'단일 플랫폼 통합 모니터링 영역 수' },
+      { n:'AI', t:'추가 투자 없이 확장', d:'회전체 진동 데이터가 ISO 20816-3 기준으로 쌓이고 있어, 별도 데이터 수집 사업 없이 AI 예지보전으로 넘어갈 수 있습니다. 구역 확장도 센서 추가 등록으로 끝납니다.', s:'회전체 진동 학습 데이터셋 확보' }
+    ],
+    steps: [
+      { t:'현장 진단', d:'기계실·공조실·연구실의 설비 목록과 점검 방식을 확인하고 위험 구역을 분류했습니다.' },
+      { t:'우선 설비 선정', d:'정지 시 손실이 큰 공조기·모터·펌프와 점검 부담이 큰 구역부터 적용했습니다.' },
+      { t:'무선 센서 설치', d:'배관·방폭 구간 공사 없이 6개 모니터링 영역에 다수의 무선 센서와 게이트웨이를 설치하고, 사내 폐쇄망 서버에 플랫폼을 구축했습니다.' },
+      { t:'기준값·알람 설정', d:'ISO 20816-3 구간 등 설비별 기준값과 문자(SMS)·시스템 알람 수신자를 지정했습니다.' },
+      { t:'운영·데이터 축적', d:'24시간 감시를 시작하고 회전체 진동 데이터를 AI 학습용으로 쌓고 있습니다.' }
+    ],
+    arch: [
+      { name:'무선 센서 노드', desc:'FIELD · 6개 영역' },
+      { name:'무선 게이트웨이', desc:'AGGREGATE' },
+      { name:'폐쇄망 서버', desc:'ON-PREMISE', icon:'server' },
+      { name:'통합 대시보드', desc:'ANALYTICS' }
+    ],
+    archNote: '센서 데이터는 외부 인터넷과 분리된 사내 폐쇄망 서버에 수집·저장됩니다. 기준값을 벗어나면 문자(SMS)와 시스템 알람이 즉시 발송되고, 상위 시스템과는 Open API로 연동합니다.',
+    report: 'mail',
+    reportTitle: '바이오의약품 생산설비 무선 IoT 통합 모니터링 적용 사례 분석',
+    reportDesc: '왜 필요했는지부터 구성, 판정 기준, 운영 체계, 성과와 투자 효과, 도입 가이드까지 순서대로 정리한 39쪽 리포트입니다.',
+    reportPoints: ['6개 모니터링 영역별 센서 배치와 판정 기준', '알람 체계와 GMP 데이터 무결성', '운영 사례와 투자 효과 산정 방법', '운영 지표 · 역할 분담 · 도입 가이드'],
+    reportPages: 39
+  },
+  'microsoft': {
+    context: '하이퍼스케일 데이터센터는 서버 밀도가 높아질수록 냉각과 전력이 운영비의 큰 몫을 차지합니다. 같은 전산실 안에서도 랙 위치에 따라 열 부하가 달라, 공조기 기준 온도만으로는 서버가 실제로 빨아들이는 공기 상태를 알 수 없었습니다. 장비 자체 로그와 시설 데이터도 시스템마다 따로 있어, 장애가 어디서 시작됐는지 찾는 데 시간이 걸렸습니다.',
+    contextPoints: [
+      { t:'랙 단위 가시성 부족', d:'공조기 급·환기 온도 위주로 운영해, 랙 상단의 핫스팟이나 특정 열의 냉기 부족은 장애가 난 뒤에야 드러났습니다.' },
+      { t:'가동 중 공사의 부담', d:'24시간 서비스 중인 전산실에 배선을 새로 깔려면 작업 허가와 장애 위험 검토가 매번 필요했습니다.' },
+      { t:'흩어진 데이터', d:'서버·스토리지 로그, 공조, 전력, 누수, 출입 기록이 각각 다른 시스템에 있어 한 화면에서 원인을 좁히기 어려웠습니다.' }
+    ],
+    layoutImg: '/images/case/microsoft-dc-sensor-layout',
+    layoutImgAlt: '데이터센터 센서 구성도 — 냉복도·열복도, 이중바닥, 공조기, 출입문 측정점',
+    layoutLead: '냉복도와 열복도, 이중바닥 하부, 공조기, 서버랙, 출입문까지 전산실의 열·공기·물·사람 흐름을 따라 센서를 배치했습니다.',
+    layout: [
+      { t:'온도·습도', d:'랙 전면과 후면의 상·중·하. 서버가 빨아들이는 공기와 내보내는 공기로 핫스팟과 랙별 냉각 효율(ΔT)을 봅니다.' },
+      { t:'풍향·풍속(기류)', d:'열복도와 냉기 흐름. 냉기가 랙 앞까지 닿는지, 더운 공기가 다시 넘어오는지 확인합니다.' },
+      { t:'바닥 하부 온도', d:'이중바닥 내부와 타공판. 바닥 급기 온도와 냉기 공급 상태를 봅니다.' },
+      { t:'누수 감지', d:'이중바닥 하부의 냉수 배관과 공조기 주변. 로프 어느 지점이든 물이 닿으면 즉시 알립니다.' },
+      { t:'진동', d:'서버랙과 설비의 진동. 팬·냉각 장치 이상과 외부 충격을 일찍 찾습니다.' },
+      { t:'전력·설비 모니터링', d:'공조기(CRAH) 전원과 운전 상태. 공조기 정지와 성능 저하를 바로 알립니다.' },
+      { t:'도어 개폐', d:'전산실 출입문. 열림·닫힘 시각을 자동으로 기록합니다.' }
+    ],
+    steps: [
+      { t:'전산실 진단', d:'랙 배치, 냉복도·열복도 구조, 공조기와 PDU 구성, 기존 감시 범위를 확인했습니다.' },
+      { t:'우선 구역 선정', d:'고밀도 랙 열, 냉수 배관이 지나는 구역, 핵심 서비스 랙부터 적용했습니다.' },
+      { t:'무중단 무선 설치', d:'서비스 중단과 배선 공사 없이 랙 전·후면, 이중마루 하부, PDU, 공조기, 출입문에 센서를 붙이고 게이트웨이를 설치했습니다.' },
+      { t:'기준값·알람 설정', d:'흡기 온도를 1분 단위로 수집하고 순간값과 이동 평균을 함께 기준으로 삼아, 일시 변동과 지속 상승을 구분했습니다. 문자(SMS)·시스템 알람 수신자는 구역별로 지정했습니다.' },
+      { t:'운영·최적화', d:'랙별 흡기 온도와 ΔT를 근거로 공조 설정값과 바닥 타공판 배치를 조정하고, 랙 위치별 장애 이력을 분석해 반복되는 원인을 없앴습니다.' }
+    ],
+    flowLead: '센서 데이터는 알람에서 끝나지 않습니다. 감지에서 학습까지 이어지는 운영 루프로 같은 이상이 반복될수록 대응이 빨라집니다.',
+    flow: [
+      { t:'감지', d:'랙 흡기·배기 온도, 습도, 차압, 전류, 누수를 수집하고, 서버·스토리지가 자체로 남기는 온도 기록과 교차 확인합니다.' },
+      { t:'판단', d:'순간값과 이동 평균을 함께 보고, 같은 랙 열과 같은 계절의 이력과 비교해 실제 이상인지 가려냅니다.' },
+      { t:'조치', d:'문자(SMS)·시스템 알람과 동시에 작업 티켓이 열려 담당 기술자에게 배정됩니다. 공조 설정 조정, 부하 이동 같은 권장 조치는 운영자 승인 후 실행합니다.' },
+      { t:'학습', d:'조치와 결과를 이력으로 남겨, 같은 유형의 이상이 다시 생기면 검증된 조치를 먼저 제안합니다.' }
+    ],
+    roiLead: '고객사는 서비스 중단 없이 구축하고, 장애 예방과 냉각 효율에서 분명한 효과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.',
+    roi: [
+      { n:'무선', t:'무중단 구축', d:'가동 중인 전산실에 배선 공사 없이 센서를 붙였습니다. 서비스 중단, 작업 허가, 케이블 트레이 증설 부담이 없었습니다.', s:'유선 대비 공사비·공사 기간 부담 해소' },
+      { n:'−67%', t:'다운타임 손실 회피', d:'온도·습도·누수 이상을 장애 전에 잡아, 환경 요인으로 서비스가 멈추는 일이 줄었습니다.', s:'환경 요인 다운타임 기준' },
+      { n:'+15%', t:'냉각 전력비 절감', d:'랙별 흡기 온도와 ΔT를 근거로 공조 설정값을 조정해, 과냉각에 쓰던 전력을 줄였습니다.', s:'냉각 효율 기준' },
+      { n:'−75%', t:'대응 인력 효율', d:'알람이 랙 위치와 함께 문자(SMS)·시스템으로 전달되어, 원인을 찾아다니는 시간이 줄었습니다.', s:'장애 대응 시간 기준' },
+      { n:'수억 원+', t:'장비 손실 방지', d:'누수나 전원 이상을 초기에 막아 서버·스토리지 손상과 교체 비용을 피합니다.', s:'누수·장애 1건당 장비 손실 방지 규모' },
+      { n:'자동 기록', t:'감사·원인 분석 비용 절감', d:'출입·랙 도어 이력과 환경 데이터가 시간 정보와 함께 남아, 보안 감사와 장애 원인 분석이 데이터 조회로 끝납니다.', s:'출입·환경 이력 자동 기록' }
+    ],
+    arch: [
+      { name:'무선 센서 노드', desc:'FIELD · RACK / FLOOR / CRAH' },
+      { name:'무선 게이트웨이', desc:'AGGREGATE' },
+      { name:'모니터링 플랫폼', desc:'MQTTS / API' },
+      { name:'통합 대시보드', desc:'ANALYTICS · DCIM' }
+    ],
+    archNote: '게이트웨이가 센서 데이터를 암호화(MQTTS)해 플랫폼으로 보냅니다. 플랫폼은 서버·스토리지 자체 온도 기록과 시설 센서 데이터를 함께 보고, 기준값을 벗어나면 문자(SMS)와 시스템 알람을 랙 위치와 함께 즉시 발송합니다. 기존 DCIM·BMS와는 API로 연동합니다.',
+    report: 'mail',
+    reportPages: 36,
+    reportTitle: '하이퍼스케일 데이터센터 무선 IoT 통합 모니터링 적용 사례 분석',
+    reportDesc: '이 프로젝트의 센서 배치, 판정 기준, 운영 루프, 성과와 투자 효과를 자세히 정리한 36쪽 리포트입니다. 전산실 규모별 구성과 유사 현장 도입 체크리스트까지 담았습니다.',
+    reportPoints: ['랙·이중마루·공조·전력 센서 배치 설계', '흡기 온도 기준과 알람·티켓 체계', '냉각 효율과 다운타임 기준 ROI 산정', '운영 KPI와 도입 체크리스트']
+  },
+  'walmart': {
+    context: '대형 매장은 오픈 쇼케이스, 도어형 냉장고, 냉동 아일랜드, 워크인 냉장·냉동고까지 수십 대의 냉장 설비를 하루 종일 가동합니다. 같은 매장 안에서도 고객이 몰리는 시간대와 도어 근처, 상품을 많이 쌓은 진열대에서 온도가 먼저 오릅니다. 하루 몇 번의 수기 점검으로는 이런 변화와 야간·주말의 설비 이상을 제때 알 수 없었습니다.',
+    contextPoints: [
+      { t:'점검 사이의 공백', d:'영업 전후 수기 점검만으로는 오후 피크 시간대의 온도 상승과 야간 설비 정지를 기록할 수 없었습니다.' },
+      { t:'공기 온도와 상품 온도의 차이', d:'도어를 열 때마다 공기 온도는 순간적으로 오르지만 상품 온도는 천천히 변합니다. 공기 온도만 보면 오경보가 잦았습니다.' },
+      { t:'매장마다 다른 대응', d:'설비 데이터가 매장·장비별로 흩어져 있어 본사가 매장 간 차이를 비교하고 같은 기준으로 대응하기 어려웠습니다.' }
+    ],
+    layoutImg: '/images/case/walmart-store-sensor-layout-v2',
+    layoutImgAlt: '매장 콜드체인 센서 배치도 — 입고·워크인·설비실·진열대 7개 측정점',
+    layoutImgW: 1755, layoutImgH: 896,
+    layoutLead: '입고 구역에서 워크인 냉장·냉동고, 매장 진열대, 설비실까지 상품이 지나는 길을 따라 측정점을 배치했습니다.',
+    layout: [
+      { t:'진열대 공기 온도', d:'오픈 쇼케이스·도어형 냉장고의 토출·흡입 공기. 냉기 흐름과 성에·과적재 문제를 찾습니다.' },
+      { t:'상품 온도 프로브', d:'글리콜 용기에 담은 프로브로 실제 상품에 가까운 온도를 잽니다. 도어 개방에 따른 순간 변동을 걸러 냅니다.' },
+      { t:'워크인 냉장·냉동고', d:'창고형 저장고의 내부 온도. 입고 직후 적재 구역과 증발기 주변을 함께 봅니다.' },
+      { t:'도어 개폐', d:'워크인·도어형 냉장고의 문 열림 시간. 장시간 개방과 문 닫힘 불량을 알립니다.' },
+      { t:'컴프레서 전류·진동', d:'콘덴싱 유닛과 컴프레서의 운전 상태. 고장 전 이상 징후를 포착합니다.' },
+      { t:'누수·결로', d:'진열대 하부 배수와 워크인 바닥. 배수 막힘과 결로를 일찍 찾습니다.' },
+      { t:'입고 구역 온도', d:'하역장과 검수 구역. 상품이 냉장 체인 밖에 머무는 시간을 줄입니다.' }
+    ],
+    steps: [
+      { t:'매장 진단', d:'냉장 설비 목록, 진열 배치, 고객 동선, 기존 점검 방식과 HACCP 기록 절차를 확인했습니다.' },
+      { t:'우선 설비 선정', d:'고가 신선식품 진열대, 정지 시 손실이 큰 워크인 냉동고, 고장 이력이 있는 설비부터 적용했습니다.' },
+      { t:'영업 중 무선 설치', d:'매장 영업을 멈추지 않고 진열대·워크인·설비실·입고 구역에 센서를 부착하고 매장별 게이트웨이를 설치했습니다.' },
+      { t:'기준값·알람 설정', d:'냉장·냉동 구분 기준과 상품 온도 기준, 지속 시간 조건을 설정하고 매장 담당·본사 시설팀 수신자를 지정했습니다.' },
+      { t:'다매장 운영', d:'매장별 일일 최저·평균·최고 온도를 비교해 취약 설비를 찾고, 같은 기준과 절차를 다른 매장으로 확대했습니다.' }
+    ],
+    flowLead: '온도 데이터는 알람에서 끝나지 않습니다. 감지에서 학습까지 이어지는 운영 루프로 매장마다 같은 문제가 반복되지 않게 합니다.',
+    flow: [
+      { t:'감지', d:'진열대 공기 온도와 상품 온도, 도어 개폐, 컴프레서 상태를 함께 수집합니다.' },
+      { t:'판단', d:'상품 온도와 지속 시간으로 실제 위험을 가리고, 같은 이상에 대한 중복 알람은 하나로 묶습니다.' },
+      { t:'조치', d:'문자(SMS)·시스템 알람과 함께 상품 이동, 도어 점검, 설비 수리 같은 조치 항목이 담당자에게 전달됩니다.' },
+      { t:'학습', d:'진열대별 이탈 패턴과 조치 결과를 쌓아 적재 기준, 점검 주기, 정비 계획에 반영합니다.' }
+    ],
+    roiLead: '고객사는 영업 중단 없이 구축하고, 식품 폐기 손실과 설비 정지에서 분명한 효과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.',
+    roi: [
+      { n:'−32%', t:'식품 폐기 손실 절감', d:'온도 이탈을 상품이 상하기 전에 잡아 폐기되는 신선·냉장·냉동 식품이 줄었습니다.', s:'식품 폐기 손실 기준' },
+      { n:'−75%', t:'이상 감지 시간 단축', d:'야간·주말에도 설비 이상이 즉시 알려져, 상품을 옮기거나 수리할 시간을 확보했습니다.', s:'이상 감지 시간 기준' },
+      { n:'+18%', t:'설비 가동률 향상', d:'컴프레서 전류·진동과 온도 추세로 고장 전에 정비해 갑작스러운 설비 정지가 줄었습니다.', s:'설비 가동률 기준' },
+      { n:'100%', t:'HACCP 기록 업무 절감', d:'온도가 시간 정보와 함께 자동으로 남아, 수기 기록과 점검표 작성에 쓰던 시간이 줄었습니다.', s:'온도 데이터 추적성 기준' },
+      { n:'무선', t:'영업 중 구축', d:'배선 공사 없이 센서를 부착해 영업 중단 없이 설치했습니다. 진열 배치를 바꿔도 센서만 옮기면 됩니다.', s:'공사·영업 손실 부담 해소' },
+      { n:'다매장', t:'본사 관리 효율', d:'모든 매장을 같은 기준으로 한 화면에서 비교해, 취약 매장과 설비에 정비 예산을 먼저 배정합니다.', s:'단일 플랫폼 다매장 운영' }
+    ],
+    arch: [
+      { name:'무선 센서 노드', desc:'FIELD · CASE / WALK-IN / RACK' },
+      { name:'매장 게이트웨이', desc:'STORE AGGREGATE' },
+      { name:'모니터링 플랫폼', desc:'MQTTS / API' },
+      { name:'다매장 대시보드', desc:'ANALYTICS · HACCP' }
+    ],
+    archNote: '매장마다 설치한 게이트웨이가 센서 데이터를 암호화(MQTTS)해 플랫폼으로 보냅니다. 기준값을 벗어나면 문자(SMS)와 시스템 알람이 설비 위치와 함께 매장 담당자에게 즉시 발송되고, 온도 기록은 HACCP 양식으로 자동 저장됩니다. 재고·설비 관리 시스템과는 API로 연동합니다.',
+    report: 'mail',
+    reportPages: 38,
+    reportTitle: '리테일 매장 콜드체인 무선 IoT 모니터링 적용 사례 분석',
+    reportDesc: '이 프로젝트의 매장 센서 배치, 판정 기준, 다매장 운영 체계, 성과와 투자 효과를 자세히 정리한 38쪽 리포트입니다. 매장 규모별 구성과 유사 매장 도입 체크리스트까지 담았습니다.',
+    reportPoints: ['진열대·워크인·설비실 센서 배치 설계', '공기 온도와 상품 온도 판정 기준', '식품 폐기 손실 기준 ROI 산정', 'HACCP 자동 기록과 다매장 운영 KPI']
+  }
+};
+/* 데이터센터 센서 배치도 (냉복도·열복도 단면) */
+/* 매장 콜드체인 센서 배치도 (평면) */
+function storeLayoutSvg(col){
+  const S = 'stroke="currentColor" stroke-opacity=".35"', T = 'fill="currentColor" fill-opacity=".65"', F = 'fill="currentColor" fill-opacity=".07"';
+  const C = '#5AA9FF', R = '#FF7A6B';
+  const m = (x,y,n) => `<g><circle cx="${x}" cy="${y}" r="11" fill="${col}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0B1220">${n}</text></g>`;
+  const lab = (x,y,s,c) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="12" letter-spacing="1.5" ${c ? `fill="${c}"` : T}>${s}</text>`;
+  const box = (x,y,w,h,extra='') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" ${F} ${S} ${extra}/>`;
+  let cases = '';
+  for (let i = 0; i < 7; i++) cases += `<rect x="${250+i*64}" y="56" width="58" height="22" rx="2" fill="${C}" fill-opacity=".18" stroke="${C}" stroke-opacity=".6"/>`;
+  let doors = '';
+  for (let i = 0; i < 6; i++) doors += `<rect x="${250+i*64}" y="300" width="58" height="22" rx="2" fill="${C}" fill-opacity=".12" stroke="${C}" stroke-opacity=".5"/><line x1="${279+i*64}" y1="300" x2="${279+i*64}" y2="322" stroke="${C}" stroke-opacity=".5"/>`;
+  let isl = '';
+  for (let i = 0; i < 3; i++) isl += `<rect x="${300+i*140}" y="170" width="110" height="40" rx="4" fill="${C}" fill-opacity=".1" stroke="${C}" stroke-opacity=".55" stroke-dasharray="5 4"/>`;
+  return `<svg class="dc-map" viewBox="0 0 960 400" role="img" aria-label="Store cold chain sensor placement"><g font-family="inherit">
+  <rect x="20" y="20" width="920" height="350" fill="none" ${S}/>
+  ${box(30,30,150,110)}${lab(105,62,'RECEIVING')}${lab(105,80,'입고·검수')}
+  ${box(30,150,72,110,`fill="${C}" fill-opacity=".1"`)}${lab(66,200,'WALK-IN')}${lab(66,216,'COOLER')}
+  ${box(108,150,72,110,`fill="${C}" fill-opacity=".16"`)}${lab(144,200,'WALK-IN')}${lab(144,216,'FREEZER')}
+  ${box(30,270,150,90)}${lab(105,312,'MACHINE ROOM')}${lab(105,330,'컴프레서·콘덴서')}
+  ${cases}${lab(500,98,'OPEN CASES · 오픈 쇼케이스',C)}
+  ${isl}${lab(520,238,'FREEZER ISLANDS · 냉동 아일랜드',C)}
+  ${doors}${lab(440,344,'REACH-IN COOLERS · 도어형 냉장고',C)}
+  <rect x="780" y="300" width="140" height="60" fill="none" ${S} stroke-dasharray="6 4"/>${lab(850,336,'ENTRANCE')}
+  <path d="M180,85 L245,85" stroke="${R}" stroke-width="2" stroke-dasharray="4 4"/><path d="M180,205 L245,205" stroke="${R}" stroke-width="2" stroke-dasharray="4 4"/>
+  ${m(300,46,1)}${m(500,46,1)}${m(700,46,1)}
+  ${m(360,190,2)}${m(640,190,2)}${m(400,290,2)}
+  ${m(66,170,3)}${m(144,170,3)}
+  ${m(92,240,4)}${m(600,290,4)}
+  ${m(150,300,5)}
+  ${m(330,118,6)}${m(122,248,6)}
+  ${m(150,50,7)}
+  </g></svg>`;
+}
+function caseLayoutSvg(kind, col){
+  if (kind === 'store') return storeLayoutSvg(col);
+  if (kind !== 'dc') return '';
+  const C = '#5AA9FF', H = '#FF7A6B';
+  const m = (x,y,n) => `<g><circle cx="${x}" cy="${y}" r="11" fill="${col}"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="700" fill="#0B1220">${n}</text></g>`;
+  const rack = x => `<rect x="${x}" y="110" width="80" height="190" rx="3" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-opacity=".35"/>` + [0,1,2,3,4,5,6,7].map(i=>`<line x1="${x+10}" y1="${128+i*22}" x2="${x+70}" y2="${128+i*22}" stroke="currentColor" stroke-opacity=".14"/>`).join('');
+  const arr = (x1,y1,x2,y2,c) => `<path d="M${x1},${y1} L${x2},${y2}" stroke="${c}" stroke-width="2.5" marker-end="url(#ah-${c.slice(1)})"/>`;
+  return `<svg class="dc-map" viewBox="0 0 960 380" role="img" aria-label="Data center sensor placement">
+  <defs>${[C,H].map(c=>`<marker id="ah-${c.slice(1)}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L7,4 L0,8" fill="none" stroke="${c}" stroke-width="1.6"/></marker>`).join('')}</defs>
+  <g font-family="inherit">
+  <rect x="20" y="30" width="900" height="300" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+  <line x1="20" y1="70" x2="920" y2="70" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="5 5"/>
+  <text x="470" y="56" text-anchor="middle" font-size="12" letter-spacing="2" fill="currentColor" fill-opacity=".65">RETURN AIR</text>
+  <line x1="20" y1="300" x2="920" y2="300" stroke="currentColor" stroke-opacity=".35"/>
+  ${[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(i=>`<line x1="${30+i*50}" y1="300" x2="${30+i*50}" y2="330" stroke="currentColor" stroke-opacity=".12"/>`).join('')}
+  <text x="470" y="352" text-anchor="middle" font-size="12" letter-spacing="2" fill="currentColor" fill-opacity=".65">RAISED FLOOR PLENUM</text>
+  <path d="M130,326 L800,326" stroke="${col}" stroke-width="2" stroke-dasharray="2 4"/>
+  <rect x="40" y="120" width="80" height="180" rx="4" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".35"/>
+  <text x="80" y="214" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor" fill-opacity=".65">CRAH</text>
+  ${rack(300)}${rack(560)}
+  <text x="470" y="96" text-anchor="middle" font-size="12" letter-spacing="2" fill="${C}">COLD AISLE</text>
+  <text x="240" y="96" text-anchor="middle" font-size="12" letter-spacing="2" fill="${H}">HOT AISLE</text>
+  <text x="700" y="96" text-anchor="middle" font-size="12" letter-spacing="2" fill="${H}">HOT AISLE</text>
+  <rect x="430" y="296" width="80" height="8" fill="none" stroke="${C}" stroke-dasharray="4 3"/>
+  ${arr(80,316,420,316,C)}${arr(470,296,470,200,C)}${arr(445,200,388,200,C)}${arr(495,200,552,200,C)}
+  ${arr(298,200,250,200,H)}${arr(240,190,240,108,H)}${arr(642,200,690,200,H)}${arr(700,190,700,108,H)}
+  ${arr(160,62,130,62,H)}
+  <rect x="868" y="170" width="16" height="130" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-opacity=".35"/>
+  <text x="840" y="164" text-anchor="middle" font-size="12" letter-spacing="2" fill="currentColor" fill-opacity=".65">DOOR</text>
+  ${m(392,140,1)}${m(392,200,1)}${m(392,262,1)}${m(548,140,1)}${m(548,262,1)}
+  ${m(286,150,2)}${m(654,150,2)}
+  ${m(470,280,3)}
+  ${m(760,326,4)}
+  ${m(286,262,5)}${m(654,262,5)}
+  ${m(132,140,6)}${m(132,280,6)}
+  ${m(860,236,7)}
+  </g></svg>`;
+}
+const CASE_EXTRAS_EN = {
+  'samsung-biologics': {
+    roi: [
+      { n:'Wireless', t:'Lower deployment cost', d:'Built by attaching sensors and installing gateways, with no cabling or conduit work in piping and explosion-proof zones. No need to coordinate construction with the production schedule of running lines.', s:'Construction cost and time burden removed versus wired' },
+      { t:'Lower inspection labour', d:'Manual rounds and handwritten logs were replaced by automatic sensor collection. Time once spent on inspection and logging can now go to maintenance and improvement.', s:'Based on manual inspection and logging time' },
+      { t:'Avoided losses', d:'When a threshold is crossed, SMS and system alarms go out at once with the equipment and location. Faster response means less risk that an equipment stop turns into batch loss.', s:'Based on equipment incident response time' },
+      { t:'Lower audit effort', d:'Every reading is stored automatically with its timestamp. Collecting and cross-checking records for GMP audits has become a data query.', s:'Based on environmental data traceability' },
+      { n:'6 areas', t:'Consolidated system costs', d:'Many sensors across six monitoring areas now run on one platform, with no separate screens, alarm rules or data stores to maintain.', s:'Monitoring areas on a single platform' },
+      { t:'Expansion without new projects', d:'Rotating-equipment vibration data is accumulating against ISO 20816-3, so AI predictive maintenance needs no separate data-collection project. Adding zones only takes registering more sensors.', s:'Rotating-equipment vibration dataset secured' }
+    ],
+    steps: [
+      { t:'Site assessment', d:'Reviewed the equipment and inspection practice in machine rooms, AHU rooms and labs, and classified risk zones.' },
+      { t:'Priority equipment', d:'Started with the AHUs, motors and pumps whose stops cost most and the zones with the heaviest inspection load.' },
+      { t:'Wireless installation', d:'Installed many wireless sensors across six monitoring areas and gateways without piping or explosion-proof construction, and built the platform on an on-premise closed-network server.' },
+      { t:'Thresholds and alarms', d:'Set per-equipment thresholds such as ISO 20816-3 zones and assigned SMS and system alarm recipients.' },
+      { t:'Operation and data', d:'Started 24/7 monitoring and is building a rotating-equipment vibration dataset for AI learning.' }
+    ],
+    arch: [
+      { name:'Wireless sensor nodes', desc:'FIELD · 6 AREAS' },
+      { name:'Wireless gateway', desc:'AGGREGATE' },
+      { name:'Closed-network server', desc:'ON-PREMISE' },
+      { name:'Integrated dashboard', desc:'ANALYTICS' }
+    ],
+    archNote: 'Sensor data is collected and stored on an on-premise server in a closed network, separated from the internet. When a threshold is crossed, SMS and system alarms go out at once, and higher-level systems connect through the Open API.',
+    reportTitle: 'Wireless IoT Integrated Monitoring of Biopharmaceutical Production Equipment: Case Analysis',
+    reportDesc: 'A 39-page report walking through why the project was needed, its configuration, judgement criteria, operating model, results, return on investment and an adoption guide.',
+    reportPoints: ['Sensors by monitoring area, failure modes and criteria', 'Alarm design and GMP data integrity', 'Return on investment and how to calculate it', 'Operating KPIs and adoption checklist']
+  },
+  'microsoft': {
+    context: 'In a hyperscale data center, cooling and power take a larger share of operating cost as server density rises. Heat load differs by rack position even within one hall, so supply-air temperature alone could not show what the servers were actually drawing in. Equipment logs and facility data also sat in separate systems, which slowed down finding where an incident began.',
+    contextPoints: [
+      { t:'No rack-level visibility', d:'Operations relied on CRAH supply and return temperatures, so hot spots at the top of racks or a cold-air shortage in one row only showed up after an incident.' },
+      { t:'Work in a live facility', d:'Running new cabling in halls serving 24/7 meant permits and risk reviews every time.' },
+      { t:'Scattered data', d:'Server and storage logs, cooling, power, leak and access records lived in different systems, making it hard to narrow down causes on one screen.' }
+    ],
+    layoutImgAlt: 'Data center sensor deployment: cold and hot aisles, raised floor, CRAH and door measurement points',
+    layoutLead: 'Sensors follow the flows of heat, air, water and people through the hall: cold and hot aisles, the raised-floor plenum, CRAH units, server racks and doors.',
+    layout: [
+      { t:'Temperature and humidity', d:'Top, middle and bottom of rack fronts and rears. Intake and exhaust air reveal hot spots and per-rack cooling efficiency (ΔT).' },
+      { t:'Airflow direction and speed', d:'Hot aisle and cold-air flow. Confirms cold air reaches rack fronts and hot air does not recirculate.' },
+      { t:'Underfloor temperature', d:'Inside the raised floor and at perforated tiles. Shows floor supply temperature and cold-air delivery.' },
+      { t:'Leak detection', d:'Around chilled-water piping and CRAH units under the raised floor. Water anywhere along the rope triggers an alert at once.' },
+      { t:'Vibration', d:'Server racks and equipment. Finds fan or cooling faults and external impacts early.' },
+      { t:'Power and equipment monitoring', d:'CRAH power and running status. Alerts at once on a stopped or degraded unit.' },
+      { t:'Door open and close', d:'Hall entrance doors. Open and close times are logged automatically.' }
+    ],
+    steps: [
+      { t:'Hall assessment', d:'Reviewed rack layout, cold and hot aisle structure, CRAH and PDU setup, and existing monitoring coverage.' },
+      { t:'Priority zones', d:'Started with high-density rows, zones crossed by chilled-water piping, and racks hosting core services.' },
+      { t:'Wireless install, no downtime', d:'Attached sensors to rack fronts and rears, the raised floor, PDUs, CRAH units and doors, and installed gateways with no service interruption or cabling.' },
+      { t:'Thresholds and alarms', d:'Inlet temperature is collected every minute and judged on both the instant value and a rolling average, separating brief swings from sustained rises. SMS and system alarm recipients were set per zone.' },
+      { t:'Operation and optimization', d:'Adjusted cooling setpoints and perforated-tile layout based on per-rack inlet temperature and ΔT, and analysed incident history by rack position to remove recurring causes.' }
+    ],
+    flowLead: 'Sensor data does not stop at an alarm. An operating loop from detection to learning makes the response faster each time an issue repeats.',
+    flow: [
+      { t:'Detect', d:'Collects rack inlet and exhaust temperature, humidity, differential pressure, current and leaks, and cross-checks them against the temperature records servers and storage keep themselves.' },
+      { t:'Judge', d:'Reads instant values with rolling averages and compares them with history for the same row and season to tell real anomalies apart.' },
+      { t:'Act', d:'A work ticket opens and is assigned to the responsible technician together with SMS and system alarms. Recommended actions such as cooling setpoint changes or load moves run after operator approval.' },
+      { t:'Learn', d:'Actions and outcomes are kept as history, so when the same type of anomaly returns the proven action is suggested first.' }
+    ],
+    roiLead: 'The customer deployed without service interruption and saw clear gains in incident prevention and cooling efficiency. The returns came from the six sources below.',
+    roi: [
+      { n:'Wireless', t:'Deployment without downtime', d:'Sensors were attached in live halls with no cabling work, avoiding service interruption, work permits and extra cable trays.', s:'Construction cost and time burden removed versus wired' },
+      { t:'Avoided downtime losses', d:'Catching temperature, humidity and leak anomalies before failure reduced service stops caused by the environment.', s:'Based on environment-related downtime' },
+      { t:'Lower cooling power cost', d:'Cooling setpoints were adjusted on the evidence of per-rack inlet temperature and ΔT, cutting power once spent on overcooling.', s:'Based on cooling efficiency' },
+      { t:'More efficient response staff', d:'Alarms arrive by SMS and on the system with the rack location, cutting time spent hunting for the cause.', s:'Based on incident response time' },
+      { n:'KRW 100M+', t:'Equipment loss prevented', d:'Stopping a leak or power anomaly early avoids server and storage damage and replacement cost.', s:'Equipment loss prevented per leak or outage' },
+      { n:'Auto logs', t:'Lower audit and root-cause effort', d:'Access, rack door and environmental history are kept with timestamps, so security audits and root-cause analysis become data queries.', s:'Access and environmental history logged automatically' }
+    ],
+    arch: [
+      { name:'Wireless sensor nodes', desc:'FIELD · RACK / FLOOR / CRAH' },
+      { name:'Wireless gateway', desc:'AGGREGATE' },
+      { name:'Monitoring platform', desc:'MQTTS / API' },
+      { name:'Integrated dashboard', desc:'ANALYTICS · DCIM' }
+    ],
+    archNote: 'Gateways send sensor data to the platform encrypted over MQTTS. The platform reads facility sensor data together with the temperature records of servers and storage, and when a threshold is crossed it sends SMS and system alarms with the rack location at once. Existing DCIM and BMS connect through the API.',
+    reportTitle: 'Wireless IoT Integrated Monitoring of a Hyperscale Data Center: Case Analysis',
+    reportDesc: 'A 36-page report detailing this project\'s sensor placement, criteria, operating loop, results and return on investment, with configurations by hall size and a checklist for similar sites.',
+    reportPoints: ['Sensor placement across racks, raised floor, cooling and power', 'Inlet temperature criteria and the alarm and ticket flow', 'ROI based on cooling efficiency and downtime', 'Operating KPIs and adoption checklist']
+  },
+  'walmart': {
+    context: 'A large store runs dozens of refrigeration units all day: open cases, reach-in coolers, freezer islands and walk-in coolers and freezers. Even within one store, temperatures rise first at peak hours, near doors and in overloaded cases. A few manual checks a day could not catch these changes or equipment failures at night and on weekends.',
+    contextPoints: [
+      { t:'Gaps between checks', d:'Manual checks before and after opening could not record afternoon peak temperature rises or equipment stops overnight.' },
+      { t:'Air versus product temperature', d:'Air temperature spikes every time a door opens, while product temperature changes slowly. Watching air alone caused frequent false alarms.' },
+      { t:'Different responses per store', d:'Equipment data sat in separate stores and devices, so headquarters could not compare stores or respond to one standard.' }
+    ],
+    layoutImgAlt: 'Store cold chain sensor placement: receiving, walk-ins, machine room and cases, seven measurement points',
+    layoutLead: 'Measurement points follow the path products take: from receiving to walk-in coolers and freezers, store cases and the machine room.',
+    layout: [
+      { t:'Case air temperature', d:'Discharge and return air of open cases and reach-in coolers. Finds airflow issues, frost and overloading.' },
+      { t:'Product temperature probe', d:'A probe in a glycol bottle reads close to real product temperature, filtering out brief swings from door openings.' },
+      { t:'Walk-in coolers and freezers', d:'Inside temperature of storage rooms, including the area loaded right after receiving and around the evaporator.' },
+      { t:'Door open and close', d:'Door-open time of walk-ins and reach-in coolers. Alerts on long openings and doors that fail to close.' },
+      { t:'Compressor current and vibration', d:'Running condition of condensing units and compressors. Catches signs before a failure.' },
+      { t:'Leak and condensation', d:'Drains under cases and walk-in floors. Finds blocked drains and condensation early.' },
+      { t:'Receiving area temperature', d:'Loading dock and inspection area. Shortens the time products spend outside the cold chain.' }
+    ],
+    steps: [
+      { t:'Store assessment', d:'Reviewed refrigeration units, case layout, customer flow, existing checks and HACCP recording.' },
+      { t:'Priority equipment', d:'Started with high-value fresh cases, walk-in freezers whose stop costs most, and units with failure history.' },
+      { t:'Wireless install during trading', d:'Attached sensors to cases, walk-ins, the machine room and receiving, and installed a gateway per store, without closing the store.' },
+      { t:'Thresholds and alarms', d:'Set chilled and frozen criteria, product temperature criteria and duration conditions, and assigned store staff and HQ facilities recipients.' },
+      { t:'Multi-store operation', d:'Compared daily minimum, average and maximum temperatures per store to find weak units, then rolled the same criteria and procedures out to more stores.' }
+    ],
+    flowLead: 'Temperature data does not stop at an alarm. An operating loop from detection to learning keeps the same problem from recurring across stores.',
+    flow: [
+      { t:'Detect', d:'Collects case air and product temperature, door status and compressor condition together.' },
+      { t:'Judge', d:'Separates real risk by product temperature and duration, and merges duplicate alarms for the same issue into one.' },
+      { t:'Act', d:'Together with SMS and system alarms, action items such as moving products, checking doors or repairing equipment go to the person in charge.' },
+      { t:'Learn', d:'Excursion patterns per case and action results feed into stocking rules, check intervals and maintenance plans.' }
+    ],
+    roiLead: 'The customer deployed without closing stores and saw clear gains in food waste and equipment downtime. The returns came from the six sources below.',
+    roi: [
+      { t:'Lower food waste loss', d:'Catching temperature excursions before products spoil reduced discarded fresh, chilled and frozen food.', s:'Based on food waste loss' },
+      { t:'Faster incident detection', d:'Equipment issues are reported at once even at night and on weekends, leaving time to move products or repair.', s:'Based on incident detection time' },
+      { t:'Higher equipment uptime', d:'Servicing before failure based on compressor current, vibration and temperature trends reduced sudden stops.', s:'Based on equipment uptime' },
+      { t:'Less HACCP record work', d:'Temperatures are logged automatically with timestamps, cutting time spent on manual logs and checklists.', s:'Based on temperature data traceability' },
+      { n:'Wireless', t:'Deployment during trading', d:'Sensors were attached without cabling and installed without closing the store. When the layout changes, only the sensors move.', s:'Construction and lost-trading burden removed' },
+      { n:'Multi-store', t:'HQ management efficiency', d:'All stores are compared on one screen to the same criteria, so maintenance budget goes first to weak stores and units.', s:'Multi-store operation on one platform' }
+    ],
+    arch: [
+      { name:'Wireless sensor nodes', desc:'FIELD · CASE / WALK-IN / RACK' },
+      { name:'Store gateway', desc:'STORE AGGREGATE' },
+      { name:'Monitoring platform', desc:'MQTTS / API' },
+      { name:'Multi-store dashboard', desc:'ANALYTICS · HACCP' }
+    ],
+    archNote: 'A gateway in each store sends sensor data to the platform encrypted over MQTTS. When a threshold is crossed, SMS and system alarms go to store staff at once with the equipment location, and temperature records are saved automatically in HACCP format. Inventory and equipment management systems connect through the API.',
+    reportTitle: 'Wireless IoT Monitoring of the Retail Store Cold Chain: Case Analysis',
+    reportDesc: 'A 38-page report detailing this project\'s store sensor placement, criteria, multi-store operation, results and return on investment, with configurations by store size and a checklist for similar stores.',
+    reportPoints: ['Sensor placement across cases, walk-ins and the machine room', 'Air versus product temperature criteria', 'ROI based on food waste loss', 'Automatic HACCP records and multi-store KPIs']
+  }
+};
+function caseExtras(id, c){
+  const d = CASE_EXTRAS[id] || {};
+  const pick = (v, dv) => (Array.isArray(v) ? (v.length ? v : (dv || [])) : (String(v||'').trim() ? v : (dv || (Array.isArray(dv) ? [] : ''))));
+  const x = {
+    context: pick(c.context, d.context), contextPoints: pick(c.contextPoints, d.contextPoints),
+    evidence: pick(c.evidence, d.evidence), roi: pick(c.roi, d.roi), steps: pick(c.steps, d.steps),
+    report: pick(c.report, d.report), reportTitle: pick(c.reportTitle, d.reportTitle),
+    reportDesc: pick(c.reportDesc, d.reportDesc), reportPoints: pick(c.reportPoints, d.reportPoints),
+    arch: d.arch || null, archNote: d.archNote || '',
+    reportPages: d.reportPages || 0, roiLead: d.roiLead || '', layout: d.layout || [], layoutLead: d.layoutLead || '', layoutSvg: d.layoutSvg || '', layoutImg: d.layoutImg || '', layoutImgAlt: d.layoutImgAlt || '', layoutImgW: d.layoutImgW || 1671, layoutImgH: d.layoutImgH || 941, layoutHideList: !!d.layoutHideList,
+    flow: d.flow || [], flowLead: d.flowLead || ''
+  };
+  /* 영문 표시용 사전 등록 (기본값끼리만 짝지음) */
+  try {
+    const I = window.MonnitI18N, e = CASE_EXTRAS_EN[id];
+    if (I && e) {
+      I.add(d.context, e.context); I.add(d.reportTitle, e.reportTitle); I.add(d.reportDesc, e.reportDesc);
+      (d.contextPoints||[]).forEach((p,i) => { const q=(e.contextPoints||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
+      (d.evidence||[]).forEach((p,i) => { const q=(e.evidence||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
+      (d.roi||[]).forEach((p,i) => { const q=(e.roi||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); I.add(p.s,q.s); if(q.n) I.add(p.n,q.n); } });
+      (d.steps||[]).forEach((p,i) => { const q=(e.steps||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
+      (d.reportPoints||[]).forEach((p,i) => I.add(p, (e.reportPoints||[])[i]));
+      (d.arch||[]).forEach((p,i) => { const q=(e.arch||[])[i]; if(q){ I.add(p.name,q.name); I.add(p.desc,q.desc); } });
+      I.add(d.archNote, e.archNote);
+      I.add(d.roiLead, e.roiLead); I.add(d.layoutLead, e.layoutLead); I.add(d.flowLead, e.flowLead); I.add(d.layoutImgAlt, e.layoutImgAlt);
+      (d.layout||[]).forEach((p,i) => { const q=(e.layout||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
+      (d.flow||[]).forEach((p,i) => { const q=(e.flow||[])[i]; if(q){ I.add(p.t,q.t); I.add(p.d,q.d); } });
+    }
+    if (I) [['센서 배치','Sensor placement'],['운영 루프','Operating loop']].forEach(p => I.add(p[0], p[1]));
+    if (I) [['도입 배경','Background'],['도입 단계','Implementation steps'],['투자 효과','Return on investment'],['고객사는 무선 통합으로 구축 비용과 ROI 양쪽에서 분명한 성과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.','The customer saw clear gains in both deployment cost and ROI from wireless integration. The returns came from the six sources below.'],
+      ['전문 분석 리포트','Full analysis report'],['회사명','Company'],['담당자명','Name'],['연락처','Phone'],['이메일','Email'],
+      ['리포트 PDF 받기','Get the report PDF'],['자료 발송 및 문의 처리를 위한 개인정보 수집 · 이용에 동의합니다. (필수)','I agree to the collection and use of personal information for sending materials and handling inquiries. (Required)'],
+    ].forEach(p => I.add(p[0], p[1]));
+  } catch(e){}
+  return x;
+}
+function caseReportForm(id, c, x){
+  const sid = 'caseReportForm';
+  return `<section class="sec case-report" id="caseReport">
+      <div class="sec-label" style="color:${c.accentText}">Full Report</div>
+      <div class="cr-wrap">
+        <div class="cr-doc">
+          <div class="cr-badge">PDF · ${x.reportPages || 40}p</div>
+          <h2>전문 분석 리포트</h2>
+          <h3>${x.reportTitle}</h3>
+          <p>${x.reportDesc}</p>
+          ${x.reportPoints.length ? `<ul>${x.reportPoints.map(t => `<li>${t}</li>`).join('')}</ul>` : ''}
+        </div>
+        <form class="cr-form" id="${sid}" novalidate>
+          <label><span>회사명 *</span><input type="text" name="company" autocomplete="organization" maxlength="80" required></label>
+          <label><span>담당자명 *</span><input type="text" name="name" autocomplete="name" maxlength="40" required></label>
+          <label><span>연락처 *</span><input type="tel" name="phone" placeholder="010-0000-0000" autocomplete="tel" inputmode="tel" maxlength="20" required></label>
+          <label><span>이메일 *</span><input type="email" name="email" placeholder="name@company.com" autocomplete="email" maxlength="100" required></label>
+          <label class="cr-consent"><input type="checkbox" name="agree" required><span>자료 발송 및 문의 처리를 위한 개인정보 수집 · 이용에 동의합니다. (필수)</span></label>
+          <button type="submit" class="cr-submit" style="background:${c.accentText};color:#0B1426">이메일로 리포트 받기 <span aria-hidden="true">→</span></button>
+          <p class="cr-note">다운로드 링크는 입력하신 이메일로 보내 드립니다. 실제 사용하시는 업무용 이메일을 적어 주세요. 입력하신 정보는 자료 발송과 상담 목적으로만 사용됩니다. · <a href="/privacy.html" target="_blank" rel="noopener">개인정보처리방침</a></p>
+        </form>
+      </div>
+    </section>`;
+}
+function bindCaseReportForm(id, c, x){
+  const form = document.getElementById('caseReportForm'); if (!form) return;
+  const PAGE = 'case_report_' + id, PDF_URL = x.report;
+  const PDF_NAME = 'Monnit-Korea_Case-Analysis_' + id + '.pdf';
+  const LOCAL = /^(localhost|127\.0\.0\.1|::1|0\.0\.0\.0|.*\.local)$/.test(location.hostname) || location.protocol === 'file:';
+  const STATICFORMS_KEY = LOCAL ? '' : 'sf_e026c9ef91b8eaeba9d1d472';
+  const WEB3FORMS_KEY = LOCAL ? '' : 'e4d5cb03-1b25-425c-a47d-f04e4a05e7e2';
+  const note = form.querySelector('.cr-note'), noteHTML = note.innerHTML;
+  const warn = (m, el) => { note.textContent = m; note.style.color = '#FF8A80'; if (el) el.focus(); };
+  const download = () => { const a = document.createElement('a'); a.href = PDF_URL; a.download = PDF_NAME; document.body.appendChild(a); a.click(); a.remove(); };
+  let opened = false, MAILED = false;
+  form.addEventListener('focusin', () => { if (opened) return; opened = true; try { (window.dataLayer = window.dataLayer || []).push({ event:'monnit_form_open', form_name:PAGE }); } catch(e){} });
+  /* 이메일 전용 게이트 (2026-12-19) — 링크는 입력한 이메일로만 간다. 아무 주소나 적으면 받을 수 없다.
+     서버(_docmap)에 등록되지 않은 자료(not_ready)만 예전처럼 바로 내려받는다. */
+  const mailGate = () => fetch(PW_MAIL_URL || '/api/fn/sendpw', { method:'POST', headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ token:PW_MAIL_TOKEN, title:String(x.reportTitle||'').replace(/<[^>]*>/g,''), email:g0('email'), company:g0('company'), name:g0('name'), phone:g0('phone'), mailOnly:true }) })
+    .then(r => r.json().catch(() => ({})).then(j => ({ status:r.status, j })))
+    .catch(() => ({ status:0, j:{} }));
+  const g0 = k => String(new FormData(form).get(k)||'').trim();
+  form.addEventListener('submit', ev => {
+    ev.preventDefault();
+    const btn = form.querySelector('button[type=submit]'); if (btn.disabled) return;
+    const fd = new FormData(form), g = k => String(fd.get(k)||'').trim();
+    const L = { company:'회사명을', name:'담당자명을', phone:'연락처를', email:'이메일을' };
+    for (const k of Object.keys(L)) if (!g(k)) return warn(L[k] + ' 입력해 주세요.', form.querySelector('[name='+k+']'));
+    const V = window.MonnitValid;
+    const tr = V && V.phone ? V.phone(g('phone')) : null, telOk = tr ? !!tr.ok : /^0\d{1,2}-?\d{3,4}-?\d{4}$/.test(g('phone').replace(/\s/g,''));
+    const mr = V && V.email ? V.email(g('email')) : null, mailOk = mr ? !!mr.ok : /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(g('email'));
+    if (!telOk) return warn('연락처를 확인해 주세요.' + (tr && tr.message ? ' (' + tr.message + ')' : ''), form.querySelector('[name=phone]'));
+    if (!mailOk) return warn('이메일 형식을 확인해 주세요.' + (mr && mr.message ? ' (' + mr.message + ')' : ''), form.querySelector('[name=email]'));
+    if (!fd.get('agree')) return warn('개인정보 수집 · 이용에 동의해 주세요.', form.querySelector('[name=agree]'));
+    note.innerHTML = noteHTML; note.style.color = '';
+    const title = String(x.reportTitle||'').replace(/<[^>]*>/g,'');
+    const payload = {
+      _subject: '[사례 분석 리포트 신청] ' + g('company') + ' / ' + g('name'),
+      '신청 자료': title, '관심분야': inqTxt(c.industry) + ' · ' + inqTxt(c.name) + ' 도입사례',
+      '회사명': g('company'), '담당자명': g('name'), '전화번호': g('phone'), '이메일': g('email'),
+      '문의 사항': '(없음 — 사례 분석 리포트 다운로드)',
+      '개인정보 수집·이용 동의(필수)': '동의', '동의 일시': new Date().toLocaleString('ko-KR'),
+      '접수 경로': '도입사례 상세(/case/' + id + ')'
+    };
+    const ML = window.MonnitLead;
+    try { if (ML) ML.build('doc_request', PAGE, '사례 분석 리포트 — ' + g('company'), payload); else { payload['접점'] = PAGE; payload['유입 페이지'] = String(location.href).split('#')[0]; } } catch(e){}
+    const label = btn.innerHTML; btn.disabled = true; btn.textContent = '메일 보내는 중…'; btn.style.opacity = '.7';
+    const restore = () => { btn.disabled = false; btn.innerHTML = label; btn.style.opacity = ''; };
+    const success = via => {
+      try { if (ML) { if (via === 'browser') ML.setNotified(true); if (via === 'mail') ML.recordPending(payload); else ML.track('doc_request', { page:PAGE, interest:title }); } } catch(e){}
+      try { (window.dataLayer = window.dataLayer || []).push({ event:'lead_submit', form_name:PAGE, lead_type:'doc_request' }); } catch(e){}
+      const done = document.createElement('div'); done.className = 'cr-form cr-done'; done.setAttribute('role','status'); done.tabIndex = -1;
+      if (MAILED) {
+        done.innerHTML = '<h4>이메일로 리포트를 보냈습니다</h4><p></p><p class="cr-note" style="margin-top:10px"></p>';
+        const ps = done.querySelectorAll('p');
+        ps[0].textContent = g('company') + ' · ' + g('name') + ' 님, ' + g('email') + ' 로 다운로드 링크를 보내 드렸습니다. 링크는 3일 동안 열 수 있습니다.';
+        ps[1].textContent = '메일이 보이지 않으면 스팸함을 확인해 주세요. 주소를 잘못 적으셨다면 페이지를 새로고침한 뒤 다시 신청해 주세요.';
+        form.replaceWith(done); done.focus({ preventScroll:true });
+        return;
+      }
+      done.innerHTML = '<h4>신청이 완료되었습니다</h4><p></p><a class="cr-submit" style="background:' + c.accentText + ';color:#0B1426" href="' + PDF_URL + '" download="' + PDF_NAME + '">리포트 PDF 다운로드 <span aria-hidden="true">↓</span></a>';
+      done.querySelector('p').textContent = g('company') + ' · ' + g('name') + ' 님, 다운로드가 곧 시작됩니다. 시작되지 않으면 아래 버튼을 눌러 주세요. 남겨 주신 내용은 담당자가 확인한 뒤 연락드립니다.';
+      form.replaceWith(done); done.focus({ preventScroll:true });
+      setTimeout(download, 500);
+    };
+    const mailApp = () => {
+      if (LOCAL) return success('local');
+      const body = ['회사명: ' + g('company'), '담당자명: ' + g('name'), '연락처: ' + g('phone'), '이메일: ' + g('email'), '', '신청 자료: ' + title].join('\n');
+      location.href = 'mailto:korea@monnit.com?subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(body);
+      success('mail');
+    };
+    const web3 = () => {
+      if (!WEB3FORMS_KEY) return mailApp();
+      const f = { access_key:WEB3FORMS_KEY, subject:payload._subject, from_name:'Monnit Korea 웹사이트', email:g('email'), replyto:g('email'), botcheck:false };
+      Object.keys(payload).forEach(k => { if (k !== '_subject') f[k] = payload[k]; });
+      fetch('https://api.web3forms.com/submit', { method:'POST', headers:{ 'Content-Type':'application/json', Accept:'application/json' }, body:JSON.stringify(f) })
+        .then(r => r.json()).then(j => { (j && (j.success === true || j.success === 'true')) ? success('browser') : mailApp(); }).catch(mailApp);
+    };
+    const viaBrowser = () => {
+      if (!STATICFORMS_KEY) return web3();
+      fetch('https://api.staticforms.dev/submit', { method:'POST', headers:{ 'Content-Type':'application/json', Accept:'application/json' },
+        body:JSON.stringify(Object.assign({ apiKey:STATICFORMS_KEY, subject:payload._subject, email:g('email'), replyTo:'@', honeypot:'' }, payload)) })
+        .then(r => r.json().then(j => r.ok && !!j.success).catch(() => r.ok))
+        .then(ok => { ok ? success('browser') : web3(); }).catch(web3);
+    };
+    const record = () => (ML && ML.submit ? Promise.resolve().then(() => { ML.setNotified(false); return ML.submit(payload); }).catch(() => false) : Promise.resolve(false))
+      .then(served => { served ? success('server') : viaBrowser(); })
+      .finally(() => { if (document.body.contains(btn)) restore(); });
+    if (LOCAL) return record();
+    mailGate().then(({ status, j }) => {
+      if (j && j.ok && j.mailOnly) { MAILED = true; payload['자료 발송'] = '이메일 링크 발송(' + g('email') + ')'; return record(); }
+      if (status === 404 && j && j.error === 'not_ready') return record();   /* 서버에 없는 자료 — 예전 방식 */
+      restore();
+      if (j && j.error === 'bad_email') return warn((j.message || '이메일 주소를 확인해 주세요.') + (j.suggest ? ' (혹시 ' + j.suggest + ' 인가요?)' : ''), form.querySelector('[name=email]'));
+      warn((j && j.message) || '메일을 보내지 못했습니다. 잠시 후 다시 시도하시거나 02-2088-1454 로 연락 주세요.');
+    });
+  });
+}
+
 function renderCaseDetail(id) {
   const c = CASE_DATA[id];
   if (!c) { navigate('stories'); return; }
@@ -2056,6 +2770,11 @@ function renderCaseDetail(id) {
   const _hasSol = c.solutions && c.solutions.length;
   const _hasRes = c.results && c.results.length;
   const _hasQuote = !!((c.quote && String(c.quote).trim()) || (c.cite && String(c.cite).trim()));
+  const _x = caseExtras(id, c);
+  const _hasCtx = !!String(_x.context||'').trim();
+  const _hasSteps = _x.steps && _x.steps.length;
+  const _hasRoi = _x.roi && _x.roi.length;
+  const _hasReport = !!String(_x.report||'').trim();
   const _relIds = CUSTOMER_TO_APPS[c.name] || [];
   const _cust = (typeof CUSTOMERS !== 'undefined') ? CUSTOMERS.find(x => String(x.key||'').trim() === id) : null;
   const _installClient = _cust ? String(_cust.install||'').trim() : '';
@@ -2079,16 +2798,32 @@ function renderCaseDetail(id) {
       <p class="body">${c.about}</p>
     </section>` : ''}
 
+    ${_hasCtx ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Background</div>
+      <h2>도입 배경</h2>
+      <p class="body">${_x.context}</p>
+      ${_x.contextPoints && _x.contextPoints.length ? `<div class="ctx-grid">${_x.contextPoints.map((p,i) => `<div class="ctx-item"><span class="ctx-num" style="color:${c.accentText}">${String(i+1).padStart(2,'0')}</span><h4>${p.t}</h4><p>${p.d}</p></div>`).join('')}</div>` : ''}
+    </section>` : ''}
+
     ${_hasCh ? `<section class="sec">
       <div class="sec-label" style="color:${c.accentText}">Challenge</div>
       <h2>현장이 마주한 문제</h2>
       <ul class="ch-list">${chHtml}</ul>
     </section>` : ''}
 
+
     ${_hasSol ? `<section class="sec">
       <div class="sec-label" style="color:${c.accentText}">Solution</div>
       <h2>적용 어플리케이션</h2>
       <div class="sol-grid">${solHtml}</div>
+    </section>` : ''}
+
+    ${_x.layout && _x.layout.length ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Sensor Placement</div>
+      <h2>센서 배치</h2>
+      ${_x.layoutLead ? `<p class="body">${_x.layoutLead}</p>` : ''}
+      ${_x.layoutImg ? `<figure class="lay-img"><picture><source srcset="${_x.layoutImg}.webp" type="image/webp"><img src="${_x.layoutImg}.jpg" alt="${_x.layoutImgAlt}" width="${_x.layoutImgW}" height="${_x.layoutImgH}" loading="lazy" decoding="async"></picture></figure>` : (_x.layoutSvg ? `<div class="lay-map">${caseLayoutSvg(_x.layoutSvg, '#33C3E6')}</div>` : '')}
+      ${_x.layoutHideList ? '' : `<ol class="lay-grid">${_x.layout.map((p,i) => `<li><span class="lay-num">${i+1}</span><div><h4>${p.t}</h4><p>${p.d}</p></div></li>`).join('')}</ol>`}
     </section>` : ''}
 
     ${_hasSol ? `<section class="sec">
@@ -2121,10 +2856,30 @@ function renderCaseDetail(id) {
       </div>
     </section>` : ''}
 
+    ${_hasSteps ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Implementation</div>
+      <h2>도입 단계</h2>
+      <ol class="step-row">${_x.steps.map((st,i) => `<li><span class="st-num" style="color:${c.accentText}">STEP ${String(i+1).padStart(2,'0')}</span><h4>${st.t}</h4><p>${st.d}</p></li>`).join('')}</ol>
+    </section>` : ''}
+
+    ${_x.flow && _x.flow.length ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Operating Loop</div>
+      <h2>운영 루프</h2>
+      ${_x.flowLead ? `<p class="body">${_x.flowLead}</p>` : ''}
+      <ol class="loop-row">${_x.flow.map((st,i) => `<li style="--lc:${c.accentText}"><span class="loop-k">${['DETECT','JUDGE','ACT','LEARN'][i]||''}</span><h4>${st.t}</h4><p>${st.d}</p></li>`).join('')}</ol>
+    </section>` : ''}
+
     ${_hasRes ? `<section class="sec">
       <div class="sec-label" style="color:${c.accentText}">Results</div>
       <h2>도입 후 성과</h2>
       <div class="res-grid">${resHtml}</div>
+    </section>` : ''}
+
+    ${_hasRoi ? `<section class="sec">
+      <div class="sec-label" style="color:${c.accentText}">Return on Investment</div>
+      <h2>투자 효과</h2>
+      <p class="body">${_x.roiLead || '고객사는 무선 통합으로 구축 비용과 ROI 양쪽에서 분명한 성과를 확인했습니다. 효과는 아래 여섯 가지에서 나왔습니다.'}</p>
+      <div class="ev-grid roi-grid">${_x.roi.map(e => `<div class="ev-card"><div class="ev-num" style="color:${c.accentText}">${e.n}</div><h4>${e.t}</h4><p>${e.d}</p>${e.s ? `<div class="ev-src">${e.s}</div>` : ''}</div>`).join('')}</div>
     </section>` : ''}
 
     ${_hasQuote ? `<section class="quote-sec" style="background:${c.accentBg}">
@@ -2134,6 +2889,8 @@ function renderCaseDetail(id) {
       </blockquote>
       <cite style="color:${c.accent}">— ${c.cite}</cite>
     </section>` : ''}
+
+    ${_hasReport ? caseReportForm(id, c, _x) : ''}
 
     <!-- INTEGRATION: related applications -->
     ${_relIds.length ? `<section class="related-apps-section">
@@ -2165,6 +2922,18 @@ function renderCaseDetail(id) {
   }
   styleEl.textContent = `#casePage .quote-sec blockquote::before { color: ${c.accent}; }`;
 
+  if (_hasReport) bindCaseReportForm(id, c, _x);
+  if (_x.arch && _x.arch.length) {
+    const nodes = page.querySelectorAll('.arch .arch-node');
+    _x.arch.forEach((n, i) => {
+      const el = nodes[i]; if (!el) return;
+      const nm = el.querySelector('.name'), ds = el.querySelector('.desc'), ic = el.querySelector('.ico');
+      if (nm) nm.textContent = n.name; if (ds) ds.textContent = n.desc;
+      if (ic && n.icon === 'server') ic.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01"/><path d="M7 17.5h.01"/><path d="M11 6.5h6"/><path d="M11 17.5h6"/></svg>';
+    });
+    if (_x.archNote) { const arch = page.querySelector('.arch'); if (arch) { const p = document.createElement('p'); p.className = 'body arch-note'; p.textContent = _x.archNote; arch.insertAdjacentElement('afterend', p); } }
+  }
+
   // Hover backgrounds for sol cards
   page.querySelectorAll('.sol-card').forEach(card => {
     const bg = card.dataset.hoverBg;
@@ -2192,6 +2961,15 @@ function renderCaseDetail(id) {
   } else if (raContainer) {
     raContainer.parentElement.style.display = 'none';
   }
+
+  /* 2026-12-15 사례별 하단 문의 영역 */
+  { const _apps = inqAppsForCase(c);
+    const _txt = [c.industry, c.name, c.title].map(inqTxt);
+    const _names = _apps.map(a => (APPS.find(x => x.id === a) || {}).name).filter(Boolean);
+    renderInqCta(inqSlot('caseCta', 'view-case', 'caseFooter'), {
+      source: 'case:' + id, label: inqTxt(c.name) + ' 도입사례', apps: _apps, industry: _txt.join(' '), wpIdx: inqWpIndexFor(id, _txt),
+      title: inqCaseTitle(id, _apps),
+      lead: _names.length ? `${esc(_names.join(' · '))} 구성을 기준으로 권장 센서와 견적을 안내해 드립니다.` : '현장 환경과 규모를 알려주시면 권장 센서 구성과 견적을 안내해 드립니다.' }); }
 
   document.getElementById('caseFooter').innerHTML = `
     <div class="ft-logo">Wireless IoT Monitoring</div>
@@ -2734,7 +3512,7 @@ function comingSoonHTML(opts){
                              ['products',en?'Products':'제품'],['home',en?'Home':'홈']];
   return ''
     + '<div style="max-width:520px;margin:0 auto;padding:'+(opts.pad||'96px 20px 112px')+';text-align:center">'
-    + '<div style="font-size:12px;letter-spacing:.16em;font-weight:700;color:var(--accent-dark,#6B9FD6);margin-bottom:18px">'
+    + '<div style="font-size:13.5px;letter-spacing:.16em;font-weight:700;color:var(--accent-dark,#6B9FD6);margin-bottom:18px">'
     +   (en?'IN PREPARATION':'준비 중')+'</div>'
     + '<h2 style="font-size:clamp(23px,3.6vw,30px);font-weight:800;letter-spacing:-.03em;line-height:1.35;margin:0 0 16px">'+title+'</h2>'
     + '<p style="font-size:15px;line-height:1.8;color:var(--ink-mid,#B7BECD);word-break:keep-all;margin:0 0 32px">'+sub+'</p>'
@@ -2744,9 +3522,9 @@ function comingSoonHTML(opts){
     +   '<a href="tel:02-2088-1454" style="display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 24px;border-radius:13px;border:1.5px solid var(--line,#26304A);color:var(--ink,#EEF1F6);font-weight:700;font-size:15px;white-space:nowrap">'
     +     (en?'Call 02-2088-1454':'전화 상담')+'</a>'
     + '</div>'
-    + '<p style="font-size:12.5px;color:var(--ink-soft,#838C9E);margin:0 0 44px">'+(en?'Free of charge':'진단 무료')+'</p>'
+    + '<p style="font-size:13.5px;color:var(--ink-soft,#838C9E);margin:0 0 44px">'+(en?'Free of charge':'진단 무료')+'</p>'
     + '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">'
-    +   back.map(function(p){ return '<button type="button" class="cs-link" data-go="'+esc(p[0])+'" style="background:none;border:1px solid var(--line,#26304A);border-radius:999px;padding:9px 16px;font-size:13px;color:var(--ink-soft,#838C9E);cursor:pointer;font-family:inherit">'+esc(p[1])+'</button>'; }).join('')
+    +   back.map(function(p){ return '<button type="button" class="cs-link" data-go="'+esc(p[0])+'" style="background:none;border:1px solid var(--line,#26304A);border-radius:999px;padding:9px 16px;font-size:14px;color:var(--ink-soft,#838C9E);cursor:pointer;font-family:inherit">'+esc(p[1])+'</button>'; }).join('')
     + '</div></div>';
 }
 /* 준비 중 화면의 버튼 동작 연결 (상담 폼에 맥락을 미리 채워 줍니다) */
@@ -5550,4 +6328,16 @@ boot();
     try { (window.requestAnimationFrame || setTimeout)(arm); }
     catch (e) { var v = document.getElementById('view-app-detail'); if (v) v.classList.remove('appd-fx'); }
   };
+})();
+
+/* 2026-12-15 What we do · 사업 영역 하단 문의 영역 */
+(function(){
+  function draw(){
+    const el = inqSlot('wwdCta', 'view-what-we-do'); if (!el || el.dataset.done) return;
+    renderInqCta(el, { source: 'what-we-do', label: '사업 영역(What we do)', apps: [], industry: '', wpIdx: -1,
+      title: '우리 현장에 맞는 <em>IoT 구성</em>, 함께 찾아볼까요?',
+      lead: '업종과 설비, 원하는 모니터링 항목을 알려주시면 권장 센서 구성과 견적을 안내해 드립니다.' });
+    el.dataset.done = '1';
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw); else draw();
 })();

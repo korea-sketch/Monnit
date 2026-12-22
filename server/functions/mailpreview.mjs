@@ -44,7 +44,7 @@ export default async (req) => {
   if (u.searchParams.get('status') != null) return json(200, configured());
 
   /* 접수 확인 메일 미리보기 (2026-12-10) — GET /api/mailpreview?ack=scada
-     ack = scada | consulting | visit | promo | residence | church | general. 발송은 하지 않는다(미리보기 전용). */
+     ack = scada | consulting | visit | promo | residence | church | doc_bio | doc_factory | doc_insurance | doc_hvac | doc_fab | general. 발송은 하지 않는다(미리보기 전용). */
   const ack = (u.searchParams.get('ack') || '').trim();
   if (ack) {
     if (!ACK_KINDS.includes(ack)) return json(400, { ok: false, error: 'ack 는 ' + ACK_KINDS.join(' · ') + ' 중 하나여야 합니다.' });
