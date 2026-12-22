@@ -38,7 +38,6 @@ const PAGES = [
     must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_scada'] },
   { path: '/promo/fab-utility/', name: '프로모션 랜딩(팹 유틸리티 AI 예지보전)',
     must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_fab_utility'] },
-<<<<<<< HEAD
   /* 2026-12-22 — 직링크 전용 단독 랜딩 4종(바이오·공장·보험·공조). /promo/knowhow 는 /factory/ 로 이동.
      noindex 가 빠지면 홈에서 숨긴 페이지가 검색에 노출되므로 함께 확인한다. 리포트 PDF 경로가 빠져도 빨간불. */
   { path: '/bio/',             name: '단독 랜딩(바이오 사례 리포트)',
@@ -53,10 +52,6 @@ const PAGES = [
   { path: '/files/knowhow-retention-sensor-proposal.pdf', name: '공장 제안서 PDF', must: [], binary: true },
   { path: '/files/insurance-iot-data-case-report.pdf', name: '보험 리포트 PDF', must: [], binary: true },
   { path: '/files/hvac-case-analysis-report.pdf', name: 'HVAC 리포트 PDF', must: [], binary: true },
-=======
-  { path: '/promo/knowhow/',   name: '프로모션 랜딩(공장장 노하우 데이터 승계)',
-    must: ['id="inquiry-form"', 'monnit-lead.js', 'GTM-T8H73VW', 'promo_knowhow'] },
->>>>>>> 35bd455a62fbe58a497544782f46032103df6687
   /* 2026-10-02 추가 — 긴급 경보 알리미 광고 랜딩 · 맞춤 제안서 */
   { path: '/promo/alarm/',     name: '광고 랜딩(긴급 경보 알리미)', must: ['taBuilderForm', 'monnit-send.js', 'GTM-T8H73VW'] },
   { path: '/proposal/',        name: '맞춤 제안서',          must: ['id="ppRoot"', 'id="ppCta"', 'GTM-T8H73VW'] },
