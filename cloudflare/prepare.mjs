@@ -190,8 +190,17 @@ if (staticRules.length) console.log(`[cf] 정적 경로 리다이렉트 ${static
 /* 헤더 — Worker 를 거치지 않고 바로 나가는 정적 파일(이미지·JS·CSS 등)용 (Cloudflare _headers 형식) */
 /* Cloudflare 는 같은 헤더를 쉼표로 이어 붙이므로, 앞 규칙이 이미 정한 헤더는 「! 이름」으로 떼고 다시 정한다
    (뒤에 오는 규칙이 이긴다) */
+/* Cloudflare 는 _headers 규칙을 서로 다른 주소 기준 100개까지만 받고, 넘으면 배포 전체가 실패한다 (2026-12-22).
+   페이지·API 의 헤더는 Worker 가 site.json 의 전체 규칙으로 적용하므로, 여기에는 Worker 를 거치지 않는
+   정적 파일에 실제로 걸리는 규칙만 남긴다 */
+const globToRe = g => new RegExp('^' + g.split('*').map(x => x.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$');
+const directFiles = publicFiles.filter(f => negs.some(re => re.test(f)));
+const staticHeaders = headers.filter(h => { const re = globToRe(h.for); return directFiles.some(f => re.test(f)); });
+const headerPaths = new Set(staticHeaders.map(h => h.for)).size;
+if (headerPaths > 100) { console.error(`[cf] _headers 규칙 ${headerPaths}개 — Cloudflare 한도 100개 초과`); process.exit(1); }
+console.log(`[cf] 정적 파일 헤더 규칙 ${headerPaths}개 → dist/_headers (한도 100개)`);
 const seenH = new Set();
-fs.writeFileSync(path.join(DIST, '_headers'), headers.map(h => {
+fs.writeFileSync(path.join(DIST, '_headers'), staticHeaders.map(h => {
   const lines = [h.for];
   for (const [k, v] of Object.entries(h.values)) {
     if (seenH.has(k.toLowerCase())) lines.push('  ! ' + k);
