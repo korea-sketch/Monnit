@@ -147,6 +147,15 @@
 /promo-fab-utility       /promo/fab-utility/              301
 /promotions/fab-utility  /promo/fab-utility/              301
 /fab-utility             /promo/fab-utility/              301
+<<<<<<< HEAD
+=======
+/promo/knowhow           /promo/knowhow/index.html       200
+/promo/knowhow/          /promo/knowhow/index.html       200
+/promo-knowhow.html      /promo/knowhow/                 301!
+/promo-knowhow           /promo/knowhow/                 301
+/promotions/knowhow      /promo/knowhow/                 301
+/knowhow                 /promo/knowhow/                 301
+>>>>>>> 35bd455a62fbe58a497544782f46032103df6687
 /remote-monitoring       /promo/remote/                   301
 
 # 맞견적(MatchQuote) — 타사 견적서를 같은 조건의 모넷 구성으로 바꿔 비교 (2026-11-16)
@@ -156,6 +165,7 @@
 /quote-compare           /match/                          301
 /compare                 /match/                          301
 
+<<<<<<< HEAD
 # ── 직링크 전용 단독 랜딩 4종 (2026-12-22) ─────────────────────────────
 # 바이오(/bio) · 공장(/factory) · 보험(/insurance) · 공조(/hvac)
 # 홈·메뉴·푸터·/promotions·사이트맵·llms.txt 어디에도 링크 없음, 검색 색인 차단(페이지 메타 + _headers + site-rules.toml).
@@ -197,6 +207,8 @@
 /promo-hvac                  /hvac/                    301!
 /promotions/hvac             /hvac/                    301!
 
+=======
+>>>>>>> 35bd455a62fbe58a497544782f46032103df6687
 # 웨비나 무료 참석권 (2026-12-15) — 직링크 전용 · 홈/메뉴/푸터/사이트맵 비노출 · 검색 색인 차단
 # ※ 반드시 아래 /promo/* 와일드카드보다 위에 있어야 합니다.
 /promo/webinar           /promo/webinar/index.html       200

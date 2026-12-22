@@ -154,6 +154,7 @@
   [headers.values]
     X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet"
 
+<<<<<<< HEAD
 # ── 직링크 전용: 단독 랜딩 4종 (2026-12-22) — 바이오 /bio · 공장 /factory · 보험 /insurance · 공조 /hvac ──
 # 홈·메뉴·푸터·/promotions·사이트맵·llms.txt 에 링크 없음. 링크를 받은 사람(광고 클릭 포함)만 들어옵니다.
 # robots.txt Disallow 는 넣지 않음(웨비나와 같은 이유: noindex 를 크롤러가 읽어야 주소가 검색에 남지 않음).
@@ -265,6 +266,8 @@
   for = "/files/hvac-case-analysis-report.pdf"
   [headers.values]
     X-Robots-Tag = "noindex"
+=======
+>>>>>>> 35bd455a62fbe58a497544782f46032103df6687
 # ── 직링크 전용: 웨비나 무료 참석권 (2026-12-15) ──────────────────
 # 홈·메뉴·푸터·사이트맵에 링크 없음. 쿠폰 코드가 있으므로 색인·스니펫·이미지 색인 모두 차단.
 # robots.txt 로 Disallow 하지 않는 이유: 막으면 크롤러가 noindex 를 읽지 못해

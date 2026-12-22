@@ -68,6 +68,7 @@
 /promo/fab-utility/*
   Cache-Control: no-cache, must-revalidate
 
+<<<<<<< HEAD
 # 직링크 전용 단독 랜딩 4종 (2026-12-22) — 바이오·공장·보험·공조. 홈·메뉴·사이트맵 비노출, 검색 색인 차단, 항상 최신본
 # (공유 미리보기·광고 심사 크롤러는 X-Robots-Tag 와 무관하게 페이지·이미지를 읽습니다)
 /bio
@@ -118,6 +119,13 @@
   X-Robots-Tag: noindex
 /files/hvac-case-analysis-report.pdf
   X-Robots-Tag: noindex
+=======
+# 공장장 노하우 데이터 승계 제안서 랜딩 (2026-12-17)
+/promo/knowhow
+  Cache-Control: no-cache, must-revalidate
+/promo/knowhow/*
+  Cache-Control: no-cache, must-revalidate
+>>>>>>> 35bd455a62fbe58a497544782f46032103df6687
 
 # 광고 전용 랜딩 — 소재를 자주 고치므로 항상 최신본이 나가야 합니다
 /promo-proposal.html
