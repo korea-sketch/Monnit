@@ -102,7 +102,7 @@ const KINDS = {
   },
   doc_hvac: {
     head: 'HVAC 적용 사례 종합 분석 리포트를 보내 드립니다', doc: true,
-    pdf: ['/files/hvac-case-analysis-report.pdf', '리포트 PDF 받기 (65쪽)'],
+    pdf: ['/files/hvac-case-analysis-report.pdf', '리포트 PDF 받기 (61쪽)'],
     steps: ['위 버튼(링크)으로 리포트를 언제든 다시 받으실 수 있습니다.',
       '건물 용도와 연면적을 답장으로 알려 주시면 절감 예상치를 안내드립니다.'],
     link: ['/hvac/', '리포트 소개 페이지 다시 보기']
