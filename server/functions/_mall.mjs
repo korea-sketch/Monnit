@@ -148,7 +148,7 @@ export async function recordEvents(body, meta) {
    견적시스템에서 발송 → 수주 → 출고완료가 되면 ERP 판매서로 이어진다(견적시스템 · ERP 쪽 기존 흐름).
    연결 정보: /ops/mall 「견적시스템 연결」 → mall/quote-link.json { url, key }  (환경변수 MALL_QUOTE_URL · MALL_QUOTE_KEY 도 가능)
    결과: mall/qs.json { 몰접수번호: { id, no, status, total, at, err } } */
-export const QUOTE_DEFAULT_URL = 'https://monnit-quote.zilliondollarbabysound.workers.dev';
+export const QUOTE_DEFAULT_URL = 'https://monnit-quote.korea-439.workers.dev';
 export async function readQuoteLink() {
   let o = {};
   try { o = JSON.parse((await get(STORE, 'quote-link.json')) || '{}') || {}; } catch (e) { o = {}; }
